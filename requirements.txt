@@ -1,0 +1,24 @@
+# Core data stack
+pandas>=2.2
+polars>=1.0
+pyarrow>=18.0
+duckdb>=1.1
+
+# App
+streamlit>=1.40
+plotly>=5.24
+
+# Pipeline
+requests>=2.32
+beautifulsoup4>=4.12
+lxml>=5.3
+tqdm>=4.66
+python-dotenv>=1.0
+
+# Analytics (later phases)
+numpy>=2.0
+scipy>=1.14
+
+# Quality
+pytest>=8.3
+ruff>=0.8
