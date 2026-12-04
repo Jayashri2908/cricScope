@@ -5,6 +5,8 @@ This folder holds the pipeline's data. **Nothing here is committed except the `.
 | Folder | Contents | Committed? |
 |---|---|---|
 | `raw/` | Cricsheet ZIPs and extracted JSON | No |
+| `raw/incoming/` | Manual download drop folder | Only `.gitkeep` |
+| `raw/extracted/` | Extracted Cricsheet JSON | No |
 | `interim/` | Parsed intermediate Parquet/JSON | No |
 | `processed/` | DuckDB database and analytics marts | No |
 | `enrichment/` | Player metadata (Wikidata/Wikipedia) | No |

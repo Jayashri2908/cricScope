@@ -60,9 +60,12 @@ t20-player-intelligence/
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+python -m pipeline.download
 ```
 
-The pipeline and app commands will be added in later phases.
+If Cricsheet shows an anti-bot page, download the four files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
+
+The Streamlit app command will be added after the design gate.
 
 ## Roadmap
 
