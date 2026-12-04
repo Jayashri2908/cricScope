@@ -8,6 +8,22 @@ All options avoid copyrighted logos and player photos. Player identity can use i
 
 ---
 
+## Visual previews (start here)
+
+Open **`docs/mockups/index.html`** to see all five directions as visual cards, then open any card for the full page. The live preview is **`docs/mockups/preview.html`**; use the floating **A / B / B+A / C / D** switcher to compare themes with the same sample data.
+
+| Preview | Link |
+|---|---|
+| A — Broadcast Scorecard | [`preview.html?theme=a`](mockups/preview.html?theme=a) |
+| B — Cricbuzz Clean | [`preview.html?theme=b`](mockups/preview.html?theme=b) |
+| B + A — Recommended Hybrid | [`preview.html?theme=ba`](mockups/preview.html?theme=ba) |
+| C — Modern Sports Analytics | [`preview.html?theme=c`](mockups/preview.html?theme=c) |
+| D — Editorial Magazine | [`preview.html?theme=d`](mockups/preview.html?theme=d) |
+
+These are static design mockups, not the final app. Sample numbers are illustrative and will be replaced by Cricsheet-derived statistics.
+
+---
+
 ## Option A — Broadcast Scorecard
 
 **Mood:** TV broadcast, premium, authoritative.
@@ -77,6 +93,34 @@ font = "sans serif"
 **Cons:** Can look generic; risks feeling like a Cricbuzz clone; less "wow" in a portfolio.
 
 **Best for:** Player Profile, Leaderboards, Scorecard tables.
+
+---
+
+## Option B + A — Recommended Hybrid
+
+**Mood:** Familiar analytics product with a premium broadcast frame.
+
+| Token | Value |
+|---|---|
+| Canvas | White `#FFFFFF` |
+| Surface | Light gray `#F8FAFC` |
+| Header | Deep navy `#0B1F3A` with gold `#F2B84B` rule |
+| Accent | Cricket red `#D71920` for active tabs and key actions |
+| Secondary | Green `#16A34A` for form and positive deltas |
+| Text | Ink `#111827` / muted `#6B7280` |
+| Type | Inter throughout; tabular numerals; compact 13–14 px tables |
+
+**Layout:** B's compact white body and dense tables, with A's navy/gold header and player hero. The top of the page feels broadcast-grade; the body stays fast to scan and mobile-friendly.
+
+**Signature components:** navy/gold hero, gold top rules on KPI cards, red active tabs, compact tables, form chips, restrained charts.
+
+**Pros:** Best balance of familiarity, density, and portfolio polish; consistent with the existing Power BI report; fastest path to a strong MVP.
+
+**Cons:** Less visually radical than C or D; needs discipline to avoid becoming a plain Cricbuzz clone.
+
+**Best for:** Home, Player Profile, Leaderboards, Power BI Tournament Report.
+
+**Visual mockup:** [B + A Hybrid](mockups/preview.html?theme=ba)
 
 ---
 
@@ -156,20 +200,22 @@ font = "serif"
 
 ## Comparison
 
-| Criterion | A Broadcast | B Cricbuzz Clean | C Analytics | D Editorial |
-|---|---|---|---|---|
-| Stats density | Medium | **High** | High | Low |
-| Mobile friendliness | Medium | **High** | Medium | Medium |
-| Portfolio wow factor | High | Medium | **High** | High |
-| Build effort | Medium | **Low–Medium** | High | High |
-| Power BI consistency | **High** | Medium | Low | Medium |
-| Familiarity for cricket fans | High | **High** | Low–Medium | Medium |
+| Criterion | A Broadcast | B Cricbuzz Clean | B + A Hybrid | C Analytics | D Editorial |
+|---|---|---|---|---|---|
+| Stats density | Medium | **High** | **High** | High | Low |
+| Mobile friendliness | Medium | **High** | **High** | Medium | Medium |
+| Portfolio wow factor | High | Medium | **High** | **High** | High |
+| Build effort | Medium | **Low–Medium** | **Low–Medium** | High | High |
+| Power BI consistency | **High** | Medium | **High** | Low | Medium |
+| Familiarity for cricket fans | High | **High** | **High** | Low–Medium | Medium |
 
 ## Recommendation
 
-**Option B as the base, with Option A's header and hero accents.**
+**Option B + A hybrid as the base — the recommended choice.**
 
 This gives the app the familiarity and density cricket fans expect, while the navy/gold hero keeps it from looking like a generic clone. It is also the fastest path to a polished MVP, and it leaves room to add Option C-style advanced charts later.
+
+The visual comparison is in `docs/mockups/index.html`; the hybrid is previewed at `docs/mockups/preview.html?theme=ba`.
 
 If the priority is maximum portfolio impact and you are comfortable with more design work, choose **C**. If the priority is a premium broadcast feel that matches the existing PBIX, choose **A**. If you want a narrative, blog-like product, choose **D**.
 

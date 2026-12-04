@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T20 Player Intelligence — Design Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="base.css">
+</head>
+<body class="theme-ba">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">T20</span>
+      <span class="brand-name">Player Intelligence</span>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#" class="active">Players</a>
+      <a href="#">Leaderboards</a>
+      <a href="#">Compare</a>
+      <a href="#">Matches</a>
+      <a href="#">Tournaments</a>
+    </nav>
+    <label class="search">
+      <span>⌕</span>
+      <input type="search" placeholder="Search players, teams, seasons…" aria-label="Search players">
+    </label>
+  </header>
+
+  <main class="page">
+    <section class="player-hero">
+      <div class="avatar">VK</div>
+      <div class="player-meta">
+        <div class="eyebrow">India · Top-order batter · Right-handed</div>
+        <h1>Virat Kohli</h1>
+        <p class="subtitle">Royal Challengers Bengaluru · Born 5 Nov 1988 · 37 years</p>
+        <div class="chips">
+          <span class="chip active">All T20s</span>
+          <span class="chip">Internationals</span>
+          <span class="chip">IPL</span>
+          <span class="chip">T20 World Cups</span>
+        </div>
+      </div>
+      <div class="hero-stat">
+        <span class="label">Career runs</span>
+        <span class="value">4,188</span>
+        <span class="delta">+312 this year</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Career summary">
+      <div class="kpi">
+        <div class="label">Matches</div>
+        <div class="value">125</div>
+        <div class="sub">118 innings</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Runs</div>
+        <div class="value">4,188</div>
+        <div class="sub">4,012 international</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Average</div>
+        <div class="value">48.7</div>
+        <div class="sub">Not out 39</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Strike rate</div>
+        <div class="value">137.2</div>
+        <div class="sub">5,112 balls faced</div>
+      </div>
+      <div class="kpi">
+        <div class="label">50s / 100s</div>
+        <div class="value">37 / 1</div>
+        <div class="sub">Best 122*</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2>Runs by season</h2>
+        <p class="hint">All T20 competitions · 2016–2025</p>
+        <div class="bars" aria-label="Runs by season bar chart">
+          <div class="bar"><span class="bar-value">973</span><div class="bar-fill" style="height: 46%"></div><span class="bar-year">2016</span></div>
+          <div class="bar"><span class="bar-value">741</span><div class="bar-fill" style="height: 39%"></div><span class="bar-year">2017</span></div>
+          <div class="bar"><span class="bar-value">1,023</span><div class="bar-fill" style="height: 55%"></div><span class="bar-year">2018</span></div>
+          <div class="bar"><span class="bar-value">964</span><div class="bar-fill" style="height: 51%"></div><span class="bar-year">2019</span></div>
+          <div class="bar"><span class="bar-value">661</span><div class="bar-fill" style="height: 35%"></div><span class="bar-year">2020</span></div>
+          <div class="bar"><span class="bar-value">784</span><div class="bar-fill" style="height: 42%"></div><span class="bar-year">2021</span></div>
+          <div class="bar"><span class="bar-value">1,186</span><div class="bar-fill" style="height: 64%"></div><span class="bar-year">2022</span></div>
+          <div class="bar"><span class="bar-value">1,274</span><div class="bar-fill" style="height: 69%"></div><span class="bar-year">2023</span></div>
+          <div class="bar"><span class="bar-value">1,102</span><div class="bar-fill" style="height: 59%"></div><span class="bar-year">2024</span></div>
+          <div class="bar highlight"><span class="bar-value">1,388</span><div class="bar-fill" style="height: 78%"></div><span class="bar-year">2025</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Strike rate by phase</h2>
+        <p class="hint phase-bars">How the scoring rate changes through an innings</p>
+        <div class="phase-bars">
+          <div class="hbar"><span class="name">Powerplay</span><span class="track"><span class="fill" style="width: 72%"></span></span><span class="num">128</span></div>
+          <div class="hbar"><span class="name">Middle</span><span class="track"><span class="fill" style="width: 84%"></span></span><span class="num">142</span></div>
+          <div class="hbar"><span class="name">Death</span><span class="track"><span class="fill" style="width: 96%"></span></span><span class="num">156</span></div>
+          <div class="hbar"><span class="name">vs Pace</span><span class="track"><span class="fill" style="width: 80%"></span></span><span class="num">139</span></div>
+          <div class="hbar"><span class="name">vs Spin</span><span class="track"><span class="fill" style="width: 74%"></span></span><span class="num">134</span></div>
+        </div>
+        <div class="phase-radar hidden">
+          <p class="hint">Percentile profile across six phases</p>
+          <div class="radar-wrap">
+            <svg class="radar" viewBox="0 0 300 220" role="img" aria-label="Radar chart of phase percentiles">
+              <polygon class="grid" points="150,25 223.6,67.5 223.6,152.5 150,195 76.4,152.5 76.4,67.5"></polygon>
+              <polygon class="grid" points="150,53.9 198.6,82 198.6,138 150,166.1 101.4,138 101.4,82"></polygon>
+              <polygon class="grid" points="150,82 173.6,96.5 173.6,123.5 150,138 126.4,123.5 126.4,96.5"></polygon>
+              <line class="axis" x1="150" y1="110" x2="150" y2="25"></line>
+              <line class="axis" x1="150" y1="110" x2="223.6" y2="67.5"></line>
+              <line class="axis" x1="150" y1="110" x2="223.6" y2="152.5"></line>
+              <line class="axis" x1="150" y1="110" x2="150" y2="195"></line>
+              <line class="axis" x1="150" y1="110" x2="76.4" y2="152.5"></line>
+              <line class="axis" x1="150" y1="110" x2="76.4" y2="67.5"></line>
+              <polygon class="data" points="150,37.8 207.4,76.9 216.3,148.3 150,171.2 91.1,144 85.2,72.6"></polygon>
+              <circle class="point" cx="150" cy="37.8" r="3"></circle>
+              <circle class="point" cx="207.4" cy="76.9" r="3"></circle>
+              <circle class="point" cx="216.3" cy="148.3" r="3"></circle>
+              <circle class="point" cx="150" cy="171.2" r="3"></circle>
+              <circle class="point" cx="91.1" cy="144" r="3"></circle>
+              <circle class="point" cx="85.2" cy="72.6" r="3"></circle>
+              <text class="radar-label" x="150" y="14" text-anchor="middle">Powerplay</text>
+              <text class="radar-label" x="238" y="64" text-anchor="start">Middle</text>
+              <text class="radar-label" x="238" y="162" text-anchor="start">Death</text>
+              <text class="radar-label" x="150" y="212" text-anchor="middle">vs Pace</text>
+              <text class="radar-label" x="58" y="162" text-anchor="end">vs Spin</text>
+              <text class="radar-label" x="58" y="64" text-anchor="end">Chase</text>
+            </svg>
+            <ul class="legend">
+              <li><span class="dot c2"></span> 85th percentile overall</li>
+              <li><span class="dot c3"></span> Death-overs specialist</li>
+              <li><span class="dot c4"></span> 112 matches sample</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2>Dismissal profile</h2>
+        <p class="hint">How Virat gets out across all T20s</p>
+        <div class="donut-wrap">
+          <div class="donut" role="img" aria-label="Dismissal donut chart: caught 58 percent, bowled 18 percent, LBW 10 percent, run out 8 percent, other 6 percent">
+            <span class="donut-center">58%</span>
+          </div>
+          <ul class="legend">
+            <li><span class="dot"></span> Caught <strong>58%</strong></li>
+            <li><span class="dot c2"></span> Bowled <strong>18%</strong></li>
+            <li><span class="dot c3"></span> LBW <strong>10%</strong></li>
+            <li><span class="dot c4"></span> Run out <strong>8%</strong></li>
+            <li><span class="dot" style="background: var(--border)"></span> Other <strong>6%</strong></li>
+          </ul>
+        </div>
+        <blockquote class="pullquote hidden">
+          “The chase is a conversation. I just try to keep it simple.”
+          <span>Virat Kohli · post-match, 2023</span>
+        </blockquote>
+      </article>
+
+      <article class="card">
+        <h2>Recent innings</h2>
+        <p class="hint">Last five completed T20 innings</p>
+        <table>
+          <thead>
+            <tr><th>Opponent</th><th>Innings</th><th>SR</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="opp">Australia</td><td><span class="score">76*</span> <span style="color: var(--muted)">(59)</span></td><td>128.8</td><td><span class="form-chip w">W</span></td></tr>
+            <tr><td class="opp">England</td><td><span class="score">54</span> <span style="color: var(--muted)">(41)</span></td><td>131.7</td><td><span class="form-chip w">W</span></td></tr>
+            <tr><td class="opp">South Africa</td><td><span class="score">29</span> <span style="color: var(--muted)">(24)</span></td><td>120.8</td><td><span class="form-chip l">L</span></td></tr>
+            <tr><td class="opp">Afghanistan</td><td><span class="score">92*</span> <span style="color: var(--muted)">(61)</span></td><td>150.8</td><td><span class="form-chip w">W</span></td></tr>
+            <tr><td class="opp">Pakistan</td><td><span class="score">12</span> <span style="color: var(--muted)">(9)</span></td><td>133.3</td><td><span class="form-chip l">L</span></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+
+    <footer class="design-note">
+      <span>Design preview: <strong id="design-name">B + A — Recommended Hybrid</strong>. Same data, different visual language.</span>
+      <a class="btn" href="index.html">Back to gallery</a>
+    </footer>
+  </main>
+
+  <nav class="preview-switcher" aria-label="Design preview switcher">
+    <a href="?theme=a" data-theme="a">A</a>
+    <a href="?theme=b" data-theme="b">B</a>
+    <a href="?theme=ba" data-theme="ba">B+A</a>
+    <a href="?theme=c" data-theme="c">C</a>
+    <a href="?theme=d" data-theme="d">D</a>
+    <a class="gallery" href="index.html">Gallery</a>
+  </nav>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const requested = (params.get("theme") || "ba").toLowerCase();
+    const themes = ["a", "b", "ba", "c", "d"];
+    const chosen = themes.includes(requested) ? requested : "ba";
+    const names = {
+      a: "A — Broadcast Scorecard",
+      b: "B — Cricbuzz Clean",
+      ba: "B + A — Recommended Hybrid",
+      c: "C — Modern Sports Analytics",
+      d: "D — Editorial Magazine"
+    };
+
+    document.body.className = "theme-" + chosen;
+    document.title = names[chosen] + " · T20 Player Intelligence";
+    document.getElementById("design-name").textContent = names[chosen];
+
+    document.querySelectorAll(".preview-switcher a[data-theme]").forEach((link) => {
+      link.classList.toggle("active", link.dataset.theme === chosen);
+    });
+
+    document.querySelectorAll(".phase-bars").forEach((el) => {
+      el.classList.toggle("hidden", chosen === "c");
+    });
+    document.querySelectorAll(".phase-radar").forEach((el) => {
+      el.classList.toggle("hidden", chosen !== "c");
+    });
+    document.querySelectorAll(".pullquote").forEach((el) => {
+      el.classList.toggle("hidden", chosen !== "d");
+    });
+  </script>
+</body>
+</html>
