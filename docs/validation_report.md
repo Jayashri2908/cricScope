@@ -1,8 +1,8 @@
-# Validation report — Phase 2 parser
+# Validation report — Phase 2 parser + Phase 3 analytics
 
 **Snapshot:** Cricsheet data downloaded 2026-12-06.  
-**Command:** `python -m pipeline.parse` then `python -m pipeline.validate`  
-**Result:** 19/19 checks passed.
+**Commands:** `python -m pipeline.parse`, `python -m pipeline.validate`, `python -m pipeline.aggregate`, `python -m pipeline.validate_aggregate`  
+**Result:** 19/19 parser checks and 35/35 aggregate checks passed.
 
 ## Structural checks
 
@@ -57,6 +57,44 @@ Covered:
 - Super Over flagging, `decided_by`, and phase separation
 - no-result and awarded matches
 
+## Phase 3 analytics checks
+
+`python -m pipeline.validate_aggregate` → **35/35 checks passed**.
+
+| Check | Result |
+|---|---|
+| Matches / innings / deliveries | 4,904 / 9,847 / 1,119,182 |
+| Batting / bowling / fielding innings | 77,889 / 58,219 / 35,600 |
+| Player-match rows | 105,222 |
+| Phase batting / bowling rows | 112,389 / 106,036 |
+| Dimensions | 19,033 players · 125 teams · 232 venues |
+| Duplicate delivery, match, player-match or player IDs | 0 |
+| Match = innings = delivery runs | 1,394,054 |
+| Batting runs + extras | 1,309,997 + 84,057 = 1,394,054 |
+| Bowling runs = delivery bowler runs | 1,365,540 |
+| Phase batting runs / bowling wickets / legal balls reconcile | ✅ exact |
+| Split-season labels | `2025/26` ends 2026; `2026/27` ends 2027 |
+| Canonical team names | RCB, Punjab Kings and Delhi Capitals, no old aliases |
+| Orphan team / league / season / venue / date IDs | 0 |
+| Known finals | 2024, 2026 and IPL 2025 exact |
+| 2026 World Cup leaders | Farhan 383; Bumrah and Varun 14 each |
+| Super Over matches | 49 |
+
+Power BI marts: **28 Parquet files** in `powerbi/marts/`.
+
+### Career spot checks
+
+These are totals over the Cricsheet-covered matches, not official career
+totals. Cricsheet withholds some matches, so the app labels them accordingly.
+
+| Player | Matches | Runs | Average | SR | Wickets | Economy |
+|---|---:|---:|---:|---:|---:|---:|
+| Virat Kohli | 393 | 13,315 | 42.54 | 135.22 | 8 | 8.52 |
+| Rohit Sharma | 428 | 11,373 | 30.49 | 135.54 | 16 | — |
+| Babar Azam | 136 | 4,545 | 39.18 | 128.32 | — | — |
+| Jasprit Bumrah | 250 | 87 | 6.21 | 83.65 | 310 | 7.09 |
+| Rashid Khan | 154 | 644 | 13.70 | 155.93 | 181 | 7.31 |
+
 ## Data-quality observations
 
 These are source characteristics, not parser failures:
@@ -74,5 +112,7 @@ These are source characteristics, not parser failures:
 ```powershell
 python -m pipeline.parse
 python -m pipeline.validate
+python -m pipeline.aggregate
+python -m pipeline.validate_aggregate
 python -m pytest -q
 ```

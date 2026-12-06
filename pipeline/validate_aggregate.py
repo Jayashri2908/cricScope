@@ -1,0 +1,268 @@
+"""Validate the DuckDB analytics layer built by ``pipeline.aggregate``.
+
+Run after ``python -m pipeline.aggregate``:
+
+    python -m pipeline.validate_aggregate
+
+The checks cover row counts, join integrity, run reconciliation across the
+fact tables, split-season labels, canonical team names, known finals, and the
+published 2026 World Cup leaderboards.
+"""
+
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+
+from .config import PROCESSED_DIR
+
+DB_PATH = PROCESSED_DIR / "t20.duckdb"
+
+
+@dataclass
+class Check:
+    name: str
+    ok: bool
+    detail: str = ""
+
+
+def _one(con: duckdb.DuckDBPyConnection, sql: str):
+    return con.execute(sql).fetchone()
+
+
+def validate(db_path: Path = DB_PATH) -> list[Check]:
+    if not db_path.is_file():
+        raise FileNotFoundError(f"missing {db_path}; run python -m pipeline.aggregate")
+
+    con = duckdb.connect(str(db_path), read_only=True)
+    checks: list[Check] = []
+
+    def check(name: str, ok: bool, detail: str = "") -> None:
+        checks.append(Check(name, bool(ok), detail))
+
+    counts = _one(
+        con,
+        """
+        SELECT
+          (SELECT count(*) FROM fact_match),
+          (SELECT count(*) FROM fact_innings),
+          (SELECT count(*) FROM fact_delivery),
+          (SELECT count(*) FROM fact_wicket),
+          (SELECT count(*) FROM fact_batting_innings),
+          (SELECT count(*) FROM fact_bowling_innings),
+          (SELECT count(*) FROM fact_fielding_innings),
+          (SELECT count(*) FROM fact_player_match),
+          (SELECT count(*) FROM fact_phase_batting),
+          (SELECT count(*) FROM fact_phase_bowling),
+          (SELECT count(*) FROM dim_player),
+          (SELECT count(*) FROM dim_team),
+          (SELECT count(*) FROM dim_venue)
+        """,
+    )
+    labels = (
+        "matches",
+        "innings",
+        "deliveries",
+        "wickets",
+        "batting innings",
+        "bowling innings",
+        "fielding innings",
+        "player-match rows",
+        "phase batting",
+        "phase bowling",
+        "players",
+        "teams",
+        "venues",
+    )
+    for label, value in zip(labels, counts, strict=True):
+        check(f"{label} present", value and value > 0, f"{value:,}")
+
+    duplicates = _one(
+        con,
+        """
+        SELECT
+          (SELECT count(*) - count(DISTINCT delivery_id) FROM fact_delivery),
+          (SELECT count(*) - count(DISTINCT match_id) FROM fact_match),
+          (SELECT count(*) - count(DISTINCT (match_id, player_id)) FROM fact_player_match),
+          (SELECT count(*) - count(DISTINCT player_id) FROM dim_player)
+        """,
+    )
+    for label, value in zip(
+        ("delivery IDs", "match IDs", "player-match keys", "player IDs"),
+        duplicates,
+        strict=True,
+    ):
+        check(f"{label} unique", value == 0, f"{value} duplicates")
+
+    runs = _one(
+        con,
+        """
+        SELECT
+          (SELECT sum(total_runs) FROM fact_match),
+          (SELECT sum(runs) FROM fact_innings),
+          (SELECT sum(runs_total) FROM fact_delivery),
+          (SELECT sum(runs) FROM fact_batting_innings),
+          (SELECT sum(extras) FROM fact_innings),
+          (SELECT sum(runs_conceded) FROM fact_bowling_innings),
+          (SELECT sum(bowler_runs) FROM fact_delivery)
+        """,
+    )
+    match_runs, innings_runs, delivery_runs, batting_runs, extras, bowling_runs, delivery_bowler_runs = runs
+    check(
+        "match, innings and delivery runs reconcile",
+        match_runs == innings_runs == delivery_runs,
+        f"{match_runs:,} / {innings_runs:,} / {delivery_runs:,}",
+    )
+    check(
+        "batting runs plus extras equal total runs",
+        batting_runs + extras == delivery_runs,
+        f"{batting_runs:,} + {extras:,} = {batting_runs + extras:,}",
+    )
+    check(
+        "bowling runs equal delivery bowler runs",
+        bowling_runs == delivery_bowler_runs,
+        f"{bowling_runs:,} / {delivery_bowler_runs:,}",
+    )
+
+    phase = _one(
+        con,
+        """
+        SELECT
+          (SELECT sum(runs) FROM fact_phase_batting),
+          (SELECT sum(runs) FROM fact_batting_innings),
+          (SELECT sum(wickets) FROM fact_phase_bowling),
+          (SELECT sum(wickets) FROM fact_bowling_innings),
+          (SELECT sum(legal_balls) FROM fact_phase_bowling),
+          (SELECT sum(legal_balls) FROM fact_bowling_innings)
+        """,
+    )
+    phase_bat_runs, bat_runs, phase_wkts, bowl_wkts, phase_balls, bowl_balls = phase
+    check("phase batting runs reconcile", phase_bat_runs == bat_runs, f"{phase_bat_runs:,} / {bat_runs:,}")
+    check("phase bowling wickets reconcile", phase_wkts == bowl_wkts, f"{phase_wkts:,} / {bowl_wkts:,}")
+    check("phase bowling balls reconcile", phase_balls == bowl_balls, f"{phase_balls:,} / {bowl_balls:,}")
+
+    bad_seasons = _one(
+        con,
+        """
+        SELECT count(*) FROM dim_season
+        WHERE contains(season_label, '/')
+          AND end_year <> 2000 + try_cast(split_part(season_label, '/', 2) AS INTEGER)
+        """,
+    )[0]
+    check("split-season end years are four-digit", bad_seasons == 0, f"{bad_seasons} bad seasons")
+    check(
+        "2025/26 season ends in 2026",
+        _one(con, "SELECT end_year FROM dim_season WHERE season_label = '2025/26'") == (2026,),
+    )
+
+    old_team_names = _one(
+        con,
+        """
+        SELECT count(*) FROM v_team_summary
+        WHERE team IN ('Royal Challengers Bangalore', 'Kings XI Punjab', 'Delhi Daredevils')
+        """,
+    )[0]
+    check("team summary uses canonical names", old_team_names == 0, f"{old_team_names} old names")
+    check(
+        "canonical RCB name present",
+        _one(con, "SELECT count(*) FROM v_team_summary WHERE team = 'Royal Challengers Bengaluru'")[0] == 1,
+    )
+
+    orphan_teams = _one(
+        con,
+        """
+        SELECT count(*) FROM fact_match m
+        WHERE (m.team1_id IS NOT NULL AND m.team1_id NOT IN (SELECT team_id FROM dim_team))
+           OR (m.team2_id IS NOT NULL AND m.team2_id NOT IN (SELECT team_id FROM dim_team))
+           OR (m.winner_id IS NOT NULL AND m.winner_id NOT IN (SELECT team_id FROM dim_team))
+           OR (m.toss_winner_id IS NOT NULL AND m.toss_winner_id NOT IN (SELECT team_id FROM dim_team))
+        """,
+    )[0]
+    check("match team IDs resolve", orphan_teams == 0, f"{orphan_teams} orphans")
+
+    orphan_dims = _one(
+        con,
+        """
+        SELECT count(*) FROM fact_match m
+        WHERE m.league_id NOT IN (SELECT league_id FROM dim_league)
+           OR m.season_id NOT IN (SELECT season_id FROM dim_season)
+           OR (m.venue_id IS NOT NULL AND m.venue_id NOT IN (SELECT venue_id FROM dim_venue))
+           OR m.date_key NOT IN (SELECT date_key FROM dim_date)
+        """,
+    )[0]
+    check("match league/season/venue/date IDs resolve", orphan_dims == 0, f"{orphan_dims} orphans")
+
+    finals = {
+        "1415755": ("2024", "India", "South Africa", 176, 7, 169, 8),
+        "1512773": ("2025/26", "India", "New Zealand", 255, 5, 159, 10),
+        "1473511": ("2025", "Royal Challengers Bengaluru", "Punjab Kings", 190, 9, 184, 7),
+    }
+    for match_id, expected in finals.items():
+        row = _one(
+            con,
+            f"""
+            SELECT season, team1, team2, team1_runs, team1_wickets, team2_runs, team2_wickets
+            FROM v_match_summary WHERE match_id = '{match_id}'
+            """,
+        )
+        check(f"final {match_id} scorecard", row == expected, f"{row}")
+
+    top_run = _one(
+        con,
+        """
+        SELECT b.player_name, sum(b.runs)
+        FROM fact_batting_innings AS b
+        JOIN fact_match AS m USING (match_id)
+        WHERE m.season = '2025/26'
+          AND m.competition = 'ICC Men''s T20 World Cup'
+        GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+        """,
+    )
+    check(
+        "2026 World Cup top run scorer",
+        top_run is not None and top_run[0] == "Sahibzada Farhan" and top_run[1] == 383,
+        f"{top_run}",
+    )
+
+    top_wickets = con.execute(
+        """
+        SELECT b.bowler_name, sum(b.wickets)
+        FROM fact_bowling_innings AS b
+        JOIN fact_match AS m USING (match_id)
+        WHERE m.season = '2025/26'
+          AND m.competition = 'ICC Men''s T20 World Cup'
+        GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 2
+        """
+    ).fetchall()
+    check(
+        "2026 World Cup leading wicket-takers",
+        len(top_wickets) == 2 and {row[1] for row in top_wickets} == {14},
+        f"{top_wickets}",
+    )
+
+    super_over_matches = _one(con, "SELECT count(*) FROM fact_match WHERE super_over")[0]
+    check("super-over matches detected", super_over_matches == 49, f"{super_over_matches}")
+
+    con.close()
+    return checks
+
+
+def main() -> None:
+    checks = validate()
+    width = max(len(check.name) for check in checks)
+    failed = 0
+    for check in checks:
+        status = "PASS" if check.ok else "FAIL"
+        if not check.ok:
+            failed += 1
+        print(f"[{status}] {check.name:<{width}}  {check.detail}")
+    print(f"\n{len(checks) - failed}/{len(checks)} checks passed")
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

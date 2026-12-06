@@ -66,8 +66,29 @@ See [`docs/data_dictionary.md`](../docs/data_dictionary.md) and
 
 ## Phase 3 - aggregate
 
-`pipeline/aggregate.py` will build the dimensions and innings facts, then write
-`data/processed/t20.duckdb` and Parquet marts for the app and Power BI.
+`pipeline/aggregate.py` builds the analytics layer from the interim Parquet
+facts:
+
+- dimensions: `dim_player`, `dim_team`, `dim_league`, `dim_season`,
+  `dim_venue`, `dim_date`, `dim_phase`, `dim_dismissal`
+- innings facts: `fact_batting_innings`, `fact_bowling_innings`,
+  `fact_fielding_innings`, `fact_player_match`
+- phase facts: `fact_phase_batting`, `fact_phase_bowling`
+- serving views: `v_player_career*`, `v_player_dismissals`,
+  `v_player_phase_*`, `v_match_summary`, `v_team_summary`,
+  `v_leaderboard_batting`, `v_leaderboard_bowling`
+- `data/processed/t20.duckdb`
+- 28 Parquet marts in `powerbi/marts/` for Power BI
+
+```powershell
+python -m pipeline.aggregate
+python -m pipeline.aggregate --skip-marts
+python -m pipeline.validate_aggregate
+```
+
+Current snapshot: **4,904 matches · 77,889 batting innings · 58,219 bowling
+innings · 35/35 aggregate checks passed**. The marts are generated files and
+are gitignored.
 
 ## Notes
 

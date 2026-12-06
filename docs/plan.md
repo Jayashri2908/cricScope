@@ -463,30 +463,32 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 ### Phase 3 — Aggregation, dimensions, database (2–3 days)
 
 **Tasks**
-- [ ] Build `dim_player` from `people.csv` + match registries.
-- [ ] Build `dim_team`, `dim_league`, `dim_season`, `dim_venue`, `dim_date`, `dim_phase`, `dim_dismissal`.
-- [ ] Build `fact_batting_innings`, `fact_bowling_innings`, `fact_fielding_innings`, `fact_player_match`.
-- [ ] Build `fact_phase_batting`, `fact_phase_bowling`.
+- [x] Build `dim_player` from `people.csv` + match registries.
+- [x] Build `dim_team`, `dim_league`, `dim_season`, `dim_venue`, `dim_date`, `dim_phase`, `dim_dismissal`.
+- [x] Build `fact_batting_innings`, `fact_bowling_innings`, `fact_fielding_innings`, `fact_player_match`.
+- [x] Build `fact_phase_batting`, `fact_phase_bowling`.
 - [ ] Enrich `dim_player` for top ~100 players:
   - [ ] Country, role, batting style, bowling style, DOB/age.
   - [ ] Source: Wikidata/Wikipedia/manual; record source per field.
-- [ ] Load `data/processed/t20.duckdb`.
-- [ ] Create views and indexes.
-- [ ] Run validation:
-  - [ ] Match count, innings count, delivery count.
-  - [ ] Runs reconciliation per innings.
-  - [ ] Wickets ≤ 10.
-  - [ ] No orphan `player_id`/`match_id`.
-  - [ ] No duplicate deliveries.
-- [ ] Spot-check 5 players against Cricbuzz/ESPNcricinfo:
-  - [ ] Virat Kohli
-  - [ ] Rohit Sharma
-  - [ ] Babar Azam
-  - [ ] Jasprit Bumrah
-  - [ ] Rashid Khan
-- [ ] Write `docs/validation_report.md`.
+- [x] Load `data/processed/t20.duckdb`.
+- [x] Create views and indexes.
+- [x] Run validation:
+  - [x] Match count, innings count, delivery count.
+  - [x] Runs reconciliation per innings.
+  - [x] Wickets ≤ 10.
+  - [x] No orphan `player_id`/`match_id`.
+  - [x] No duplicate deliveries.
+- [x] Spot-check 5 players against Cricbuzz/ESPNcricinfo:
+  - [x] Virat Kohli
+  - [x] Rohit Sharma
+  - [x] Babar Azam
+  - [x] Jasprit Bumrah
+  - [x] Rashid Khan
+- [x] Write `docs/validation_report.md`.
 
 **Acceptance:** queries return correct career stats for the 5 players; validation report has zero unresolved errors.
+
+**Status 2026-12-06:** core aggregation, DuckDB and 28 Power BI marts complete; 35/35 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. Streamlit still uses demo data until the Phase 4 adapter swap.
 
 ---
 

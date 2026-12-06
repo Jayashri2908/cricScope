@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 2 parser complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 validation checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. The Streamlit Option C shell is built on demo data; Phase 3 will replace it with DuckDB-backed career, phase and leaderboard aggregates.
+**Phase 3 analytics layer complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Streamlit Option C shell still runs on demo data; the next step is swapping its adapter to DuckDB.
 
 ## Data source
 
@@ -71,6 +71,8 @@ Parse and validate the ball-by-ball data:
 ```powershell
 python -m pipeline.parse
 python -m pipeline.validate
+python -m pipeline.aggregate
+python -m pipeline.validate_aggregate
 ```
 
 See [`docs/data_sources.md`](docs/data_sources.md), [`docs/data_dictionary.md`](docs/data_dictionary.md), and [`docs/validation_report.md`](docs/validation_report.md).
@@ -81,7 +83,7 @@ Run the app:
 streamlit run app/Home.py
 ```
 
-The app opens at <http://localhost:8501>. It currently uses a demo dataset and says so in the interface; the DuckDB adapter lands in Phase 3–4.
+The app opens at <http://localhost:8501>. It currently uses a demo dataset and says so in the interface; the DuckDB adapter is the next Phase 4 step.
 
 ## Roadmap
 
@@ -90,7 +92,7 @@ The app opens at <http://localhost:8501>. It currently uses a demo dataset and s
 | 0 | Project scaffold, git, plan, design options |
 | 1 | Cricsheet download pipeline ✅ |
 | 2 | Ball-by-ball parser + scoring tests ✅ |
-| 3 | Aggregations, dimensions, DuckDB |
+| 3 | Aggregations, dimensions, DuckDB + Power BI marts ✅ |
 | 4 | Streamlit MVP: home, player profile, leaderboards |
 | 5 | Compare players, scorecards, teams, polish |
 | 6 | Power BI companion report + embedding |

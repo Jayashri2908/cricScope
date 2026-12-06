@@ -1,4 +1,4 @@
-# Data dictionary — Phase 2 facts
+# Data dictionary — Cricsheet facts and analytics layer
 
 Outputs live in `data/interim/` and are gitignored. They are rebuilt from
 Cricsheet JSON with `python -m pipeline.parse`.
@@ -132,6 +132,51 @@ Built from `people.csv`.
 | `unique_name` | Cricsheet unique name |
 | `cricinfo_id` | ESPNcricinfo key, when present |
 | `cricbuzz_id` | Cricbuzz key, when present |
+
+## Phase 3 analytics layer
+
+Built by `python -m pipeline.aggregate` into `data/processed/t20.duckdb`.
+The same tables are exported as Parquet to `powerbi/marts/`.
+
+### Dimensions
+
+| Table | Grain |
+|---|---|
+| `dim_player` | one row per Cricsheet player |
+| `dim_team` | one row per canonical team, with aliases folded in |
+| `dim_league` | `ipl`, `t20i_male` |
+| `dim_season` | one row per season; split seasons use four-digit `end_year` |
+| `dim_venue` | one row per Cricsheet venue ID |
+| `dim_date` | one row per calendar date in the data |
+| `dim_phase` | Powerplay, Middle, Death, Super Over |
+| `dim_dismissal` | dismissal kind plus bowler/team/fielder credit flags |
+
+### Facts
+
+| Table | Grain | Key measures |
+|---|---|---|
+| `fact_match` | match | teams, toss, winner, margin, method, totals |
+| `fact_innings` | match × innings | runs, wickets, legal balls, extras, boundaries |
+| `fact_batting_innings` | match × innings × batter | runs, balls, 4s/6s, SR, dismissal |
+| `fact_bowling_innings` | match × innings × bowler | wickets, runs conceded, economy, maidens |
+| `fact_fielding_innings` | match × innings × fielder | catches, stumpings, run-outs, assists |
+| `fact_player_match` | match × player | combined batting/bowling/fielding line |
+| `fact_phase_batting` | match × innings × batter × phase | runs, balls, SR |
+| `fact_phase_bowling` | match × innings × bowler × phase | runs, wickets, economy |
+
+### Serving views
+
+- career: `v_player_career`, `v_player_career_by_league`,
+  `v_player_career_by_season`, `v_player_career_by_opponent`,
+  `v_player_career_by_venue`
+- profile: `v_player_dismissals`, `v_player_phase_batting`,
+  `v_player_phase_bowling`
+- match and team: `v_match_summary`, `v_team_summary`
+- leaderboards: `v_leaderboard_batting`, `v_leaderboard_bowling`
+- innings detail: `v_batting_innings`, `v_bowling_innings`
+
+Career views exclude Super Overs by default; use the `super_over` flag on the
+underlying facts when a competition-specific view is needed.
 
 ## Core scoring rules
 
