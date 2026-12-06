@@ -302,8 +302,10 @@
     min-width: 100% !important;
   }
 }
-@media (max-width: 980px) {
+@media (max-width: 1150px) {
   .home-hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 980px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .player-hero { grid-template-columns: auto 1fr; }
   .hero-stat { grid-column: 2; text-align: left; }

@@ -519,15 +519,17 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Phase 5 — Full app pages (3–5 days)
 
-- [ ] Compare Players (2–3 players; radar + table).
-- [ ] Match Scorecard (both innings, fall of wickets, partnerships, DLS/Super Over).
-- [ ] Teams / Leagues (squad list, team record, top performers).
-- [ ] About / Data (methodology, Cricsheet attribution, caveats).
-- [ ] UI polish:
-  - [ ] Custom CSS: compact stat cards, dark header, responsive layout.
-  - [ ] Consistent Plotly palette.
-  - [ ] Empty states and error messages.
-  - [ ] Mobile check.
+**Status 2026-12-06:** complete. Compare Players, Match Scorecard, Teams and About / Data are live on the DuckDB layer.
+
+- [x] Compare Players (2–3 players; radar + table).
+- [x] Match Scorecard (both innings, fall of wickets, partnerships, DLS/Super Over).
+- [x] Teams / Leagues (squad list, team record, top performers).
+- [x] About / Data (methodology, Cricsheet attribution, caveats).
+- [x] UI polish:
+  - [x] Custom CSS: compact stat cards, dark header, responsive layout.
+  - [x] Consistent Plotly palette.
+  - [x] Empty states and error messages.
+  - [x] Mobile check.
 
 **Acceptance:** all pages work; no unhandled exceptions; mobile usable.
 

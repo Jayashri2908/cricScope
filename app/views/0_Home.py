@@ -37,7 +37,7 @@ st.markdown(
         <p class="subtitle">
           A player-first analytics workspace for T20 cricket. Explore career numbers,
           phase-by-phase intent, dismissal patterns, recent form and leaderboards —
-          then open the tournament report for the bigger picture.
+          then dive into a match scorecard, compare players or open a team profile.
         </p>
         <div class="chips">
           <span class="chip active">Option C · dark analytics</span>
@@ -73,13 +73,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-c1, c2, _ = st.columns([1.1, 1, 2.2])
+c1, c2, c3, c4 = st.columns([1, 1, 1, 1])
 with c1:
     if st.button("Explore Virat Kohli", width="stretch"):
         open_player("ba607b88")
 with c2:
     if st.button("View leaderboards", type="secondary", width="stretch"):
         st.switch_page("views/2_Leaderboards.py")
+with c3:
+    if st.button("Compare players", type="secondary", width="stretch"):
+        st.switch_page("views/3_Compare.py")
+with c4:
+    if st.button("Match centre", type="secondary", width="stretch"):
+        st.switch_page("views/4_Match_Scorecard.py")
 
 query = st.text_input(
     "Search players",
@@ -147,14 +153,15 @@ with left:
     )
 with right:
     with st.container(border=True):
-        section_header("Build status", "Phase 0–3 complete", card=True)
+        section_header("Build status", "Phase 0–5 complete", card=True)
         st.markdown(
             """
             <div class="pipeline-step"><strong>Repo, venv & git</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Cricsheet downloader</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Ball-by-ball parser</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>DuckDB star schema</strong><span class="status done">DONE</span></div>
-            <div class="pipeline-step"><strong>Live data adapter</strong><span class="status next">IN PROGRESS</span></div>
+            <div class="pipeline-step"><strong>Live data adapter</strong><span class="status done">DONE</span></div>
+            <div class="pipeline-step"><strong>Full app pages</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Power BI companion</strong><span class="status next">QUEUED</span></div>
             """,
             unsafe_allow_html=True,
@@ -165,8 +172,8 @@ feature_grid(
     [
         {"icon": "👤", "title": "Player profiles", "text": "Career, format splits, phase intent, dismissals and recent innings in one shareable view."},
         {"icon": "📊", "title": "Leaderboards", "text": "Runs, averages, strike rates and wickets across all men's T20Is and the IPL, with sample-size thresholds."},
-        {"icon": "⚖️", "title": "Compare players", "text": "Radar and percentile comparisons for two players, with role-aware benchmarks."},
-        {"icon": "🏏", "title": "Match scorecards", "text": "Ball-by-ball scorecards, turning points and venue context for every match."},
+        {"icon": "⚖️", "title": "Compare players", "text": "Radar and indexed comparisons for up to three players, with format switching and role-aware stats."},
+        {"icon": "🏏", "title": "Match scorecards", "text": "Both innings, batting and bowling cards, fall of wickets and partnerships for every covered match."},
         {"icon": "🎯", "title": "Phase analysis", "text": "Powerplay, middle and death splits for batting and bowling, not just season totals."},
         {"icon": "📈", "title": "Power BI report", "text": "The 2024 tournament report stays as a companion tab, rebuilt on a clean star schema."},
     ]

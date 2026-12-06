@@ -242,6 +242,54 @@ def recent_form(player: dict, mode: str = "batting") -> go.Figure:
     return _style(fig, 290)
 
 
+def compare_radar(series: list[dict]) -> go.Figure:
+    """Radar comparing up to three players on group-indexed metrics (0-100)."""
+    categories = ["Runs", "Average", "Strike rate", "Wickets", "Economy", "Matches"]
+    theta = categories + [categories[0]]
+    fig = go.Figure()
+    for index, item in enumerate(series):
+        values = [item["values"].get(category, 0) for category in categories]
+        color = PALETTE[index % len(PALETTE)]
+        fig.add_trace(
+            go.Scatterpolar(
+                r=values + [values[0]],
+                theta=theta,
+                fill="toself",
+                name=item["name"],
+                line=dict(color=color, width=2),
+                fillcolor=_rgba(color, 0.12),
+                hovertemplate="%{theta}: <b>%{r:.0f}</b><extra>" + item["name"] + "</extra>",
+            )
+        )
+    fig.update_layout(
+        polar=dict(
+            domain=dict(x=[0.1, 0.86], y=[0.08, 0.94]),
+            bgcolor="rgba(0,0,0,0)",
+            radialaxis=dict(
+                visible=True,
+                range=[0, 100],
+                gridcolor=COLORS["grid"],
+                linecolor=COLORS["grid"],
+                tickfont=dict(size=9, color=COLORS["muted"]),
+            ),
+            angularaxis=dict(
+                gridcolor=COLORS["grid"],
+                linecolor=COLORS["grid"],
+                tickfont=dict(size=10, color=COLORS["text"]),
+            ),
+        ),
+        showlegend=True,
+        legend=dict(orientation="h", y=-0.1, x=0.5, xanchor="center", font=dict(size=10)),
+    )
+    return _style(fig, 380)
+
+
+def _rgba(hex_color: str, alpha: float) -> str:
+    value = hex_color.lstrip("#")
+    red, green, blue = (int(value[i : i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({red}, {green}, {blue}, {alpha})"
+
+
 def leaderboard_bar(rows: list[dict], metric: str) -> go.Figure:
     ordered = list(reversed(rows))
     names = [row["name"] for row in ordered]

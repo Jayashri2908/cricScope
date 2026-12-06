@@ -679,6 +679,216 @@ def get_leaderboard(metric: str = "Runs", limit: int = 10) -> list[dict]:
     return results
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def list_teams() -> list[dict]:
+    if is_demo():
+        return []
+    return _rows("SELECT * FROM v_team_summary ORDER BY matches DESC")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_team(team_id: str) -> dict | None:
+    if is_demo():
+        return None
+    summary = _one("SELECT * FROM v_team_summary WHERE team_id = ?", [team_id])
+    if not summary:
+        return None
+    name = summary["team"]
+    top_batters = _rows(
+        """
+        SELECT player_id, player_name, count(*) AS innings,
+               sum(runs) AS runs, sum(balls_faced) AS balls,
+               sum(CASE WHEN is_out THEN 1 ELSE 0 END) AS dismissals,
+               max(runs) AS high_score
+        FROM v_batting_innings
+        WHERE team = ? AND super_over = false
+        GROUP BY player_id, player_name
+        ORDER BY runs DESC
+        LIMIT 8
+        """,
+        [name],
+    )
+    top_bowlers = _rows(
+        """
+        SELECT player_id, bowler_name AS player_name, count(*) AS innings,
+               sum(wickets) AS wickets, sum(runs_conceded) AS runs_conceded,
+               sum(legal_balls) AS balls
+        FROM v_bowling_innings
+        WHERE team = ? AND super_over = false
+        GROUP BY player_id, bowler_name
+        ORDER BY wickets DESC
+        LIMIT 8
+        """,
+        [name],
+    )
+    recent = _rows(
+        """
+        SELECT match_id, match_date, competition, team1, team2, winner,
+               team1_runs, team1_wickets, team1_overs,
+               team2_runs, team2_wickets, team2_overs, super_over
+        FROM v_match_summary
+        WHERE team1 = ? OR team2 = ?
+        ORDER BY match_date DESC, match_id DESC
+        LIMIT 8
+        """,
+        [name, name],
+    )
+    return {**summary, "top_batters": top_batters, "top_bowlers": top_bowlers, "recent": recent}
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def list_matches(league: str | None = None, query: str = "", limit: int = 40) -> list[dict]:
+    if is_demo():
+        return []
+    where = []
+    params: list = []
+    if league:
+        where.append("fm.league_id = ?")
+        params.append(league)
+    q = (query or "").strip()
+    if q:
+        where.append("(v.team1 ILIKE ? OR v.team2 ILIKE ? OR v.competition ILIKE ? OR v.venue ILIKE ?)")
+        params.extend([f"%{q}%"] * 4)
+    clause = "WHERE " + " AND ".join(where) if where else ""
+    return _rows(
+        f"""
+        SELECT v.*, fm.league_id, fm.toss_winner, fm.toss_decision, fm.scheduled_overs
+        FROM v_match_summary v
+        JOIN fact_match fm USING (match_id)
+        {clause}
+        ORDER BY v.match_date DESC, v.match_id DESC
+        LIMIT ?
+        """,
+        [*params, limit],
+    )
+
+
+def _dismissal_text(row: dict) -> str:
+    if row.get("retired_hurt"):
+        return "retired hurt"
+    if row.get("retired_not_out"):
+        return "retired not out"
+    if row.get("not_out") or not row.get("is_out"):
+        return "not out"
+    kind = str(row.get("dismissal_kind") or "out").lower()
+    bowler = row.get("bowler_name") or ""
+    fielder = row.get("fielder_name") or ""
+    if kind == "caught":
+        return f"c {fielder} b {bowler}".strip() if fielder else f"c b {bowler}".strip()
+    if kind == "caught and bowled":
+        return f"c & b {bowler}".strip()
+    if kind == "bowled":
+        return f"b {bowler}".strip()
+    if kind == "lbw":
+        return f"lbw b {bowler}".strip()
+    if kind == "stumped":
+        return f"st {fielder} b {bowler}".strip()
+    if kind == "run out":
+        return f"run out ({fielder})".strip() if fielder else "run out"
+    if kind == "hit wicket":
+        return f"hit wicket b {bowler}".strip()
+    if kind == "retired out":
+        return "retired out"
+    if kind == "obstructing the field":
+        return "obstructing the field"
+    return kind.title()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_match(match_id: str) -> dict | None:
+    if is_demo():
+        return None
+    summary = _one(
+        """
+        SELECT v.*, fm.league_id, fm.toss_winner, fm.toss_decision,
+               fm.scheduled_overs, fm.innings_count
+        FROM v_match_summary v
+        JOIN fact_match fm USING (match_id)
+        WHERE v.match_id = ?
+        """,
+        [match_id],
+    )
+    if not summary:
+        return None
+    innings = _rows(
+        "SELECT * FROM fact_innings WHERE match_id = ? ORDER BY innings_number",
+        [match_id],
+    )
+    batting = _rows(
+        "SELECT * FROM v_batting_innings WHERE match_id = ? ORDER BY innings_number, batting_position, player_name",
+        [match_id],
+    )
+    bowling = _rows(
+        "SELECT * FROM v_bowling_innings WHERE match_id = ? ORDER BY innings_number, bowler_name",
+        [match_id],
+    )
+    wickets = _rows(
+        """
+        SELECT w.innings_number, w.wicket_seq, w.over_number, w.ball_in_over,
+               w.player_out_id, w.player_out_name, w.wicket_kind,
+               w.fielder_1_name, w.bowler_name,
+               d.innings_runs_after, d.innings_wickets_after
+        FROM fact_wicket w
+        JOIN fact_delivery d ON d.delivery_id = w.delivery_id
+        WHERE w.match_id = ? AND w.team_wicket = true AND w.super_over = false
+        ORDER BY w.innings_number, w.over_number, w.ball_in_over, w.delivery_id
+        """,
+        [match_id],
+    )
+    partnerships = _rows(
+        """
+        WITH balls AS (
+            SELECT innings_number, legal_ball_number, delivery_id,
+                   batter_id, batter_name, non_striker_id, non_striker_name,
+                   runs_total, is_ball_faced,
+                   coalesce(sum(CASE WHEN is_wicket THEN 1 ELSE 0 END) OVER (
+                       PARTITION BY innings_number
+                       ORDER BY legal_ball_number, delivery_id
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                   ), 0) AS wicket_before
+            FROM fact_delivery
+            WHERE match_id = ? AND super_over = false
+        ),
+        pairs AS (
+            SELECT *,
+                   CASE WHEN batter_id <= non_striker_id THEN batter_id ELSE non_striker_id END AS p1_id,
+                   CASE WHEN batter_id <= non_striker_id THEN non_striker_id ELSE batter_id END AS p2_id,
+                   CASE WHEN batter_id <= non_striker_id THEN batter_name ELSE non_striker_name END AS p1_name,
+                   CASE WHEN batter_id <= non_striker_id THEN non_striker_name ELSE batter_name END AS p2_name
+            FROM balls
+        )
+        SELECT innings_number, wicket_before + 1 AS wicket_no,
+               p1_id, any_value(p1_name) AS p1_name,
+               p2_id, any_value(p2_name) AS p2_name,
+               sum(runs_total) AS runs,
+               sum(CASE WHEN is_ball_faced THEN 1 ELSE 0 END) AS balls
+        FROM pairs
+        GROUP BY innings_number, wicket_before, p1_id, p2_id
+        ORDER BY innings_number, wicket_no
+        """,
+        [match_id],
+    )
+    players = _rows(
+        """
+        SELECT team, player_id, player_name
+        FROM fact_player_match
+        WHERE match_id = ?
+        GROUP BY team, player_id, player_name
+        ORDER BY team, player_name
+        """,
+        [match_id],
+    )
+    return {
+        **summary,
+        "innings": innings,
+        "batting": batting,
+        "bowling": bowling,
+        "wickets": wickets,
+        "partnerships": partnerships,
+        "players": players,
+    }
+
+
 def data_status() -> dict:
     if is_demo():
         return {

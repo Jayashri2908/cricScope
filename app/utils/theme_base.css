@@ -142,11 +142,12 @@ a:hover { color: var(--lime); }
 }
 .home-hero {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 24px;
   padding: 30px;
   margin-bottom: 20px;
 }
+.home-hero > *, .player-hero > * { min-width: 0; }
 .player-hero {
   display: grid;
   grid-template-columns: auto 1fr auto;

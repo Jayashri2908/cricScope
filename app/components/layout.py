@@ -98,13 +98,15 @@ def player_hero(player: dict, split: dict, format_name: str) -> None:
 
 
 def kpi_grid(items: list[dict]) -> None:
-    cards = "".join(
-        f'<div class="kpi-card"><div class="kpi-label">{esc(item.get("label", ""))}</div>'
-        f'<div class="kpi-value">{esc(item.get("value", "—"))}</div>'
-        f'<div class="kpi-sub">{esc(item.get("sub", ""))}</div></div>'
-        for item in items
-    )
-    st.markdown(f'<div class="kpi-grid">{cards}</div>', unsafe_allow_html=True)
+    cards = []
+    for item in items:
+        style = ' style="font-size:0.98rem;line-height:1.3;"' if item.get("small") else ""
+        cards.append(
+            f'<div class="kpi-card"><div class="kpi-label">{esc(item.get("label", ""))}</div>'
+            f'<div class="kpi-value"{style}>{esc(item.get("value", "—"))}</div>'
+            f'<div class="kpi-sub">{esc(item.get("sub", ""))}</div></div>'
+        )
+    st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
 def section_header(title: str, hint: str = "", card: bool = False) -> None:

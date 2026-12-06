@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 4 Streamlit MVP complete (live DuckDB adapter).** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now queries `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent.
+**Phase 5 full app complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships seven pages — Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams and About / Data — all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent.
 
 ## Data source
 

@@ -15,9 +15,13 @@ Then open <http://localhost:8501>.
 | Page | Status |
 |---|---|
 | `Home.py` | Entrypoint + navigation |
-| `views/0_Home.py` | Home / search / leaderboard preview |
+| `views/0_Home.py` | Home / search / spotlight / leaderboard preview |
 | `views/1_Player_Profile.py` | Player profile, KPIs, charts, recent innings |
 | `views/2_Leaderboards.py` | Batting and bowling leaderboards |
+| `views/3_Compare.py` | Up to three players, indexed radar + head-to-head |
+| `views/4_Match_Scorecard.py` | Both innings, cards, fall of wickets, partnerships |
+| `views/5_Teams.py` | Team record, top performers, recent results |
+| `views/6_About.py` | Data source, methodology, coverage caveats |
 
 > Do not create an `app/pages/` folder. Streamlit auto-detects that name as an old-style multipage app and conflicts with `st.navigation`; page scripts live in `app/views/`.
 
