@@ -11,7 +11,7 @@ from components.layout import (
     section_header,
     topbar,
 )
-from utils.data import LEADERBOARD_METRICS, get_leaderboard, get_player
+from utils.data import LEADERBOARD_METRICS, get_leaderboard, is_demo
 from utils.format import esc, fmt_dec, fmt_int
 
 
@@ -20,16 +20,21 @@ def open_player(player_id: str) -> None:
     st.switch_page("views/1_Player_Profile.py")
 
 
+def _fmt_metric(value: float, metric: str) -> str:
+    return fmt_int(value) if metric in {"Runs", "Wickets"} else fmt_dec(value)
+
+
 topbar("Leaderboards")
-demo_banner()
+if is_demo():
+    demo_banner()
 
 st.markdown(
     """
     <div class="home-hero" style="grid-template-columns:1fr;padding:24px 26px;">
       <div class="hero-copy">
-        <div class="eyebrow">Leaderboards · demo cohort</div>
-        <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">Who leads the <span class="grad">demo cohort?</span></h1>
-        <p class="subtitle">Switch between runs, average, strike rate and wickets. These are illustrative totals for the four featured players plus the wider demo set; the full Cricsheet leaderboards arrive with the DuckDB marts.</p>
+        <div class="eyebrow">Leaderboards · all T20s</div>
+        <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">Who leads the <span class="grad">T20 game?</span></h1>
+        <p class="subtitle">Career leaderboards across all men's T20 internationals and the IPL. Switch between runs, average, strike rate and wickets; thresholds keep small samples off the board.</p>
       </div>
     </div>
     """,
@@ -51,9 +56,9 @@ kpi_grid(
     [
         {"label": "Metric", "value": spec["label"], "sub": "selected"},
         {"label": "Leader", "value": leader["name"] if leader else "—", "sub": leader["team"] if leader else "no data"},
-        {"label": "Top value", "value": fmt_int(leader["value"]) if leader else "—", "sub": "demo"},
+        {"label": "Top value", "value": fmt_dec(leader["value"]) if leader and metric in {"Average", "Strike rate"} else fmt_int(leader["value"]) if leader else "—", "sub": "career"},
         {"label": "Cohort", "value": fmt_int(len(rows)), "sub": "players shown"},
-        {"label": "Median", "value": fmt_dec(sorted(values)[len(values) // 2]) if values else "—", "sub": "of shown values"},
+        {"label": "Median", "value": _fmt_metric(sorted(values)[len(values) // 2], metric) if values else "—", "sub": "of shown values"},
     ]
 )
 
@@ -61,7 +66,7 @@ left, right = st.columns([1.5, 1])
 with left:
     chart_card(
         f"{spec['label']} leaders",
-        "Demo cohort · top 10",
+        "All T20s · top 10",
         leaderboard_bar(rows, spec["label"]),
         f"leaderboard-chart-{metric}",
     )
@@ -87,11 +92,12 @@ with right:
 section_header("Open a profile", "Jump from the leaderboard into a full player view")
 if rows:
     ids = [row["id"] for row in rows]
+    names = {row["id"]: row["name"] for row in rows}
     selected = st.selectbox(
         "Player",
         ids,
-        format_func=lambda pid: get_player(pid)["name"],
+        format_func=lambda pid: names.get(pid, pid),
         label_visibility="collapsed",
     )
-    if st.button("Open selected profile", use_container_width=False):
+    if st.button("Open selected profile", width="content"):
         open_player(selected)

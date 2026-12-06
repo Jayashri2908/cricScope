@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import streamlit as st
+from utils.data import is_demo
 from utils.format import esc, fmt_dec, fmt_int, initials, score
 from utils.theme import PLOTLY_CONFIG
 
 
 def topbar(active: str = "Home") -> None:
+    demo = is_demo()
+    sub = "Performance analytics · demo build" if demo else "Performance analytics · Cricsheet"
+    meta = "DEMO DATA" if demo else "CRICSHEET DATA"
     st.markdown(
         f"""
         <div class="t20-topbar">
@@ -15,12 +19,12 @@ def topbar(active: str = "Home") -> None:
             <div class="t20-brand-mark">T20</div>
             <div>
               <div class="t20-brand-name">Player Intelligence</div>
-              <div class="t20-brand-sub">Performance analytics · demo build</div>
+              <div class="t20-brand-sub">{sub}</div>
             </div>
           </div>
           <div class="t20-topbar-meta">
             <span class="live-dot"></span>
-            DEMO DATA
+            {meta}
             <span style="opacity:.4">/</span>
             {esc(active.upper())}
           </div>
@@ -51,7 +55,7 @@ def demo_banner() -> None:
         """
         <div class="demo-banner">
           <span class="demo-pill">DEMO</span>
-          <span><strong>Illustrative player data.</strong> The Cricsheet pipeline and DuckDB marts are the next phase. Numbers are for design review, not official totals.</span>
+          <span><strong>Illustrative player data.</strong> The Cricsheet database is not available in this checkout, so the interface is showing sample players for layout review.</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -65,6 +69,13 @@ def player_hero(player: dict, split: dict, format_name: str) -> None:
     primary_value = fmt_int(split.get("runs") if is_batting else split.get("wickets"))
     secondary_label = "SR" if is_batting else "Econ"
     secondary_value = fmt_dec(split.get("strike_rate") if is_batting else split.get("economy"))
+    chips = [f'<span class="chip active">{esc(format_name)}</span>']
+    for key in ("batting", "bowling"):
+        value = player.get(key)
+        if value and value != "—":
+            chips.append(f'<span class="chip">{esc(value)}</span>')
+    if player.get("age"):
+        chips.append(f'<span class="chip">Age {esc(player["age"])}</span>')
     st.markdown(
         f"""
         <div class="player-hero">
@@ -73,12 +84,7 @@ def player_hero(player: dict, split: dict, format_name: str) -> None:
             <div class="eyebrow">Player profile · {esc(format_name)}</div>
             <h1>{esc(player["name"])}</h1>
             <p class="subtitle">{esc(player["country"])} · {esc(player["role"])} · {esc(player["team"])}</p>
-            <div class="chips">
-              <span class="chip active">{esc(format_name)}</span>
-              <span class="chip">{esc(player.get("batting", "—"))}</span>
-              <span class="chip">{esc(player.get("bowling", "—"))}</span>
-              <span class="chip">Age {esc(player.get("age", "—"))}</span>
-            </div>
+            <div class="chips">{"".join(chips)}</div>
           </div>
           <div class="hero-stat">
             <span class="label">{primary_label}</span>
@@ -112,7 +118,7 @@ def section_header(title: str, hint: str = "", card: bool = False) -> None:
 def chart_card(title: str, hint: str, fig, key: str) -> None:
     with st.container(border=True):
         section_header(title, hint, card=True)
-        st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG, key=key)
+        st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG, key=key)
 
 
 def recent_table(player: dict, mode: str = "batting") -> None:
@@ -168,11 +174,13 @@ def feature_grid(items: list[dict]) -> None:
 
 
 def footer() -> None:
+    demo = is_demo()
+    source = "Demo data for layout review" if demo else "Data provided by Cricsheet · all men's T20Is + IPL"
     st.markdown(
-        """
+        f"""
         <div class="t20-footer">
           <span>T20 Player Intelligence · Option C design build</span>
-          <span>Data source: Cricsheet (planned) · Demo data for layout review</span>
+          <span>{source}</span>
         </div>
         """,
         unsafe_allow_html=True,

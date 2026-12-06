@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 3 analytics layer complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Streamlit Option C shell still runs on demo data; the next step is swapping its adapter to DuckDB.
+**Phase 4 Streamlit MVP complete (live DuckDB adapter).** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now queries `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent.
 
 ## Data source
 
@@ -83,7 +83,7 @@ Run the app:
 streamlit run app/Home.py
 ```
 
-The app opens at <http://localhost:8501>. It currently uses a demo dataset and says so in the interface; the DuckDB adapter is the next Phase 4 step.
+The app opens at <http://localhost:8501>. It reads the live DuckDB analytics layer built by the pipeline; if `data/processed/t20.duckdb` is missing it falls back to a labelled demo dataset.
 
 ## Roadmap
 

@@ -23,14 +23,14 @@ Then open <http://localhost:8501>.
 
 ## Data
 
-The app currently runs on a small, clearly labelled demo dataset in `utils/demo_players.py` and `utils/demo_players_more.py`. `utils/data.py` exposes the same access functions the DuckDB adapter will implement. It checks for `data/processed/t20.duckdb`; once the Cricsheet parser and aggregation phases are complete, those functions can be pointed at DuckDB views without changing the page layout.
+The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` through `utils/data.py`. It queries career, per-league and phase views (`v_player_career`, `v_player_career_by_league`, `v_batting_innings`, `v_bowling_innings`, `fact_phase_batting`, `fact_phase_bowling`) and exposes cached access functions for players, search, splits and leaderboards. If the database is missing, it falls back to a small, clearly labelled demo dataset in `utils/demo_players.py` and `utils/demo_players_more.py`.
 
 ## Shared modules
 
 - `components/layout.py` — topbar, hero, KPI cards, section headers, footer.
 - `components/charts.py` — Plotly builders with the dark theme.
 - `utils/theme.py` — design tokens, CSS, Plotly template.
-- `utils/data.py` — player access layer and future DuckDB adapter.
+- `utils/data.py` - DuckDB access layer with demo fallback.
 - `utils/demo_players.py`, `utils/demo_players_more.py` — illustrative player data for the design build.
 - `utils/format.py` — number, date, and initials formatting.
 - `../.streamlit/config.toml` — Streamlit theme.

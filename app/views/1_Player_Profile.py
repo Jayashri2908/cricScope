@@ -20,7 +20,7 @@ from components.layout import (
     section_header,
     topbar,
 )
-from utils.data import FORMATS, get_player, get_player_split, list_players
+from utils.data import FORMATS, get_player, get_player_split, is_demo, list_players
 from utils.format import fmt_dec, fmt_int
 
 
@@ -31,18 +31,20 @@ def _first(value):
 
 
 topbar("Player Profile")
-demo_banner()
+if is_demo():
+    demo_banner()
 
 players = list_players()
 player_ids = [player["id"] for player in players]
-requested = _first(st.query_params.get("player")) or "virat-kohli"
+player_names = {player["id"]: player["name"] for player in players}
+requested = _first(st.query_params.get("player")) or "ba607b88"
 default_index = player_ids.index(requested) if requested in player_ids else 0
 
 selected_id = st.selectbox(
     "Player",
     player_ids,
     index=default_index,
-    format_func=lambda pid: get_player(pid)["name"],
+    format_func=lambda pid: player_names.get(pid, pid),
 )
 format_name = st.segmented_control(
     "Format",
@@ -119,9 +121,9 @@ with overview_tab:
     left, right = st.columns(2)
     with left:
         if is_bowling and not is_batting:
-            chart_card("Wickets by season", "Demo season split", wickets_by_season(player), f"overview-wkts-{selected_id}-{format_name}")
+            chart_card("Wickets by season", f"{format_name} season split", wickets_by_season(split), f"overview-wkts-{selected_id}-{format_name}")
         else:
-            chart_card("Runs by season", "Demo season split", runs_by_season(player), f"overview-runs-{selected_id}-{format_name}")
+            chart_card("Runs by season", f"{format_name} season split", runs_by_season(split), f"overview-runs-{selected_id}-{format_name}")
     with right:
         phase_values = split.get("phase_sr") if is_batting else split.get("phase_econ")
         phase_label = "Strike rate" if is_batting else "Economy"
@@ -132,7 +134,7 @@ with overview_tab:
         )
         chart_card(
             f"{phase_label} by phase",
-            f"{format_name} · demo benchmark",
+            f"{format_name} · phase benchmark",
             phase_radar(phase_values, phase_label, benchmark),
             f"overview-radar-{selected_id}-{format_name}",
         )
@@ -142,7 +144,7 @@ with overview_tab:
         chart_card(
             "Dismissal mix" if mode == "batting" else "Wicket types",
             "How the player is dismissed" if mode == "batting" else "How the player takes wickets",
-            dismissal_donut(player, mode),
+            dismissal_donut(split, mode),
             f"overview-donut-{selected_id}-{format_name}",
         )
     with right:
@@ -150,58 +152,58 @@ with overview_tab:
         chart_card(
             "Recent form",
             "Last five innings · green = win, pink = loss",
-            recent_form(player, mode),
+            recent_form(split, mode),
             f"overview-form-{selected_id}-{format_name}",
         )
 
 with batting_tab:
     if not is_batting:
-        st.info("This player has no batting sample in the demo dataset.")
+        st.info("This player has no batting sample in the selected format.")
     else:
-        chart_card("Runs by season", "Season-by-season run output", runs_by_season(player), f"bat-runs-{selected_id}-{format_name}")
+        chart_card("Runs by season", "Season-by-season run output", runs_by_season(split), f"bat-runs-{selected_id}-{format_name}")
         left, right = st.columns(2)
         with left:
             chart_card("Strike rate by phase", "Intent across the innings", phase_bars(split["phase_sr"], "Strike rate"), f"bat-phase-{selected_id}-{format_name}")
         with right:
-            chart_card("Dismissal mix", "Career dismissal types", dismissal_donut(player, "batting"), f"bat-donut-{selected_id}-{format_name}")
+            chart_card("Dismissal mix", "Career dismissal types", dismissal_donut(split, "batting"), f"bat-donut-{selected_id}-{format_name}")
         section_header("Recent batting", "Last five innings")
-        recent_table(player, "batting")
+        recent_table(split, "batting")
 
 with bowling_tab:
     if not is_bowling:
-        st.info("This player has no bowling sample in the demo dataset.")
+        st.info("This player has no bowling sample in the selected format.")
     else:
-        chart_card("Wickets by season", "Season-by-season wicket output", wickets_by_season(player), f"bowl-wkts-{selected_id}-{format_name}")
+        chart_card("Wickets by season", "Season-by-season wicket output", wickets_by_season(split), f"bowl-wkts-{selected_id}-{format_name}")
         left, right = st.columns(2)
         with left:
             chart_card("Economy by phase", "Lower is better", phase_bars(split["phase_econ"], "Economy"), f"bowl-phase-{selected_id}-{format_name}")
         with right:
-            chart_card("Wicket types", "How wickets are taken", dismissal_donut(player, "bowling"), f"bowl-donut-{selected_id}-{format_name}")
+            chart_card("Wicket types", "How wickets are taken", dismissal_donut(split, "bowling"), f"bowl-donut-{selected_id}-{format_name}")
         section_header("Recent bowling", "Last five spells")
-        recent_table(player, "bowling")
+        recent_table(split, "bowling")
 
 with fielding_tab:
-    section_header("Fielding", "Demo career fielding contribution")
+    section_header("Fielding", "Career fielding contribution")
     kpi_grid(
         [
-            {"label": "Catches", "value": fmt_int(player["catches"]), "sub": "career"},
-            {"label": "Stumpings", "value": fmt_int(player["stumpings"]), "sub": "career"},
-            {"label": "Run outs", "value": fmt_int(player["run_outs"]), "sub": "career"},
+            {"label": "Catches", "value": fmt_int(split["catches"]), "sub": format_name},
+            {"label": "Stumpings", "value": fmt_int(split["stumpings"]), "sub": format_name},
+            {"label": "Run outs", "value": fmt_int(split["run_outs"]), "sub": format_name},
             {"label": "Matches", "value": fmt_int(split["matches"]), "sub": format_name},
             {"label": "Innings", "value": fmt_int(split["innings"]), "sub": format_name},
         ]
     )
-    st.caption("Fielding data will be reconciled against Cricsheet wicket credits in Phase 3.")
+    st.caption("Fielding credits are derived from Cricsheet wicket records; run-out assists are tracked separately.")
 
 with recent_tab:
     if is_batting:
         section_header("Recent batting", "Last five innings")
-        chart_card("Recent scores", "Green = win, pink = loss", recent_form(player, "batting"), f"recent-bat-{selected_id}-{format_name}")
-        recent_table(player, "batting")
+        chart_card("Recent scores", "Green = win, pink = loss", recent_form(split, "batting"), f"recent-bat-{selected_id}-{format_name}")
+        recent_table(split, "batting")
     if is_bowling:
         section_header("Recent bowling", "Last five spells")
-        chart_card("Recent wickets", "Green = win, pink = loss", recent_form(player, "bowling"), f"recent-bowl-{selected_id}-{format_name}")
-        recent_table(player, "bowling")
+        chart_card("Recent wickets", "Green = win, pink = loss", recent_form(split, "bowling"), f"recent-bowl-{selected_id}-{format_name}")
+        recent_table(split, "bowling")
 
 st.markdown("---")
 share = st.columns([3, 1])
@@ -210,4 +212,4 @@ with share[0]:
     st.code(f"?player={selected_id}", language="text")
 with share[1]:
     st.caption("Data mode")
-    st.code("demo", language="text")
+    st.code("demo" if is_demo() else "Cricsheet DuckDB", language="text")

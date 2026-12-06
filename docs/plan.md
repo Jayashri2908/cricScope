@@ -488,28 +488,30 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 **Acceptance:** queries return correct career stats for the 5 players; validation report has zero unresolved errors.
 
-**Status 2026-12-06:** core aggregation, DuckDB and 28 Power BI marts complete; 35/35 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. Streamlit still uses demo data until the Phase 4 adapter swap.
+**Status 2026-12-06:** core aggregation, DuckDB and 28 Power BI marts complete; 35/35 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. The Phase 4 Streamlit adapter now reads DuckDB directly.
 
 ---
 
 ### Phase 4 — Streamlit MVP (3–5 days)
 
-**Design direction:** Option C — Modern Sports Analytics. Build the shell against the sample-data layer first; swap the data adapter to DuckDB once Phase 3 is complete.
+**Design direction:** Option C — Modern Sports Analytics. The shell was built against the sample-data layer first, then the data adapter was swapped to DuckDB after Phase 3.
+
+**Status 2026-12-06:** complete. Home, Player Profile and Leaderboards run on the live DuckDB layer with a demo fallback. Profile deep links, format splits and cached queries are working.
 
 **Pages**
-- [ ] Home / Search.
-- [ ] Player Profile.
-- [ ] Leaderboards.
+- [x] Home / Search.
+- [x] Player Profile.
+- [x] Leaderboards.
 
 **Player Profile requirements**
-- [ ] Header: avatar/initials, name, country flag, role, batting/bowling style, age.
-- [ ] Filter: All T20s / Internationals / IPL.
-- [ ] KPI cards: Matches, Innings, Runs, Average, SR, 50s/100s, HS.
-- [ ] Bowling KPIs: Wickets, Economy, Average, SR, Best.
-- [ ] Charts: runs by season, SR by phase, dismissal breakdown, recent form.
-- [ ] Recent innings table.
-- [ ] Deep link: `?player=<player_id>`.
-- [ ] `@st.cache_data` on queries.
+- [x] Header: avatar/initials, name, country flag, role, batting/bowling style, age.
+- [x] Filter: All T20s / Internationals / IPL.
+- [x] KPI cards: Matches, Innings, Runs, Average, SR, 50s/100s, HS.
+- [x] Bowling KPIs: Wickets, Economy, Average, SR, Best.
+- [x] Charts: runs by season, SR by phase, dismissal breakdown, recent form.
+- [x] Recent innings table.
+- [x] Deep link: `?player=<player_id>`.
+- [x] `@st.cache_data` on queries.
 
 **Acceptance:** any player loads in <2s; stats match validation; deep links work.
 

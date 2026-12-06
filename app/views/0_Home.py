@@ -11,7 +11,7 @@ from components.layout import (
     section_header,
     topbar,
 )
-from utils.data import get_leaderboard, get_player, is_demo, search_players
+from utils.data import data_status, get_leaderboard, get_player, is_demo, search_players
 from utils.format import esc, fmt_dec, fmt_int, initials
 
 
@@ -25,8 +25,11 @@ topbar("Home")
 if is_demo():
     demo_banner()
 
+status = data_status()
+spotlight = get_player("ba607b88")
+
 st.markdown(
-    """
+    f"""
     <div class="home-hero">
       <div class="hero-copy">
         <div class="eyebrow">All T20s · IPL · International cricket</div>
@@ -38,31 +41,31 @@ st.markdown(
         </p>
         <div class="chips">
           <span class="chip active">Option C · dark analytics</span>
-          <span class="chip">Cricsheet pipeline</span>
+          <span class="chip">Cricsheet ball-by-ball</span>
           <span class="chip">DuckDB marts</span>
           <span class="chip">Power BI companion</span>
         </div>
         <div class="home-hero-stats">
-          <div><strong>4,000+</strong><span>matches planned</span></div>
-          <div><strong>1M+</strong><span>deliveries parsed</span></div>
-          <div><strong>8</strong><span>player dimensions</span></div>
-          <div><strong>1</strong><span>shareable profile</span></div>
+          <div><strong>{fmt_int(status["matches"])}</strong><span>matches parsed</span></div>
+          <div><strong>{fmt_int(status["deliveries"])}</strong><span>deliveries</span></div>
+          <div><strong>{fmt_int(status["players"])}</strong><span>players</span></div>
+          <div><strong>2</strong><span>competitions</span></div>
         </div>
       </div>
       <div class="home-hero-panel">
-        <div class="panel-label">Spotlight · demo data</div>
+        <div class="panel-label">Spotlight · Cricsheet career</div>
         <div class="panel-player">
-          <div class="panel-avatar">VK</div>
+          <div class="panel-avatar">{esc(initials(spotlight["name"]) if spotlight else "T20")}</div>
           <div>
-            <strong>Virat Kohli</strong>
-            <span>India · Royal Challengers Bengaluru</span>
+            <strong>{esc(spotlight["name"] if spotlight else "Player Intelligence")}</strong>
+            <span>{esc(spotlight["country"] if spotlight else "All T20s")} · {esc(spotlight["team"] if spotlight else "IPL")}</span>
           </div>
         </div>
-        <div class="panel-stat"><span>Career runs</span><strong>12,192</strong></div>
+        <div class="panel-stat"><span>Career runs</span><strong>{fmt_int(spotlight["runs"] if spotlight else 0)}</strong></div>
         <div class="panel-mini">
-          <span>SR 133.6</span>
-          <span>Avg 42.3</span>
-          <span>9 hundreds</span>
+          <span>SR {fmt_dec(spotlight["strike_rate"] if spotlight else 0)}</span>
+          <span>Avg {fmt_dec(spotlight["average"] if spotlight else 0)}</span>
+          <span>{fmt_int(spotlight["hundreds"] if spotlight else 0)} hundreds</span>
         </div>
       </div>
     </div>
@@ -72,10 +75,10 @@ st.markdown(
 
 c1, c2, _ = st.columns([1.1, 1, 2.2])
 with c1:
-    if st.button("Explore Virat Kohli", use_container_width=True):
-        open_player("virat-kohli")
+    if st.button("Explore Virat Kohli", width="stretch"):
+        open_player("ba607b88")
 with c2:
-    if st.button("View leaderboards", type="secondary", use_container_width=True):
+    if st.button("View leaderboards", type="secondary", width="stretch"):
         st.switch_page("views/2_Leaderboards.py")
 
 query = st.text_input(
@@ -93,11 +96,11 @@ if query:
                 f"**{esc(player['name'])}** · {esc(player['country'])} · {esc(player['team'])} · {esc(player['role'])}"
             )
         with row[1]:
-            if st.button("Open profile", key=f"search-{player['id']}", use_container_width=True):
+            if st.button("Open profile", key=f"search-{player['id']}", width="stretch"):
                 open_player(player["id"])
 
-section_header("Featured profiles", "Four demo players across batting, bowling and all-round roles")
-featured = ["virat-kohli", "rohit-sharma", "jasprit-bumrah", "rashid-khan"]
+section_header("Featured profiles", "Batting, bowling and all-round stars from the Cricsheet database")
+featured = ["ba607b88", "740742ef", "462411b3", "5f547c8b"]
 cols = st.columns(4)
 for col, player_id in zip(cols, featured, strict=True):
     player = get_player(player_id)
@@ -130,7 +133,7 @@ for col, player_id in zip(cols, featured, strict=True):
             """,
             unsafe_allow_html=True,
         )
-        if st.button("View profile", key=f"featured-{player_id}", use_container_width=True):
+        if st.button("View profile", key=f"featured-{player_id}", width="stretch"):
             open_player(player_id)
 
 left, right = st.columns([1.55, 1])
@@ -138,30 +141,30 @@ with left:
     rows = get_leaderboard("Runs", 8)
     chart_card(
         "Run leaders",
-        "Demo cohort · all T20s",
+        "All T20s · Cricsheet database",
         leaderboard_bar(rows, "Runs"),
         "home-run-leaders",
     )
 with right:
     with st.container(border=True):
-        section_header("Build status", "Phase 0–1 complete", card=True)
+        section_header("Build status", "Phase 0–3 complete", card=True)
         st.markdown(
             """
             <div class="pipeline-step"><strong>Repo, venv & git</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Cricsheet downloader</strong><span class="status done">DONE</span></div>
-            <div class="pipeline-step"><strong>Option C design shell</strong><span class="status next">IN PROGRESS</span></div>
-            <div class="pipeline-step"><strong>Ball-by-ball parser</strong><span class="status next">NEXT</span></div>
-            <div class="pipeline-step"><strong>DuckDB star schema</strong><span class="status next">QUEUED</span></div>
+            <div class="pipeline-step"><strong>Ball-by-ball parser</strong><span class="status done">DONE</span></div>
+            <div class="pipeline-step"><strong>DuckDB star schema</strong><span class="status done">DONE</span></div>
+            <div class="pipeline-step"><strong>Live data adapter</strong><span class="status next">IN PROGRESS</span></div>
             <div class="pipeline-step"><strong>Power BI companion</strong><span class="status next">QUEUED</span></div>
             """,
             unsafe_allow_html=True,
         )
-        st.caption("The interface is running on illustrative data while the Cricsheet ZIPs are added.")
+        st.caption("Cricsheet ball-by-ball data · all men's T20Is + IPL · 35/35 analytics checks passing.")
 
 feature_grid(
     [
         {"icon": "👤", "title": "Player profiles", "text": "Career, format splits, phase intent, dismissals and recent innings in one shareable view."},
-        {"icon": "📊", "title": "Leaderboards", "text": "Runs, averages, strike rates and wickets across the demo cohort — ready for the full database."},
+        {"icon": "📊", "title": "Leaderboards", "text": "Runs, averages, strike rates and wickets across all men's T20Is and the IPL, with sample-size thresholds."},
         {"icon": "⚖️", "title": "Compare players", "text": "Radar and percentile comparisons for two players, with role-aware benchmarks."},
         {"icon": "🏏", "title": "Match scorecards", "text": "Ball-by-ball scorecards, turning points and venue context for every match."},
         {"icon": "🎯", "title": "Phase analysis", "text": "Powerplay, middle and death splits for batting and bowling, not just season totals."},
