@@ -1,6 +1,6 @@
-# Validation report — Phase 2 parser + Phase 3 analytics
+# Validation report - Phase 2 parser + Phase 3 analytics
 
-**Snapshot:** Cricsheet data downloaded 2026-12-06.  
+**Snapshot:** Cricsheet data downloaded 2026-12-07 (six competitions).  
 **Commands:** `python -m pipeline.parse`, `python -m pipeline.validate`, `python -m pipeline.aggregate`, `python -m pipeline.validate_aggregate`  
 **Result:** 19/19 parser checks and 35/35 aggregate checks passed.
 
@@ -8,11 +8,11 @@
 
 | Check | Result |
 |---|---|
-| Matches parsed | 4,904 |
-| Innings parsed | 9,847 |
-| Deliveries parsed | 1,119,182 |
-| Wicket records | 61,810 |
-| Team wickets | 61,725 |
+| Matches parsed | 6,293 |
+| Innings parsed | 12,623 |
+| Deliveries parsed | 1,440,885 |
+| Wicket records | 78,998 |
+| Team wickets | 78,874 |
 | Players in register | 19,033 |
 | Delivery IDs unique | 0 duplicates |
 | Batter/bowler IDs present | 0 missing |
@@ -63,22 +63,22 @@ Covered:
 
 | Check | Result |
 |---|---|
-| Matches / innings / deliveries | 4,904 / 9,847 / 1,119,182 |
-| Batting / bowling / fielding innings | 77,889 / 58,219 / 35,600 |
-| Player-match rows | 105,222 |
-| Phase batting / bowling rows | 112,389 / 106,036 |
-| Dimensions | 19,033 players · 125 teams · 232 venues |
+| Matches / innings / deliveries | 6,293 / 12,623 / 1,440,885 |
+| Batting / bowling / fielding innings | 99,642 / 74,689 / 45,733 |
+| Player-match rows | 135,329 |
+| Phase batting / bowling rows | 144,165 / 138,571 |
+| Dimensions | 19,033 players · 159 teams · 242 venues |
 | Duplicate delivery, match, player-match or player IDs | 0 |
-| Match = innings = delivery runs | 1,394,054 |
-| Batting runs + extras | 1,309,997 + 84,057 = 1,394,054 |
-| Bowling runs = delivery bowler runs | 1,365,540 |
+| Match = innings = delivery runs | 1,813,595 |
+| Batting runs + extras | 1,706,644 + 106,951 = 1,813,595 |
+| Bowling runs = delivery bowler runs | 1,776,758 |
 | Phase batting runs / bowling wickets / legal balls reconcile | ✅ exact |
 | Split-season labels | `2025/26` ends 2026; `2026/27` ends 2027 |
 | Canonical team names | RCB, Punjab Kings and Delhi Capitals, no old aliases |
 | Orphan team / league / season / venue / date IDs | 0 |
 | Known finals | 2024, 2026 and IPL 2025 exact |
 | 2026 World Cup leaders | Farhan 383; Bumrah and Varun 14 each |
-| Super Over matches | 49 |
+| Super Over matches | 58 |
 
 Power BI marts: **28 Parquet files** in `powerbi/marts/`.
 

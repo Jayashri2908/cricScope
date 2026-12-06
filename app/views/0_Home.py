@@ -32,7 +32,7 @@ st.markdown(
     f"""
     <div class="home-hero">
       <div class="hero-copy">
-        <div class="eyebrow">All T20s · IPL · International cricket</div>
+        <div class="eyebrow">All T20s · T20Is · Five franchise leagues</div>
         <h1>Every innings.<br><span class="grad">Every phase.</span><br>One profile.</h1>
         <p class="subtitle">
           A player-first analytics workspace for T20 cricket. Explore career numbers,
@@ -166,15 +166,15 @@ with right:
             """,
             unsafe_allow_html=True,
         )
-        st.caption("Cricsheet ball-by-ball data · all men's T20Is + IPL · 35/35 analytics checks passing.")
+        st.caption("Cricsheet ball-by-ball data · all men's T20Is + five franchise leagues · 35/35 analytics checks passing.")
 
 feature_grid(
     [
         {"icon": "👤", "title": "Player profiles", "text": "Career, format splits, phase intent, dismissals and recent innings in one shareable view."},
-        {"icon": "📊", "title": "Leaderboards", "text": "Runs, averages, strike rates and wickets across all men's T20Is and the IPL, with sample-size thresholds."},
+        {"icon": "📊", "title": "Leaderboards", "text": "Runs, averages, strike rates and wickets across T20Is and five franchise leagues, with sample-size thresholds."},
         {"icon": "⚖️", "title": "Compare players", "text": "Radar and indexed comparisons for up to three players, with format switching and role-aware stats."},
         {"icon": "🏏", "title": "Match scorecards", "text": "Both innings, batting and bowling cards, fall of wickets and partnerships for every covered match."},
         {"icon": "🎯", "title": "Phase analysis", "text": "Powerplay, middle and death splits for batting and bowling, not just season totals."},
-        {"icon": "📈", "title": "Tournament report", "text": "World Cup and IPL seasons end to end, with standings, venues and every match — plus the Power BI model behind it."},
+        {"icon": "📈", "title": "Tournament report", "text": "World Cups, IPL, BBL, CPL, SA20 and ILT20 seasons end to end, with standings, venues and every match."},
     ]
 )

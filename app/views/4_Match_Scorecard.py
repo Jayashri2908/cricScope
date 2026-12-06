@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import streamlit as st
 from components.layout import demo_banner, kpi_grid, section_header, topbar
-from utils.data import get_match, is_demo, list_matches
+from utils.data import FORMATS, LEAGUE_FILTER, LEAGUE_LABELS, get_match, is_demo, list_matches
 from utils.format import esc, fmt_dec, fmt_int, score
 
-LEAGUES = {"All T20s": None, "Internationals": "t20i_male", "IPL": "ipl"}
+LEAGUES = {name: LEAGUE_FILTER[name] for name in FORMATS}
 
 
 def _first(value) -> str | None:
@@ -250,7 +250,7 @@ stage = match.get("stage") or match.get("competition") or ""
 chips = (
     f'<span class="chip active">{esc(result)}</span>'
     f'<span class="chip">Toss: {esc(match.get("toss_winner") or "—")} ({esc(match.get("toss_decision") or "—")})</span>'
-    f'<span class="chip">{esc(match.get("league_id", "").replace("t20i_male", "T20I").replace("ipl", "IPL"))}</span>'
+    f'<span class="chip">{esc(LEAGUE_LABELS.get(match.get("league_id", ""), match.get("league_id", "")))}</span>'
 )
 if match.get("super_over"):
     chips += '<span class="chip">Super Over</span>'

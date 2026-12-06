@@ -80,7 +80,7 @@ st.markdown(
       <div class="hero-copy">
         <div class="eyebrow">Teams · records and leaders</div>
         <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">The sides behind <span class="grad">the players.</span></h1>
-        <p class="subtitle">Team records across all covered T20 internationals and the IPL, with the leading run scorers, wicket takers and recent results for every side.</p>
+        <p class="subtitle">Team records across all covered T20 internationals and five franchise leagues, with the leading run scorers, wicket takers and recent results for every side.</p>
       </div>
     </div>
     """,
@@ -113,7 +113,7 @@ st.markdown(
       <div class="hero-copy">
         <div class="eyebrow">Team profile · all T20s</div>
         <h1>{esc(team["team"])}</h1>
-        <p class="subtitle">Cricsheet-covered matches across men's T20Is and the IPL</p>
+        <p class="subtitle">Cricsheet-covered matches across men's T20Is and five franchise leagues</p>
         <div class="chips">
           <span class="chip active">{fmt_int(team["matches"])} matches</span>
           <span class="chip">{fmt_int(team["wins"])} wins</span>

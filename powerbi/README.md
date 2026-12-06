@@ -14,8 +14,8 @@ The model and DAX for a rebuilt PBIX/PBIP are documented in [`model.md`](model.m
 
 ## What the native tab covers
 
-Five tournament presets: T20 World Cup 2026, T20 World Cup 2024, IPL 2026,
-IPL 2025 and IPL 2024.
+Nine tournament presets: T20 World Cup 2026, T20 World Cup 2024, IPL 2026,
+IPL 2025, IPL 2024, BBL 2025/26, CPL 2026, SA20 2025/26 and ILT20 2025/26.
 
 1. **Overview** — matches, runs, average first-innings score, 180+ scores, chase
    win %, toss-winner win %, leading run scorers and wicket takers, scoring by phase.

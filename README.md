@@ -1,6 +1,6 @@
 # CricScope — T20 Player Intelligence
 
-A ball-by-ball analytics app for men's T20 internationals and the IPL.
+A ball-by-ball analytics app for men's T20 internationals and five franchise leagues: the IPL, BBL, CPL, SA20 and ILT20.
 
 The app answers questions like:
 
@@ -12,12 +12,13 @@ The app answers questions like:
 
 ## Status
 
-**Phase 6 companion complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships eight pages — Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data — all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent. The Tournament Report rebuilds the 2024 Power BI report natively for five presets (T20 World Cup 2024/2026, IPL 2024/2025/2026) and can embed a published report through `PBI_EMBED_URL`.
+**Phase 7 complete.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `PBI_EMBED_URL`.
 
 ## Data source
 
 - **Cricsheet** ball-by-ball JSON: <https://cricsheet.org/>
-- MVP scope: all men's T20 internationals + IPL.
+- Scope: all men's T20 internationals + IPL, BBL, CPL, SA20 and ILT20.
+- The Pakistan Super League (PSL) is intentionally excluded: no PSL data is downloaded, parsed or shown.
 - Cricsheet data is used under its open licence; attribution is required: **"Data provided by Cricsheet."**
 - No scraping of Cricbuzz, ESPNcricinfo, or other sites. No copyrighted logos or player photos.
 
@@ -96,7 +97,7 @@ The app opens at <http://localhost:8501>. It reads the live DuckDB analytics lay
 | 4 | Streamlit MVP: home, player profile, leaderboards |
 | 5 | Compare players, scorecards, teams, polish |
 | 6 | Power BI companion report + embedding |
-| 7 | BBL, PSL, CPL, SA20, ILT20 |
+| 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) ✅ |
 | 8 | Advanced analytics (optional) |
 | 9 | Deployment and portfolio packaging |
 

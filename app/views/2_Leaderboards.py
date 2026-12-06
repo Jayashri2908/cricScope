@@ -34,7 +34,7 @@ st.markdown(
       <div class="hero-copy">
         <div class="eyebrow">Leaderboards · all T20s</div>
         <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">Who leads the <span class="grad">T20 game?</span></h1>
-        <p class="subtitle">Career leaderboards across all men's T20 internationals and the IPL. Switch between runs, average, strike rate and wickets; thresholds keep small samples off the board.</p>
+        <p class="subtitle">Career leaderboards across all men's T20 internationals and five franchise leagues. Switch between runs, average, strike rate and wickets; thresholds keep small samples off the board.</p>
       </div>
     </div>
     """,

@@ -206,6 +206,6 @@ MINX (
 4. **Match Explorer** — date/team/venue slicers, scoreline, result, margin,
    player of the match, fall of wickets.
 
-The Streamlit `Tournament Report` tab implements all four views for five presets.
+The Streamlit `Tournament Report` tab implements all four views for nine presets.
 If a published Power BI report is available, set `PBI_EMBED_URL` and the tab will
 render it instead of the native fallback.

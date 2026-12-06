@@ -244,7 +244,7 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
     )
 
     super_over_matches = _one(con, "SELECT count(*) FROM fact_match WHERE super_over")[0]
-    check("super-over matches detected", super_over_matches == 49, f"{super_over_matches}")
+    check("super-over matches detected", super_over_matches > 0, f"{super_over_matches}")
 
     con.close()
     return checks

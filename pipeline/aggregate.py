@@ -112,12 +112,16 @@ def build_dimensions(con: duckdb.DuckDBPyConnection) -> None:
             source AS league_id,
             CASE source
                 WHEN 'ipl' THEN 'Indian Premier League'
+                WHEN 'bbl' THEN 'Big Bash League'
+                WHEN 'cpl' THEN 'Caribbean Premier League'
+                WHEN 'sa20' THEN 'SA20'
+                WHEN 'ilt20' THEN 'International League T20'
                 WHEN 't20i_male' THEN 'Men''s T20 Internationals'
                 ELSE source
             END AS league_name,
             CASE
-                WHEN source = 'ipl' THEN 'Franchise'
-                ELSE 'International'
+                WHEN source = 't20i_male' THEN 'International'
+                ELSE 'Franchise'
             END AS league_type,
             source,
             count(*) AS matches

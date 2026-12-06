@@ -44,7 +44,8 @@ from .config import (
     ensure_dirs,
 )
 
-SOURCES = ("t20i_male", "ipl")
+# PSL is deliberately absent: the project must not use any PSL records.
+SOURCES = ("t20i_male", "ipl", "bbl", "cpl", "sa20", "ilt20")
 
 MATCH_SCHEMA = pa.schema(
     [

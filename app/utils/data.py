@@ -18,8 +18,24 @@ from utils.demo_players_more import PLAYERS_MORE
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = REPO_ROOT / "data" / "processed" / "t20.duckdb"
 
-FORMATS = ["All T20s", "Internationals", "IPL"]
-LEAGUE_FILTER = {"All T20s": None, "Internationals": "t20i_male", "IPL": "ipl"}
+FORMATS = ["All T20s", "Internationals", "IPL", "BBL", "CPL", "SA20", "ILT20"]
+LEAGUE_FILTER = {
+    "All T20s": None,
+    "Internationals": "t20i_male",
+    "IPL": "ipl",
+    "BBL": "bbl",
+    "CPL": "cpl",
+    "SA20": "sa20",
+    "ILT20": "ilt20",
+}
+LEAGUE_LABELS = {
+    "t20i_male": "T20I",
+    "ipl": "IPL",
+    "bbl": "BBL",
+    "cpl": "CPL",
+    "sa20": "SA20",
+    "ilt20": "ILT20",
+}
 
 ALL_PLAYERS = PLAYERS + PLAYERS_MORE
 PLAYER_INDEX = {player["id"]: player for player in ALL_PLAYERS}
@@ -72,6 +88,38 @@ TOURNAMENTS = [
         "short": "IPL 2024",
         "league_id": "ipl",
         "season": "2024",
+        "kind": "League",
+    },
+    {
+        "key": "bbl-2026",
+        "label": "BBL 2025/26",
+        "short": "BBL 2026",
+        "league_id": "bbl",
+        "season": "2025/26",
+        "kind": "League",
+    },
+    {
+        "key": "cpl-2026",
+        "label": "CPL 2026",
+        "short": "CPL 2026",
+        "league_id": "cpl",
+        "season": "2026",
+        "kind": "League",
+    },
+    {
+        "key": "sa20-2026",
+        "label": "SA20 2025/26",
+        "short": "SA20 2026",
+        "league_id": "sa20",
+        "season": "2025/26",
+        "kind": "League",
+    },
+    {
+        "key": "ilt20-2026",
+        "label": "ILT20 2025/26",
+        "short": "ILT20 2026",
+        "league_id": "ilt20",
+        "season": "2025/26",
         "kind": "League",
     },
 ]

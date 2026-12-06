@@ -13,7 +13,7 @@
 | Decision | Choice |
 |---|---|
 | Primary data source | **Cricsheet** ball-by-ball (open data, attribution required) |
-| MVP competitions | **All men's T20Is + IPL** (~4,000 matches, ~1M deliveries) |
+| MVP competitions | **All men's T20Is + IPL, BBL, CPL, SA20, ILT20** (6,293 matches, ~1.4M deliveries) |
 | Pipeline | **Python** (requests, pandas/Polars, DuckDB) |
 | Frontend | **Streamlit** multipage app + Plotly |
 | Storage | **DuckDB** + Parquet |
@@ -51,7 +51,7 @@
 
 - Live scores, commentary, news, or rankings feeds.
 - All formats (Tests/ODIs). T20 only.
-- Every franchise league on day one (BBL/PSL/CPL/SA20 come in Phase 7).
+- Every franchise league on day one (BBL/CPL/SA20/ILT20 arrive in Phase 7; PSL is excluded by request).
 - Player photos, team logos, or ICC/Cricbuzz branding.
 - A custom backend/API — DuckDB + Streamlit is enough.
 
@@ -538,7 +538,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 ### Phase 6 — Power BI companion (3–5 days)
 
 **Status 2026-12-07:** native companion complete. The Tournament Report tab rebuilds
-the report from DuckDB for five presets; the Power BI star schema and DAX are
+the report from DuckDB for nine presets; the Power BI star schema and DAX are
 documented in `powerbi/model.md`. A PBIP rebuild and publish-to-web remain pending
 because no Power BI Desktop automation or tenant credentials are available.
 
@@ -584,16 +584,19 @@ PBIP/PBIX rebuild and public embed remain pending tenant access.
 
 ---
 
-### Phase 7 — Expand competitions (3–7 days)
+### Phase 7 - Expand competitions (3-7 days)
 
-- [ ] Add BBL.
-- [ ] Add PSL.
-- [ ] Add CPL.
-- [ ] Add SA20.
-- [ ] Add ILT20.
-- [ ] Normalize team names and leagues.
-- [ ] Update filters: All T20s / Internationals / each league.
-- [ ] Re-run validation; update counts and docs.
+**Status 2026-12-07:** complete. Added BBL, CPL, SA20 and ILT20. The Pakistan Super League (PSL) is intentionally excluded: no PSL records are downloaded, parsed or exposed.
+
+- [x] Add BBL (662 matches).
+- [x] Add CPL (445 matches).
+- [x] Add SA20 (130 matches).
+- [x] Add ILT20 (152 matches).
+- [x] Normalize team names and leagues.
+- [x] Update filters: All T20s / Internationals / each league.
+- [x] Re-run validation; update counts and docs.
+
+**Result:** 6,293 matches, 12,623 innings, 1,440,885 deliveries, 78,998 wickets; 19/19 parser checks and 35/35 aggregate checks pass.
 
 **Acceptance:** league filter works; counts documented; no team-name duplicates.
 
@@ -872,7 +875,7 @@ Generate:
 ## 17. Definition of done
 
 - [ ] Public Streamlit app with player search, profile, leaderboards, compare, scorecard, teams.
-- [ ] All men's T20Is + IPL loaded and validated.
+- [ ] All men's T20Is + IPL, BBL, CPL, SA20 and ILT20 loaded and validated.
 - [ ] 5-player spot checks match Cricbuzz/ESPNcricinfo.
 - [ ] Power BI Tournament Report embedded (or linked with screenshots).
 - [ ] Tests pass; validation report clean.
@@ -884,7 +887,7 @@ Generate:
 
 ## 18. Backlog / future work
 
-- Add BBL, PSL, CPL, SA20, ILT20, The Hundred.
+- Add The Hundred and other T20 competitions (PSL remains excluded by request).
 - Add women's T20Is.
 - Add ODI/Test formats.
 - Win probability and momentum models.

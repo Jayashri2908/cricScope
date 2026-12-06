@@ -1,6 +1,6 @@
 # Data sources and snapshot
 
-**Snapshot date:** 2026-12-06
+**Snapshot date:** 2026-12-07
 
 All raw data comes from **Cricsheet** and is used under its open licence. Required attribution:
 
@@ -14,7 +14,13 @@ No Cricbuzz, ESPNcricinfo, or other site is scraped. Player photos and competiti
 |---|---:|---|---|
 | `t20s_male_json.zip` | 14,685,744 bytes | 3,661 match JSON files | All available men's T20 internationals |
 | `ipl_json.zip` | 5,214,168 bytes | 1,243 match JSON files | Indian Premier League |
+| `bbl_json.zip` | 2,719,518 bytes | 662 match JSON files | Big Bash League |
+| `cpl_json.zip` | 1,840,153 bytes | 445 match JSON files | Caribbean Premier League |
+| `sat_json.zip` | 533,101 bytes | 130 match JSON files | SA20 |
+| `ilt_json.zip` | 665,616 bytes | 152 match JSON files | International League T20 |
 | `people.csv` | 1,207,065 bytes | 19,033 player rows | Player IDs, names and cross-reference keys |
+
+The Pakistan Super League (PSL) is intentionally excluded: no PSL archive is downloaded, parsed or exposed.
 
 Local layout:
 
@@ -22,9 +28,17 @@ Local layout:
 data/raw/incoming/          original downloads (gitignored)
 data/raw/t20s_male_json.zip copied archive
 data/raw/ipl_json.zip
+data/raw/bbl_json.zip
+data/raw/cpl_json.zip
+data/raw/sat_json.zip
+data/raw/ilt_json.zip
 data/raw/people.csv
 data/raw/extracted/t20i_male/  3,661 JSON
 data/raw/extracted/ipl/        1,243 JSON
+data/raw/extracted/bbl/          662 JSON
+data/raw/extracted/cpl/          445 JSON
+data/raw/extracted/sa20/         130 JSON
+data/raw/extracted/ilt20/        152 JSON
 ```
 
 Cricsheet no longer publishes `matches.csv`. The match index is built from each JSON file's `info` block by `pipeline/parse.py`.
@@ -33,11 +47,11 @@ Cricsheet no longer publishes `matches.csv`. The match index is built from each 
 
 | Fact | Rows |
 |---|---:|
-| Matches | 4,904 |
-| Innings | 9,847 |
-| Deliveries | 1,119,182 |
-| Wickets (all wicket records) | 61,810 |
-| Team wickets | 61,725 |
+| Matches | 6,293 |
+| Innings | 12,623 |
+| Deliveries | 1,440,885 |
+| Wickets (all wicket records) | 78,998 |
+| Team wickets | 78,874 |
 | Players | 19,033 |
 
 ## Known coverage gaps

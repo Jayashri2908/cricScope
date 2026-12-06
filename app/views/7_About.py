@@ -16,7 +16,7 @@ st.markdown(
       <div class="hero-copy">
         <div class="eyebrow">About · methodology and coverage</div>
         <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">Built on <span class="grad">ball-by-ball data.</span></h1>
-        <p class="subtitle">CricScope is a portfolio project that turns the Cricsheet delivery record into player, team and match analysis across all men's T20 internationals and the IPL.</p>
+        <p class="subtitle">CricScope is a portfolio project that turns the Cricsheet delivery record into player, team and match analysis across all men's T20 internationals and five franchise leagues.</p>
       </div>
     </div>
     """,
@@ -28,7 +28,7 @@ kpi_grid(
         {"label": "Matches", "value": f"{status['matches']:,}", "sub": "parsed and validated"},
         {"label": "Deliveries", "value": f"{status['deliveries'] / 1_000_000:.2f}M", "sub": "ball-by-ball records"},
         {"label": "Players", "value": f"{status['players']:,}", "sub": "Cricsheet identities"},
-        {"label": "Comps", "value": "2", "sub": "T20Is + IPL"},
+        {"label": "Comps", "value": "6", "sub": "T20Is + 5 leagues"},
     ]
 )
 
@@ -68,7 +68,7 @@ with left:
 
             **Data provided by Cricsheet.** No Cricbuzz, ESPNcricinfo or other site is scraped. No copyrighted logos or player photographs are used; avatars are generated initials.
 
-            The pipeline downloads the men's T20I and IPL JSON archives plus the Cricsheet people register, parses every delivery, and builds a DuckDB star schema with career, phase and match views.
+            The pipeline downloads the men's T20I, IPL, BBL, CPL, SA20 and ILT20 JSON archives plus the Cricsheet people register, parses every delivery, and builds a DuckDB star schema with career, phase and match views.
             """
         )
 with right:
@@ -80,7 +80,7 @@ with right:
             - Afghanistan players are absent from the 2024 World Cup sample because those matches are withheld at source.
             - The 2026 World Cup's published leaders are present and reconcile with the source.
             - Player identities follow Cricsheet IDs. A small number of players have duplicate identities across historical files; the app uses the highest-volume identity for featured players.
-            - IPL and international totals are combined only when the **All T20s** filter is selected.
+            - League and international totals are combined only when the **All T20s** filter is selected.
             """
         )
 

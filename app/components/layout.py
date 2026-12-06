@@ -177,7 +177,7 @@ def feature_grid(items: list[dict]) -> None:
 
 def footer() -> None:
     demo = is_demo()
-    source = "Demo data for layout review" if demo else "Data provided by Cricsheet · all men's T20Is + IPL"
+    source = "Demo data for layout review" if demo else "Data provided by Cricsheet · all men's T20Is + five leagues"
     st.markdown(
         f"""
         <div class="t20-footer">

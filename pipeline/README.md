@@ -9,13 +9,19 @@ python -m pipeline.download --check
 python -m pipeline.download
 ```
 
-The MVP needs three files:
+The pipeline needs seven files:
 
 | File | What it contains |
 |---|---|
 | `t20s_male_json.zip` | All men's T20 internationals |
 | `ipl_json.zip` | Indian Premier League |
+| `bbl_json.zip` | Big Bash League |
+| `cpl_json.zip` | Caribbean Premier League |
+| `sat_json.zip` | SA20 |
+| `ilt_json.zip` | International League T20 |
 | `people.csv` | Player register (IDs, names, identifiers) |
+
+The Pakistan Super League (PSL) is intentionally excluded; no PSL data is downloaded, parsed or exposed.
 
 Cricsheet no longer publishes `matches.csv`; the match index is built from the JSON files in Phase 2.
 
@@ -26,6 +32,10 @@ Cricsheet may serve an anti-bot proof-of-work page. The script does **not** bypa
 1. Open these URLs in a normal browser:
    - <https://cricsheet.org/downloads/t20s_male_json.zip>
    - <https://cricsheet.org/downloads/ipl_json.zip>
+   - <https://cricsheet.org/downloads/bbl_json.zip>
+   - <https://cricsheet.org/downloads/cpl_json.zip>
+   - <https://cricsheet.org/downloads/sat_json.zip>
+   - <https://cricsheet.org/downloads/ilt_json.zip>
    - <https://cricsheet.org/register/people.csv>
 2. Save them to `data/raw/incoming/`.
 3. Run `python -m pipeline.download` again.
@@ -60,7 +70,7 @@ Validate against known scorecards and structural invariants:
 python -m pipeline.validate
 ```
 
-Current snapshot: **4,904 matches · 1,119,182 deliveries · 19/19 checks passed**.
+Current snapshot: **6,293 matches · 1,440,885 deliveries · 19/19 checks passed**.
 See [`docs/data_dictionary.md`](../docs/data_dictionary.md) and
 [`docs/validation_report.md`](../docs/validation_report.md).
 
@@ -86,7 +96,7 @@ python -m pipeline.aggregate --skip-marts
 python -m pipeline.validate_aggregate
 ```
 
-Current snapshot: **4,904 matches · 77,889 batting innings · 58,219 bowling
+Current snapshot: **6,293 matches · 99,642 batting innings · 74,689 bowling
 innings · 35/35 aggregate checks passed**. The marts are generated files and
 are gitignored.
 

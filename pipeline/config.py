@@ -25,7 +25,9 @@ class CricsheetFile(TypedDict):
     label: str
 
 
-# MVP scope: all men's T20 internationals + the IPL.
+# Covered competitions: all men's T20 internationals plus five franchise
+# leagues. The Pakistan Super League (PSL) is intentionally excluded and no
+# PSL data is downloaded, parsed or exposed anywhere in the app.
 # Cricsheet's site may serve an anti-bot page to scripts. The downloader
 # falls back to files placed in data/raw/incoming/ by the user.
 CRICSHEET_FILES: dict[str, CricsheetFile] = {
@@ -40,6 +42,30 @@ CRICSHEET_FILES: dict[str, CricsheetFile] = {
         "url": f"{CRICSHEET_BASE}/ipl_json.zip",
         "kind": "zip",
         "label": "Indian Premier League",
+    },
+    "bbl": {
+        "filename": "bbl_json.zip",
+        "url": f"{CRICSHEET_BASE}/bbl_json.zip",
+        "kind": "zip",
+        "label": "Big Bash League",
+    },
+    "cpl": {
+        "filename": "cpl_json.zip",
+        "url": f"{CRICSHEET_BASE}/cpl_json.zip",
+        "kind": "zip",
+        "label": "Caribbean Premier League",
+    },
+    "sa20": {
+        "filename": "sat_json.zip",
+        "url": f"{CRICSHEET_BASE}/sat_json.zip",
+        "kind": "zip",
+        "label": "SA20",
+    },
+    "ilt20": {
+        "filename": "ilt_json.zip",
+        "url": f"{CRICSHEET_BASE}/ilt_json.zip",
+        "kind": "zip",
+        "label": "International League T20",
     },
     "people": {
         "filename": "people.csv",
