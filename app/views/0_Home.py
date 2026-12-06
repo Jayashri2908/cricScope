@@ -153,7 +153,7 @@ with left:
     )
 with right:
     with st.container(border=True):
-        section_header("Build status", "Phase 0–5 complete", card=True)
+        section_header("Build status", "Phase 0–6 complete", card=True)
         st.markdown(
             """
             <div class="pipeline-step"><strong>Repo, venv & git</strong><span class="status done">DONE</span></div>
@@ -162,7 +162,7 @@ with right:
             <div class="pipeline-step"><strong>DuckDB star schema</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Live data adapter</strong><span class="status done">DONE</span></div>
             <div class="pipeline-step"><strong>Full app pages</strong><span class="status done">DONE</span></div>
-            <div class="pipeline-step"><strong>Power BI companion</strong><span class="status next">QUEUED</span></div>
+            <div class="pipeline-step"><strong>Tournament report</strong><span class="status done">DONE</span></div>
             """,
             unsafe_allow_html=True,
         )
@@ -175,6 +175,6 @@ feature_grid(
         {"icon": "⚖️", "title": "Compare players", "text": "Radar and indexed comparisons for up to three players, with format switching and role-aware stats."},
         {"icon": "🏏", "title": "Match scorecards", "text": "Both innings, batting and bowling cards, fall of wickets and partnerships for every covered match."},
         {"icon": "🎯", "title": "Phase analysis", "text": "Powerplay, middle and death splits for batting and bowling, not just season totals."},
-        {"icon": "📈", "title": "Power BI report", "text": "The 2024 tournament report stays as a companion tab, rebuilt on a clean star schema."},
+        {"icon": "📈", "title": "Tournament report", "text": "World Cup and IPL seasons end to end, with standings, venues and every match — plus the Power BI model behind it."},
     ]
 )

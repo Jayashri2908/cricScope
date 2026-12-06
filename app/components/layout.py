@@ -10,15 +10,15 @@ from utils.theme import PLOTLY_CONFIG
 
 def topbar(active: str = "Home") -> None:
     demo = is_demo()
-    sub = "Performance analytics · demo build" if demo else "Performance analytics · Cricsheet"
+    sub = "Demo data" if demo else "T20 analytics"
     meta = "DEMO DATA" if demo else "CRICSHEET DATA"
     st.markdown(
         f"""
         <div class="t20-topbar">
           <div class="t20-brand">
-            <div class="t20-brand-mark">T20</div>
+            <div class="t20-brand-mark">CS</div>
             <div>
-              <div class="t20-brand-name">Player Intelligence</div>
+              <div class="t20-brand-name">CricScope</div>
               <div class="t20-brand-sub">{sub}</div>
             </div>
           </div>
@@ -38,10 +38,10 @@ def sidebar_brand() -> None:
     st.markdown(
         """
         <div class="sidebar-brand">
-          <div class="brand-mark">T20</div>
+          <div class="brand-mark">CS</div>
           <div>
-            <strong>Player Intelligence</strong>
-            <span>Option C · dark analytics</span>
+            <strong>CricScope</strong>
+            <span>T20 Player Intelligence</span>
           </div>
         </div>
         <div class="sidebar-rule"></div>
@@ -181,7 +181,7 @@ def footer() -> None:
     st.markdown(
         f"""
         <div class="t20-footer">
-          <span>T20 Player Intelligence · Option C design build</span>
+          <span>CricScope · T20 Player Intelligence</span>
           <span>{source}</span>
         </div>
         """,

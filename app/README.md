@@ -21,13 +21,14 @@ Then open <http://localhost:8501>.
 | `views/3_Compare.py` | Up to three players, indexed radar + head-to-head |
 | `views/4_Match_Scorecard.py` | Both innings, cards, fall of wickets, partnerships |
 | `views/5_Teams.py` | Team record, top performers, recent results |
-| `views/6_About.py` | Data source, methodology, coverage caveats |
+| `views/6_Tournament.py` | Tournament report, standings, venues, matches, optional Power BI embed |
+| `views/7_About.py` | Data source, methodology, coverage caveats |
 
 > Do not create an `app/pages/` folder. Streamlit auto-detects that name as an old-style multipage app and conflicts with `st.navigation`; page scripts live in `app/views/`.
 
 ## Data
 
-The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` through `utils/data.py`. It queries career, per-league and phase views (`v_player_career`, `v_player_career_by_league`, `v_batting_innings`, `v_bowling_innings`, `fact_phase_batting`, `fact_phase_bowling`) and exposes cached access functions for players, search, splits and leaderboards. If the database is missing, it falls back to a small, clearly labelled demo dataset in `utils/demo_players.py` and `utils/demo_players_more.py`.
+The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` through `utils/data.py`. It queries career, per-league and phase views (`v_player_career`, `v_player_career_by_league`, `v_batting_innings`, `v_bowling_innings`, `fact_phase_batting`, `fact_phase_bowling`), the match summary view and tournament presets, and exposes cached access functions for players, search, splits, leaderboards, teams, matches and tournaments. If the database is missing, it falls back to a small, clearly labelled demo dataset in `utils/demo_players.py` and `utils/demo_players_more.py`.
 
 ## Shared modules
 

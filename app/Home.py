@@ -1,4 +1,4 @@
-"""T20 Player Intelligence — Streamlit entrypoint.
+"""CricScope — Streamlit entrypoint.
 
 Run from the repository root:
     streamlit run app/Home.py
@@ -11,7 +11,7 @@ from components.layout import footer, sidebar_brand
 from utils.theme import inject_theme
 
 st.set_page_config(
-    page_title="T20 Player Intelligence",
+    page_title="CricScope — T20 Player Intelligence",
     page_icon="🏏",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -29,7 +29,8 @@ pages = [
     st.Page("views/3_Compare.py", title="Compare Players", icon="⚖️", url_path="compare"),
     st.Page("views/4_Match_Scorecard.py", title="Match Scorecard", icon="🏏", url_path="matches"),
     st.Page("views/5_Teams.py", title="Teams", icon="🛡️", url_path="teams"),
-    st.Page("views/6_About.py", title="About / Data", icon="ℹ️", url_path="about"),
+    st.Page("views/6_Tournament.py", title="Tournament Report", icon="🏟️", url_path="tournament"),
+    st.Page("views/7_About.py", title="About / Data", icon="ℹ️", url_path="about"),
 ]
 navigation = st.navigation(pages)
 navigation.run()

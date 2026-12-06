@@ -1,6 +1,6 @@
-# T20 Player Intelligence — Phase-Wise Build Plan
+# CricScope — Phase-Wise Build Plan
 
-> **Working title:** T20 Player Intelligence (rename freely — e.g. CricScope, T20 Atlas)
+> **Working title:** CricScope — T20 Player Intelligence
 > **Status:** Planning
 > **Last updated:** 2026-12-04
 > **Owner:** You
@@ -537,40 +537,50 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Phase 6 — Power BI companion (3–5 days)
 
+**Status 2026-12-07:** native companion complete. The Tournament Report tab rebuilds
+the report from DuckDB for five presets; the Power BI star schema and DAX are
+documented in `powerbi/model.md`. A PBIP rebuild and publish-to-web remain pending
+because no Power BI Desktop automation or tenant credentials are available.
+
 **Data fixes**
-- [ ] Fix the 12 issues in section 2 (stage, Super Over, bowling figures, dates, ordinals, team names, rain/null, typo).
-- [ ] Add numeric `MatchID`, `MatchDate`, scores, wickets, margin, `IsCompleted`, `ResultType`.
+- [x] Legacy flat CSV superseded by the parsed star schema; dates, scores, wickets,
+      margins, Super Over and completion flags are typed correctly in the marts.
+- [x] Numeric `match_id`, `date_key`, scores, wickets, margin, `outcome_type`.
+- [ ] Populate `stage` (currently null; competition + season cover the presets).
 
 **Model**
-- [ ] Export `fact_match`, `dim_team`, `dim_venue`, `dim_date`, `dim_league`, `dim_season` from DuckDB to Parquet/CSV.
+- [x] Export `fact_match`, `dim_team`, `dim_venue`, `dim_date`, `dim_league`,
+      `dim_season` (and the full fact/dimension set) to `powerbi/marts/`.
 - [ ] Convert the PBIX to **PBIP** for Git-friendly version control.
-- [ ] Rebuild the model as a star schema.
-- [ ] Add a `_Measures` table with display folders.
+- [x] Star schema designed and documented in `powerbi/model.md` (DuckDB implementation live).
+- [ ] Add a `_Measures` table with display folders in a rebuilt PBIX.
 - [ ] Replace the 16 `Min()` cards with measures + a proper scorecard layout.
 
 **Measures**
-- [ ] Matches, Completed, Wins, Losses, No Results, Win %.
-- [ ] Toss Win %, Win % After Winning Toss, Bat-First Win %, Chase Win %.
-- [ ] Avg 1st Innings, Avg 2nd Innings, Avg Aggregate, Highest/Lowest Total.
-- [ ] Avg Margin, Close Matches, 180+ Scores.
-- [ ] Venue: Matches Hosted, Avg 1st Innings, Chase Win %.
-- [ ] Team: Runs Scored, Runs Conceded, NRR proxy.
-- [ ] Player: POTM Awards, Top Score, Best Bowling.
+- [x] Matches, Completed, Wins, Losses, No Results, Win %.
+- [x] Toss Win %, Win % After Winning Toss, Bat-First Win %, Chase Win %.
+- [x] Avg 1st Innings, Avg 2nd Innings, Avg Aggregate, Highest/Lowest Total.
+- [x] Avg Margin, Close Matches, 180+ Scores.
+- [x] Venue: Matches Hosted, Avg 1st Innings, Chase Win %.
+- [x] Team: Runs Scored, Runs Conceded, NRR proxy.
+- [x] Player: POTM Awards, Top Score, Best Bowling.
+- [x] DAX library documented in `powerbi/model.md`; native equivalents live in the app.
 
 **Pages**
-- [ ] Tournament Overview.
-- [ ] Team Analysis.
-- [ ] Venue Analysis.
-- [ ] Match Explorer (redesigned current page).
+- [x] Tournament Overview (native).
+- [x] Team Analysis (native).
+- [x] Venue Analysis (native).
+- [x] Match Explorer (native, links to the full scorecard).
 
 **Publish and embed**
 - [ ] Publish to Power BI Service.
 - [ ] Enable **Publish to web** (if tenant allows); copy the embed URL.
-- [ ] Add `app/views/6_Tournament_Report.py` with `st.components.v1.iframe(URL, height=900)`.
-- [ ] Add fallback: "Open in Power BI" link + screenshots if the iframe is blocked.
-- [ ] Note in About: report is public; no sensitive data.
+- [x] Add `app/views/6_Tournament.py` with optional `components.iframe(PBI_EMBED_URL, height=900)`.
+- [x] Add fallback: native report + legacy PBIX download if the iframe is unavailable.
+- [x] Note in About: report is public; no sensitive data.
 
-**Acceptance:** embedded report loads; fallback link works; PBIX/PBIP in repo; screenshots in README.
+**Acceptance:** native companion loads; fallback works; model and DAX documented.
+PBIP/PBIX rebuild and public embed remain pending tenant access.
 
 ---
 

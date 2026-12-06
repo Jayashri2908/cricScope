@@ -1,1 +1,1 @@
-"""Shared helpers for the T20 Player Intelligence Streamlit app."""
+"""Shared helpers for the CricScope Streamlit app."""

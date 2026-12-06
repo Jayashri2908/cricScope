@@ -31,6 +31,52 @@ LEADERBOARD_METRICS = {
     "Wickets": {"key": "wickets", "label": "Wickets", "mode": "bowling"},
 }
 
+# Curated tournament presets. Competition + season is more reliable than season
+# alone because a World Cup season can span two calendar years (e.g. 2025/26).
+TOURNAMENTS = [
+    {
+        "key": "wc-2026",
+        "label": "T20 World Cup 2026",
+        "short": "WC 2026",
+        "competition": "ICC Men's T20 World Cup",
+        "season": "2025/26",
+        "kind": "International",
+    },
+    {
+        "key": "wc-2024",
+        "label": "T20 World Cup 2024",
+        "short": "WC 2024",
+        "competition": "ICC Men's T20 World Cup",
+        "season": "2024",
+        "kind": "International",
+    },
+    {
+        "key": "ipl-2026",
+        "label": "IPL 2026",
+        "short": "IPL 2026",
+        "league_id": "ipl",
+        "season": "2026",
+        "kind": "League",
+    },
+    {
+        "key": "ipl-2025",
+        "label": "IPL 2025",
+        "short": "IPL 2025",
+        "league_id": "ipl",
+        "season": "2025",
+        "kind": "League",
+    },
+    {
+        "key": "ipl-2024",
+        "label": "IPL 2024",
+        "short": "IPL 2024",
+        "league_id": "ipl",
+        "season": "2024",
+        "kind": "League",
+    },
+]
+TOURNAMENT_BY_KEY = {tournament["key"]: tournament for tournament in TOURNAMENTS}
+
 # Editorial metadata for well-known players. Cricsheet has no biography table,
 # so country/role labels are curated here and inferred from career stats for
 # everyone else.
@@ -886,6 +932,312 @@ def get_match(match_id: str) -> dict | None:
         "wickets": wickets,
         "partnerships": partnerships,
         "players": players,
+    }
+
+
+def _tournament_where(tournament: dict, alias: str = "fm") -> tuple[str, list]:
+    """Return a SQL predicate and parameters for one curated tournament."""
+    if tournament.get("competition"):
+        return (
+            f"{alias}.competition = ? AND {alias}.season = ?",
+            [tournament["competition"], tournament["season"]],
+        )
+    return (
+        f"{alias}.league_id = ? AND {alias}.season = ?",
+        [tournament["league_id"], tournament["season"]],
+    )
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def list_tournaments() -> list[dict]:
+    """Curated tournaments that actually have matches in this database."""
+    if is_demo():
+        return []
+    available = []
+    for tournament in TOURNAMENTS:
+        clause, params = _tournament_where(tournament)
+        row = _one(
+            f"""
+            SELECT count(*) AS matches, min(match_date) AS start_date, max(match_date) AS end_date
+            FROM fact_match fm
+            WHERE {clause}
+            """,
+            params,
+        ) or {}
+        if _int(row.get("matches")):
+            available.append(
+                {
+                    **tournament,
+                    "matches": _int(row["matches"]),
+                    "start_date": row.get("start_date"),
+                    "end_date": row.get("end_date"),
+                }
+            )
+    return available
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_tournament(key: str) -> dict | None:
+    """Tournament overview: scoring, outcomes, standings, venues, phases, matches."""
+    if is_demo():
+        return None
+    tournament = TOURNAMENT_BY_KEY.get(key)
+    if not tournament:
+        return None
+    clause, params = _tournament_where(tournament)
+
+    summary = _one(
+        f"""
+        SELECT count(*) AS matches,
+               min(fm.match_date) AS start_date,
+               max(fm.match_date) AS end_date,
+               sum(fm.total_deliveries) AS deliveries
+        FROM fact_match fm
+        WHERE {clause}
+        """,
+        params,
+    ) or {}
+
+    teams = _one(
+        f"""
+        WITH sides AS (
+            SELECT team1 AS team FROM fact_match fm WHERE {clause}
+            UNION
+            SELECT team2 AS team FROM fact_match fm WHERE {clause}
+        )
+        SELECT count(*) AS teams FROM sides
+        """,
+        [*params, *params],
+    ) or {}
+
+    scoring = _one(
+        f"""
+        SELECT sum(i.runs) AS runs,
+               sum(i.wickets) AS wickets,
+               avg(CASE WHEN i.innings_number = 1 THEN i.runs END) AS avg_first,
+               avg(i.runs) AS avg_innings,
+               max(i.runs) AS high_total,
+               count(*) FILTER (WHERE i.runs >= 180) AS scores_180,
+               count(*) AS innings
+        FROM fact_innings i
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause} AND i.super_over = false
+        """,
+        params,
+    ) or {}
+
+    high = _one(
+        f"""
+        SELECT i.batting_team, i.runs, i.wickets, fm.match_date, fm.team1, fm.team2
+        FROM fact_innings i
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause} AND i.super_over = false
+        ORDER BY i.runs DESC, i.wickets ASC
+        LIMIT 1
+        """,
+        params,
+    )
+
+    outcome = _one(
+        f"""
+        WITH second AS (
+            SELECT match_id, batting_team
+            FROM fact_innings
+            WHERE innings_number = 2 AND super_over = false
+        )
+        SELECT count(*) FILTER (WHERE fm.winner IS NOT NULL) AS decided,
+               count(*) FILTER (WHERE fm.winner = s.batting_team) AS chase_wins,
+               count(*) FILTER (WHERE fm.winner = fm.toss_winner) AS toss_wins
+        FROM fact_match fm
+        LEFT JOIN second s USING (match_id)
+        WHERE {clause} AND fm.super_over = false
+        """,
+        params,
+    ) or {}
+
+    standings = _rows(
+        f"""
+        WITH sides AS (
+            SELECT team1 AS team, winner
+            FROM fact_match fm
+            WHERE {clause} AND fm.super_over = false
+            UNION ALL
+            SELECT team2 AS team, winner
+            FROM fact_match fm
+            WHERE {clause} AND fm.super_over = false
+        )
+        SELECT team,
+               count(*) AS matches,
+               count(*) FILTER (WHERE winner = team) AS wins,
+               count(*) FILTER (WHERE winner IS NOT NULL AND winner <> team) AS losses,
+               count(*) FILTER (WHERE winner IS NULL) AS no_results
+        FROM sides
+        GROUP BY team
+        ORDER BY wins DESC, team
+        """,
+        [*params, *params],
+    )
+    for row in standings:
+        decided = _int(row["matches"]) - _int(row["no_results"])
+        row["win_pct"] = 100.0 * _int(row["wins"]) / decided if decided else 0.0
+    standings.sort(key=lambda row: (-row["win_pct"], -_int(row["wins"]), row["team"]))
+
+    top_batters = _rows(
+        f"""
+        SELECT b.player_id, b.player_name,
+               count(*) AS innings,
+               sum(b.runs) AS runs,
+               sum(b.balls_faced) AS balls,
+               count(*) FILTER (WHERE b.is_out) AS outs,
+               max(b.runs) AS high_score
+        FROM v_batting_innings b
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause} AND b.super_over = false
+        GROUP BY b.player_id, b.player_name
+        ORDER BY runs DESC, b.player_name
+        LIMIT 8
+        """,
+        params,
+    )
+    for row in top_batters:
+        outs = _int(row["outs"])
+        balls = _int(row["balls"])
+        row["average"] = _int(row["runs"]) / outs if outs else float(_int(row["runs"]))
+        row["strike_rate"] = 100.0 * _int(row["runs"]) / balls if balls else 0.0
+
+    top_bowlers = _rows(
+        f"""
+        SELECT b.player_id, b.bowler_name AS player_name,
+               count(*) AS innings,
+               sum(b.wickets) AS wickets,
+               sum(b.runs_conceded) AS runs_conceded,
+               sum(b.legal_balls) AS balls
+        FROM v_bowling_innings b
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause} AND b.super_over = false
+        GROUP BY b.player_id, b.bowler_name
+        ORDER BY wickets DESC, runs_conceded ASC
+        LIMIT 8
+        """,
+        params,
+    )
+    for row in top_bowlers:
+        wickets = _int(row["wickets"])
+        balls = _int(row["balls"])
+        runs_conceded = _int(row["runs_conceded"])
+        row["economy"] = 6.0 * runs_conceded / balls if balls else 0.0
+        row["average"] = runs_conceded / wickets if wickets else 0.0
+        row["strike_rate"] = balls / wickets if wickets else 0.0
+
+    venues = _rows(
+        f"""
+        WITH second AS (
+            SELECT match_id, batting_team
+            FROM fact_innings
+            WHERE innings_number = 2 AND super_over = false
+        ),
+        results AS (
+            SELECT fm.venue, fm.match_id, fm.winner, s.batting_team
+            FROM fact_match fm
+            LEFT JOIN second s USING (match_id)
+            WHERE {clause} AND fm.super_over = false
+              AND fm.venue IS NOT NULL AND fm.venue <> ''
+        ),
+        scores AS (
+            SELECT fm.venue,
+                   avg(CASE WHEN i.innings_number = 1 THEN i.runs END) AS avg_first,
+                   avg(i.runs) AS avg_innings
+            FROM fact_match fm
+            JOIN fact_innings i USING (match_id)
+            WHERE {clause} AND i.super_over = false
+              AND fm.venue IS NOT NULL AND fm.venue <> ''
+            GROUP BY fm.venue
+        ),
+        results_agg AS (
+            SELECT venue,
+                   count(*) AS matches,
+                   count(*) FILTER (WHERE winner IS NOT NULL) AS decided,
+                   count(*) FILTER (WHERE winner = batting_team) AS chases
+            FROM results
+            GROUP BY venue
+        )
+        SELECT r.venue, r.matches, r.decided, r.chases,
+               round(100.0 * r.chases / nullif(r.decided, 0), 1) AS chase_pct,
+               round(s.avg_first, 1) AS avg_first,
+               round(s.avg_innings, 1) AS avg_innings
+        FROM results_agg r
+        JOIN scores s USING (venue)
+        WHERE r.matches >= 3
+        ORDER BY s.avg_first DESC, r.matches DESC
+        """,
+        [*params, *params],
+    )
+
+    phases = _rows(
+        f"""
+        SELECT d.phase,
+               sum(d.runs_total) AS runs,
+               count(*) FILTER (WHERE d.is_legal_ball) AS balls,
+               count(*) FILTER (WHERE d.is_wicket) AS wickets,
+               count(*) FILTER (WHERE d.is_boundary) AS boundaries,
+               count(*) FILTER (WHERE d.is_dot_ball) AS dots
+        FROM fact_delivery d
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause} AND d.super_over = false
+        GROUP BY d.phase
+        """,
+        params,
+    )
+    for row in phases:
+        balls = _int(row["balls"])
+        row["run_rate"] = 6.0 * _int(row["runs"]) / balls if balls else 0.0
+        row["boundary_pct"] = 100.0 * _int(row["boundaries"]) / balls if balls else 0.0
+        row["dot_pct"] = 100.0 * _int(row["dots"]) / balls if balls else 0.0
+    phase_order = {"Powerplay": 0, "Middle": 1, "Death": 2}
+    phases.sort(key=lambda row: phase_order.get(row["phase"], 9))
+
+    matches = _rows(
+        f"""
+        SELECT v.match_id, v.match_date, v.team1, v.team2, v.winner,
+               v.outcome_type, v.decided_by, v.win_by_runs, v.win_by_wickets,
+               v.team1_runs, v.team1_wickets, v.team2_runs, v.team2_wickets,
+               v.venue, v.city, v.player_of_match, v.super_over
+        FROM v_match_summary v
+        JOIN fact_match fm USING (match_id)
+        WHERE {clause}
+        ORDER BY v.match_date DESC, v.match_id DESC
+        """,
+        params,
+    )
+
+    decided = _int(outcome.get("decided"))
+    chase_wins = _int(outcome.get("chase_wins"))
+    toss_wins = _int(outcome.get("toss_wins"))
+    return {
+        **tournament,
+        "matches": _int(summary.get("matches")),
+        "teams": _int(teams.get("teams")),
+        "deliveries": _int(summary.get("deliveries")),
+        "runs": _int(scoring.get("runs")),
+        "wickets": _int(scoring.get("wickets")),
+        "innings": _int(scoring.get("innings")),
+        "avg_first": _float(scoring.get("avg_first")),
+        "avg_innings": _float(scoring.get("avg_innings")),
+        "high_total": high or {},
+        "scores_180": _int(scoring.get("scores_180")),
+        "decided": decided,
+        "chase_wins": chase_wins,
+        "chase_pct": 100.0 * chase_wins / decided if decided else 0.0,
+        "toss_wins": toss_wins,
+        "toss_pct": 100.0 * toss_wins / decided if decided else 0.0,
+        "start_date": summary.get("start_date"),
+        "end_date": summary.get("end_date"),
+        "top_batters": top_batters,
+        "top_bowlers": top_bowlers,
+        "standings": standings,
+        "venues": venues,
+        "phases": phases,
+        "matches_list": matches,
     }
 
 

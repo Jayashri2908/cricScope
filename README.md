@@ -1,4 +1,4 @@
-# T20 Player Intelligence
+# CricScope — T20 Player Intelligence
 
 A ball-by-ball analytics app for men's T20 internationals and the IPL.
 
@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 5 full app complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships seven pages — Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams and About / Data — all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent.
+**Phase 6 companion complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships eight pages — Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data — all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent. The Tournament Report rebuilds the 2024 Power BI report natively for five presets (T20 World Cup 2024/2026, IPL 2024/2025/2026) and can embed a published report through `PBI_EMBED_URL`.
 
 ## Data source
 
@@ -28,7 +28,7 @@ The app answers questions like:
 | Pipeline | Python 3.13, requests, pandas/Polars |
 | Storage | DuckDB + Parquet |
 | App | Streamlit + Plotly |
-| BI companion | Power BI (existing 2024 report, rebuilt in Phase 6) |
+| BI companion | Power BI model documented in `powerbi/`, native Tournament Report in the app |
 | Tests | pytest |
 | Deployment | Streamlit Community Cloud (fallback: Render/Railway/Fly.io) |
 

@@ -1,3 +1,3 @@
-"""Data pipeline for T20 Player Intelligence."""
+"""Data pipeline for CricScope."""
 
 __version__ = "0.1.0"

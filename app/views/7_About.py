@@ -16,7 +16,7 @@ st.markdown(
       <div class="hero-copy">
         <div class="eyebrow">About · methodology and coverage</div>
         <h1 style="font-size:clamp(1.8rem,3.2vw,2.6rem);margin-bottom:8px;">Built on <span class="grad">ball-by-ball data.</span></h1>
-        <p class="subtitle">T20 Player Intelligence is a portfolio project that turns the Cricsheet delivery record into player, team and match analysis across all men's T20 internationals and the IPL.</p>
+        <p class="subtitle">CricScope is a portfolio project that turns the Cricsheet delivery record into player, team and match analysis across all men's T20 internationals and the IPL.</p>
       </div>
     </div>
     """,
@@ -108,7 +108,7 @@ st.markdown(
     - **Storage:** DuckDB star schema plus Parquet Power BI marts
     - **App:** Streamlit, Plotly, custom Option C dark analytics theme
     - **Quality:** pytest scoring tests, 19/19 parser checks, 35/35 aggregate checks
-    - **Companion:** the original 2024 Power BI report is retained in `legacy/2024/` and will return as an embedded tournament-report tab
+    - **Companion:** the original 2024 Power BI report is retained in `legacy/2024/`; its star schema and DAX are documented in `powerbi/model.md`, and the native Tournament Report tab rebuilds it for five presets
     """
 )
 

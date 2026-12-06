@@ -212,7 +212,9 @@ with filters[1]:
     query = st.text_input("Search matches", placeholder="Team, competition or venue")
 
 rows = list_matches(LEAGUES[competition], query, 60)
-requested = _first(st.query_params.get("match"))
+requested = _first(st.query_params.get("match")) or st.session_state.pop("pending_match", None)
+if requested and _first(st.query_params.get("match")) != requested:
+    st.query_params["match"] = requested
 if requested and all(row["match_id"] != requested for row in rows):
     linked = get_match(requested)
     if linked:
