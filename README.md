@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 0 — project scaffold.** The data pipeline and UI are not built yet. The UI design direction is being selected before any interface work begins.
+**Phase 4 UI shell complete on demo data.** The Cricsheet download pipeline and Option C Streamlit shell are built: Home, Player Profile, and Leaderboards. The parser and DuckDB layer are next; the current app runs on a small, clearly labelled demo dataset until Cricsheet files are downloaded.
 
 ## Data source
 
@@ -36,8 +36,9 @@ The app answers questions like:
 
 ```
 t20-player-intelligence/
-├── app/                  # Streamlit app (built after the design gate)
-│   ├── pages/
+├── app/                  # Streamlit app (Option C shell)
+│   ├── Home.py
+│   ├── views/            # page scripts used by st.navigation
 │   ├── components/
 │   └── utils/
 ├── pipeline/             # download, parse, aggregate, validate
@@ -65,7 +66,13 @@ python -m pipeline.download
 
 If Cricsheet shows an anti-bot page, download the four files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
 
-The Streamlit app command will be added after the design gate.
+Run the app:
+
+```powershell
+streamlit run app/Home.py
+```
+
+The app opens at <http://localhost:8501>. It currently uses a demo dataset and says so in the interface; the DuckDB adapter lands in Phase 3–4.
 
 ## Roadmap
 
@@ -84,9 +91,9 @@ The Streamlit app command will be added after the design gate.
 
 The full phase plan is in [`docs/plan.md`](docs/plan.md).
 
-## Design gate
+## Design direction
 
-The UI will not be built until a design direction is chosen. Four options are documented in [`docs/design-options.md`](docs/design-options.md). Once selected, the choice is recorded in the plan and applied consistently to Streamlit and Power BI.
+**Option C — Modern Sports Analytics** (selected 2026-12-04): dark canvas, glass surfaces, cyan/lime accents, Space Grotesk headings, phase radar and percentile visuals. The five options and interactive previews are in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/). The choice applies to both Streamlit and the Power BI companion.
 
 ## Legacy files
 

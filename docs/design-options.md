@@ -1,6 +1,6 @@
 # UI Design Options
 
-> **Gate:** No UI implementation starts until one option is selected. Reply with **A**, **B**, **C**, **D**, or a named hybrid. The choice will be recorded in `docs/plan.md` and applied consistently to Streamlit and Power BI.
+> **Selected:** **Option C — Modern Sports Analytics** (2026-12-04). The Streamlit app and the Power BI companion use this direction. B + A remains the fallback if dense tables need a lighter treatment.
 
 The app is a cricket analytics product, not a generic dashboard. The design must make dense stats easy to scan, work on mobile, and still look distinctive enough for a portfolio.
 
@@ -126,6 +126,8 @@ font = "sans serif"
 
 ## Option C — Modern Sports Analytics
 
+**Status: Selected.** The app uses this direction: dark canvas, glass cards, cyan/lime accents, Space Grotesk headings, radar and phase visuals, and a dark Plotly theme.
+
 **Mood:** Data product, dark, high-performance.
 
 | Token | Value |
@@ -209,15 +211,13 @@ font = "serif"
 | Power BI consistency | **High** | Medium | **High** | Low | Medium |
 | Familiarity for cricket fans | High | **High** | **High** | Low–Medium | Medium |
 
-## Recommendation
+## Recommendation and decision
 
-**Option B + A hybrid as the base — the recommended choice.**
+**Selected: Option C — Modern Sports Analytics.**
 
-This gives the app the familiarity and density cricket fans expect, while the navy/gold hero keeps it from looking like a generic clone. It is also the fastest path to a polished MVP, and it leaves room to add Option C-style advanced charts later.
+The user selected C for maximum portfolio impact and a distinctive scouting-product feel. The app therefore leads with dark glass surfaces, cyan/lime accents, phase radars, percentile bars, and a dark Plotly theme. The main trade-off is readability and more CSS work; tables will stay high-contrast and the dense leaderboard views will borrow B's compact spacing.
 
-The visual comparison is in `docs/mockups/index.html`; the hybrid is previewed at `docs/mockups/preview.html?theme=ba`.
-
-If the priority is maximum portfolio impact and you are comfortable with more design work, choose **C**. If the priority is a premium broadcast feel that matches the existing PBIX, choose **A**. If you want a narrative, blog-like product, choose **D**.
+**Fallback:** B + A remains the recommended lighter alternative if the dark treatment proves hard to read on projectors, mobile, or inside the embedded Power BI tab. The visual comparison is in `docs/mockups/index.html`; C is previewed at `docs/mockups/preview.html?theme=c`.
 
 ## What I need from you
 

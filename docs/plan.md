@@ -42,9 +42,10 @@
 
 ### UI design gate
 
-- **Do not build the UI before the design direction is selected.**
-- Four design options are documented in `docs/design-options.md`.
-- Wait for the user's choice, record it here, then apply it consistently across Streamlit and Power BI.
+- **Selected: Option C — Modern Sports Analytics** (2026-12-04).
+- Five options (A, B, B+A, C, D) and interactive previews are documented in `docs/design-options.md` and `docs/mockups/`.
+- Apply the direction consistently across Streamlit and Power BI.
+- Design tokens: near-black `#0A0E1A`, slate `#111827`, cyan `#22D3EE`, lime `#A3E635`, pink `#F472B6`; Space Grotesk headings, Inter body, mono numerals; glass cards, phase radar, percentile bars, dark Plotly theme.
 
 ### What we are NOT doing in the MVP
 
@@ -491,6 +492,8 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Phase 4 — Streamlit MVP (3–5 days)
 
+**Design direction:** Option C — Modern Sports Analytics. Build the shell against the sample-data layer first; swap the data adapter to DuckDB once Phase 3 is complete.
+
 **Pages**
 - [ ] Home / Search.
 - [ ] Player Profile.
@@ -557,7 +560,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 **Publish and embed**
 - [ ] Publish to Power BI Service.
 - [ ] Enable **Publish to web** (if tenant allows); copy the embed URL.
-- [ ] Add `app/pages/6_Tournament_Report.py` with `st.components.v1.iframe(URL, height=900)`.
+- [ ] Add `app/views/6_Tournament_Report.py` with `st.components.v1.iframe(URL, height=900)`.
 - [ ] Add fallback: "Open in Power BI" link + screenshots if the iframe is blocked.
 - [ ] Note in About: report is public; no sensitive data.
 
@@ -625,7 +628,7 @@ import streamlit as st
 
 pages = {
     "Explore": [
-        st.Page("pages/1_Player_Profile.py", title="Player Profile", icon="🏏"),
+        st.Page("views/1_Player_Profile.py", title="Player Profile", icon="🏏"),
         st.Page("pages/2_Compare_Players.py", title="Compare Players", icon="⚖️"),
         st.Page("pages/3_Leaderboards.py", title="Leaderboards", icon="🏆"),
     ],

@@ -22,7 +22,7 @@ Phase 6 rebuilds the original 2024 report into a proper tournament analytics rep
 3. Convert the PBIX to PBIP for version control.
 4. Build a star schema and a `_Measures` table.
 5. Replace the `Min()` cards with explicit measures.
-6. Publish to web and embed in `app/pages/6_Tournament_Report.py`.
+6. Publish to web and embed in `app/views/6_Tournament_Report.py`.
 7. Keep a screenshot/link fallback if publish-to-web is blocked by the tenant.
 
 ## Files
