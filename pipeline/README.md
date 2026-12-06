@@ -9,24 +9,24 @@ python -m pipeline.download --check
 python -m pipeline.download
 ```
 
-The MVP needs four files:
+The MVP needs three files:
 
 | File | What it contains |
 |---|---|
-| `t20i_male_json.zip` | All men's T20 internationals |
+| `it20s_male_json.zip` | All men's T20 internationals |
 | `ipl_json.zip` | Indian Premier League |
 | `people.csv` | Player register (IDs, names, identifiers) |
-| `matches.csv` | Match register (IDs, dates, teams, venues) |
+
+Cricsheet no longer publishes `matches.csv`; the match index is built from the JSON files in Phase 2.
 
 ### If Cricsheet blocks the download
 
 Cricsheet may serve an anti-bot proof-of-work page. The script does **not** bypass it. It will print instructions like this:
 
 1. Open these URLs in a normal browser:
-   - <https://cricsheet.org/downloads/t20i_male_json.zip>
+   - <https://cricsheet.org/downloads/it20s_male_json.zip>
    - <https://cricsheet.org/downloads/ipl_json.zip>
-   - <https://cricsheet.org/downloads/people.csv>
-   - <https://cricsheet.org/downloads/matches.csv>
+   - <https://cricsheet.org/register/people.csv>
 2. Save them to `data/raw/incoming/`.
 3. Run `python -m pipeline.download` again.
 

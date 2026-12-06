@@ -64,7 +64,7 @@ pip install -r requirements.txt
 python -m pipeline.download
 ```
 
-If Cricsheet shows an anti-bot page, download the four files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
+If Cricsheet shows an anti-bot page, download the three files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
 
 Run the app:
 

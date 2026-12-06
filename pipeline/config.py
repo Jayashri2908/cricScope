@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TypedDict
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_DIR = REPO_ROOT / "data"
@@ -31,8 +30,8 @@ class CricsheetFile(TypedDict):
 # falls back to files placed in data/raw/incoming/ by the user.
 CRICSHEET_FILES: dict[str, CricsheetFile] = {
     "t20i_male": {
-        "filename": "t20i_male_json.zip",
-        "url": f"{CRICSHEET_BASE}/t20i_male_json.zip",
+        "filename": "it20s_male_json.zip",
+        "url": f"{CRICSHEET_BASE}/it20s_male_json.zip",
         "kind": "zip",
         "label": "All men's T20I matches",
     },
@@ -44,15 +43,9 @@ CRICSHEET_FILES: dict[str, CricsheetFile] = {
     },
     "people": {
         "filename": "people.csv",
-        "url": f"{CRICSHEET_BASE}/people.csv",
+        "url": "https://cricsheet.org/register/people.csv",
         "kind": "csv",
         "label": "People register",
-    },
-    "matches": {
-        "filename": "matches.csv",
-        "url": f"{CRICSHEET_BASE}/matches.csv",
-        "kind": "csv",
-        "label": "Matches register",
     },
 }
 

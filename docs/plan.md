@@ -145,7 +145,7 @@ The 2024 CSV stays in the repo as a **validation sample** and as the source for 
 
 ```
 Cricsheet ZIPs
-(all men's T20Is, IPL, people.csv, matches.csv)
+(all men's T20Is, IPL, people.csv)
         │
         ▼
 pipeline/download.py        idempotent downloads, checksums
@@ -191,8 +191,8 @@ data/t20.duckdb  ◄──────────┐
 ### Cricsheet (primary)
 
 - **What:** ball-by-ball JSON/CSV for T20Is, IPL, and other competitions.
-- **Download:** Cricsheet Downloads page → "All T20I matches (men)" and "IPL"; also the people/matches registers.
-- **Registers:** `people.csv` (player IDs/names) and `matches.csv` (match metadata).
+- **Download:** Cricsheet Downloads page → "T20 internationals (men)" (`it20s_male_json.zip`) and "Indian Premier League" (`ipl_json.zip`); plus the people register.
+- **Registers:** `people.csv` (player IDs/names). Cricsheet no longer publishes `matches.csv`; build the match index from each JSON file's `info` block.
 - **Licence:** free/open under a Creative Commons Attribution licence. **Verify current terms on the site** and include: *"Data provided by Cricsheet."*
 - **Access note:** the site may show a bot-check page. Download manually in a browser if `requests` is blocked. Do not bypass protections; just use the normal download.
 
@@ -424,10 +424,9 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 **Tasks**
 - [ ] Download from Cricsheet:
-  - [ ] All men's T20I matches (JSON).
-  - [ ] IPL matches (JSON).
-  - [ ] `people.csv` register.
-  - [ ] `matches.csv` register.
+  - [ ] All men's T20I matches: `it20s_male_json.zip`.
+  - [ ] IPL matches: `ipl_json.zip`.
+  - [ ] `people.csv` register from <https://cricsheet.org/register/people.csv>.
 - [ ] Store in `data/raw/`; record filenames, sizes, download dates in `docs/data_sources.md`.
 - [ ] Write `pipeline/download.py`:
   - [ ] Idempotent download (skip if file exists).
@@ -442,7 +441,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 ### Phase 2 — Parser (2–3 days)
 
 **Tasks**
-- [ ] Parse `matches.csv` → `staging_matches`.
+- [ ] Build `staging_matches` by walking each JSON's `info` block (Cricsheet no longer ships `matches.csv`).
 - [ ] Parse `people.csv` → `staging_people`.
 - [ ] Parse each match JSON:
   - [ ] `info`: dates, event, match_type, team_type, gender, teams, venue, city, toss, outcome, player_of_match, players, registry.
