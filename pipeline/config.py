@@ -30,8 +30,8 @@ class CricsheetFile(TypedDict):
 # falls back to files placed in data/raw/incoming/ by the user.
 CRICSHEET_FILES: dict[str, CricsheetFile] = {
     "t20i_male": {
-        "filename": "it20s_male_json.zip",
-        "url": f"{CRICSHEET_BASE}/it20s_male_json.zip",
+        "filename": "t20s_male_json.zip",
+        "url": f"{CRICSHEET_BASE}/t20s_male_json.zip",
         "kind": "zip",
         "label": "All men's T20I matches",
     },

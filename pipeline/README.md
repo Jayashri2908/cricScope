@@ -13,7 +13,7 @@ The MVP needs three files:
 
 | File | What it contains |
 |---|---|
-| `it20s_male_json.zip` | All men's T20 internationals |
+| `t20s_male_json.zip` | All men's T20 internationals |
 | `ipl_json.zip` | Indian Premier League |
 | `people.csv` | Player register (IDs, names, identifiers) |
 
@@ -24,7 +24,7 @@ Cricsheet no longer publishes `matches.csv`; the match index is built from the J
 Cricsheet may serve an anti-bot proof-of-work page. The script does **not** bypass it. It will print instructions like this:
 
 1. Open these URLs in a normal browser:
-   - <https://cricsheet.org/downloads/it20s_male_json.zip>
+   - <https://cricsheet.org/downloads/t20s_male_json.zip>
    - <https://cricsheet.org/downloads/ipl_json.zip>
    - <https://cricsheet.org/register/people.csv>
 2. Save them to `data/raw/incoming/`.

@@ -191,7 +191,7 @@ data/t20.duckdb  ◄──────────┐
 ### Cricsheet (primary)
 
 - **What:** ball-by-ball JSON/CSV for T20Is, IPL, and other competitions.
-- **Download:** Cricsheet Downloads page → "T20 internationals (men)" (`it20s_male_json.zip`) and "Indian Premier League" (`ipl_json.zip`); plus the people register.
+- **Download:** Cricsheet Downloads page → "T20 internationals (men)" (`t20s_male_json.zip`) and "Indian Premier League" (`ipl_json.zip`); plus the people register.
 - **Registers:** `people.csv` (player IDs/names). Cricsheet no longer publishes `matches.csv`; build the match index from each JSON file's `info` block.
 - **Licence:** free/open under a Creative Commons Attribution licence. **Verify current terms on the site** and include: *"Data provided by Cricsheet."*
 - **Access note:** the site may show a bot-check page. Download manually in a browser if `requests` is blocked. Do not bypass protections; just use the normal download.
@@ -424,7 +424,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 **Tasks**
 - [ ] Download from Cricsheet:
-  - [ ] All men's T20I matches: `it20s_male_json.zip`.
+  - [ ] All men's T20I matches: `t20s_male_json.zip`.
   - [ ] IPL matches: `ipl_json.zip`.
   - [ ] `people.csv` register from <https://cricsheet.org/register/people.csv>.
 - [ ] Store in `data/raw/`; record filenames, sizes, download dates in `docs/data_sources.md`.
