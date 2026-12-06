@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 4 UI shell complete on demo data.** The Cricsheet download pipeline and Option C Streamlit shell are built: Home, Player Profile, and Leaderboards. The parser and DuckDB layer are next; the current app runs on a small, clearly labelled demo dataset until Cricsheet files are downloaded.
+**Phase 2 parser complete.** Cricsheet data is downloaded, parsed and validated: **4,904 matches, 1,119,182 deliveries, 19/19 validation checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. The Streamlit Option C shell is built on demo data; Phase 3 will replace it with DuckDB-backed career, phase and leaderboard aggregates.
 
 ## Data source
 
@@ -66,6 +66,15 @@ python -m pipeline.download
 
 If Cricsheet shows an anti-bot page, download the three files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
 
+Parse and validate the ball-by-ball data:
+
+```powershell
+python -m pipeline.parse
+python -m pipeline.validate
+```
+
+See [`docs/data_sources.md`](docs/data_sources.md), [`docs/data_dictionary.md`](docs/data_dictionary.md), and [`docs/validation_report.md`](docs/validation_report.md).
+
 Run the app:
 
 ```powershell
@@ -79,8 +88,8 @@ The app opens at <http://localhost:8501>. It currently uses a demo dataset and s
 | Phase | Deliverable |
 |---|---|
 | 0 | Project scaffold, git, plan, design options |
-| 1 | Cricsheet download pipeline |
-| 2 | Ball-by-ball parser + scoring tests |
+| 1 | Cricsheet download pipeline ✅ |
+| 2 | Ball-by-ball parser + scoring tests ✅ |
 | 3 | Aggregations, dimensions, DuckDB |
 | 4 | Streamlit MVP: home, player profile, leaderboards |
 | 5 | Compare players, scorecards, teams, polish |

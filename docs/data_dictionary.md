@@ -1,0 +1,146 @@
+# Data dictionary — Phase 2 facts
+
+Outputs live in `data/interim/` and are gitignored. They are rebuilt from
+Cricsheet JSON with `python -m pipeline.parse`.
+
+All IDs are Cricsheet IDs. Display names in the facts are Cricsheet scorecard
+names; `dim_player` carries the fuller register name.
+
+## `fact_match`
+
+One row per match.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `match_id` | string | Cricsheet match ID (JSON filename stem) |
+| `source` | string | `t20i_male` or `ipl` |
+| `competition` | string | `info.event.name`, or `Unknown` |
+| `stage` | string | `info.event.stage` (Final, Semi Final, Qualifier 1, etc.) |
+| `event_match_number` | int | `info.event.match_number` when present |
+| `match_type_number` | int | Cricsheet's overall T20I number when present |
+| `match_type` | string | Always `T20` in this snapshot |
+| `team_type` | string | `international` or `club` |
+| `gender` | string | `male` |
+| `season` | string | Cricsheet season label, e.g. `2024`, `2025/26` |
+| `match_date` | date | First date in `info.dates` |
+| `end_date` | date | Last date in `info.dates` |
+| `date_count` | int | Number of dates listed |
+| `venue` | string | Raw Cricsheet venue name |
+| `city` | string | Raw city |
+| `venue_id` | string | Cricsheet venue registry ID |
+| `team1`, `team2` | string | Teams in `info.teams` order |
+| `toss_winner` | string | Toss winner |
+| `toss_decision` | string | `bat` or `field` |
+| `winner` | string | Match winner; includes Super Over / bowl-out winner |
+| `outcome_type` | string | `win`, `tie`, `no_result`, `unknown` |
+| `decided_by` | string | `runs`, `wickets`, `super_over`, `bowl_out`, `awarded`, `tie`, `no_result` |
+| `win_by_runs` | int | Run margin, when applicable |
+| `win_by_wickets` | int | Wicket margin, when applicable |
+| `method` | string | DLS / other method, when present |
+| `super_over` | bool | Match included at least one Super Over |
+| `player_of_match` | string | Scorecard name |
+| `player_of_match_id` | string | Cricsheet player ID |
+| `scheduled_overs` | int | `info.overs` |
+| `balls_per_over` | int | Normally 6 |
+| `innings_count` | int | Innings records, including Super Over innings |
+| `total_runs` | int | Sum of all innings, including Super Over |
+| `total_wickets` | int | Team wickets, excluding retired hurt/not out |
+| `total_legal_balls` | int | Legal balls, excluding wides/no-balls |
+| `total_deliveries` | int | All delivery records |
+| `has_missing_info` | bool | `info.missing` was present |
+| `missing_fields` | string | Pipe-separated missing fields |
+
+## `fact_innings`
+
+One row per innings, including Super Over innings.
+
+| Column | Meaning |
+|---|---|
+| `match_id`, `innings_number` | Match and 1-based innings order |
+| `batting_team`, `bowling_team` | Teams |
+| `super_over` | Innings belongs to a Super Over |
+| `runs`, `wickets` | Innings total and team wickets |
+| `legal_balls`, `overs` | Legal balls and `overs` display (`20.0`) |
+| `extras`, `wides`, `noballs`, `byes`, `legbyes`, `penalty` | Extras breakdown |
+| `fours`, `sixes` | Batter boundaries (overthrows excluded) |
+| `dot_balls` | Legal balls with zero total runs |
+| `target_runs`, `target_overs` | Chase target when present |
+
+## `fact_delivery`
+
+One row per delivery.
+
+| Column | Meaning |
+|---|---|
+| `delivery_id` | Stable unique ID: `match-innings-sequence` |
+| `match_id`, `source`, `innings_number` | Keys |
+| `batting_team`, `bowling_team`, `super_over` | Context |
+| `over_number` | 1-based over |
+| `ball_in_over` | Position in the over, including illegal balls |
+| `legal_ball_number` | Cumulative legal balls after this delivery |
+| `actual_delivery` | Cricsheet's original `over.ball` string |
+| `phase` | `Powerplay` (overs 1-6), `Middle` (7-15), `Death` (16-20), `Super Over` |
+| `batter_id`, `batter_name` | Striker |
+| `bowler_id`, `bowler_name` | Bowler |
+| `non_striker_id`, `non_striker_name` | Non-striker |
+| `runs_batter` | Runs credited to the batter |
+| `runs_extras` | All extras on the delivery |
+| `runs_total` | Total runs on the delivery |
+| `bowler_runs` | Batter runs + wides + no-balls; excludes byes, leg-byes and penalties |
+| `extras_*` | Wides, no-balls, byes, leg-byes, penalties |
+| `is_legal_ball` | Not a wide and not a no-ball |
+| `is_ball_faced` | Not a wide (no-balls count as balls faced) |
+| `is_boundary` | Batter scored 4 or 6 and it was a true boundary |
+| `is_four`, `is_six` | Boundary type |
+| `is_dot_ball` | Legal ball with zero total runs |
+| `is_wicket`, `wicket_count` | Wicket(s) on the delivery |
+| `innings_runs_after`, `innings_wickets_after` | Running innings score after the delivery |
+
+## `fact_wicket`
+
+One row per wicket record, so a delivery with two wickets produces two rows.
+
+| Column | Meaning |
+|---|---|
+| `match_id`, `innings_number`, `delivery_id`, `wicket_seq` | Keys |
+| `over_number`, `ball_in_over` | Location |
+| `batter_id`, `batter_name` | Striker on the delivery |
+| `bowler_id`, `bowler_name` | Bowler |
+| `player_out_id`, `player_out_name` | Dismissed player |
+| `wicket_kind` | `caught`, `bowled`, `lbw`, `run out`, `stumped`, `caught and bowled`, `hit wicket`, `retired hurt`, etc. |
+| `is_bowler_wicket` | True for bowled, caught, lbw, stumped, hit wicket, caught and bowled |
+| `fielder_1_*` … `fielder_3_*` | Named fielders in source order |
+| `fielder_count` | Number of fielder records |
+| `team_wicket` | False for retired hurt/not out |
+| `super_over` | Wicket in a Super Over |
+
+Fielding rules:
+
+- **Catch:** credited to fielder 1 for `caught`; to the bowler for `caught and bowled`.
+- **Stumping:** credited to fielder 1.
+- **Run-out:** fielder 1 is the primary run-out; fielders 2-3 are assists.
+- Substitute-only fielder records have no name/ID and are not credited.
+
+## `dim_player`
+
+Built from `people.csv`.
+
+| Column | Meaning |
+|---|---|
+| `player_id` | Cricsheet identifier |
+| `name` | Register name (falls back to `unique_name`) |
+| `unique_name` | Cricsheet unique name |
+| `cricinfo_id` | ESPNcricinfo key, when present |
+| `cricbuzz_id` | Cricbuzz key, when present |
+
+## Core scoring rules
+
+- **Legal ball:** not a wide and not a no-ball.
+- **Batter ball faced:** all deliveries except wides; no-balls count.
+- **Bowler runs:** batter runs + wides + no-balls; byes, leg-byes and penalties excluded.
+- **Bowler wicket:** bowled, caught, lbw, stumped, hit wicket, caught and bowled.
+- **Not a bowler wicket:** run-out, retired, obstruction, hit-the-ball-twice.
+- **Team wicket:** all dismissals except retired hurt and retired not out.
+- **Boundary:** batter runs 4/6, excluding `non_boundary` overthrows.
+- **Super Over:** flagged in every fact; exclude with `WHERE NOT super_over` for regulation career stats.
+- **DLS:** `method` is preserved; no automatic adjustment is applied to totals.

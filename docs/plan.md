@@ -423,39 +423,40 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 ### Phase 1 — Data acquisition (0.5–1 day)
 
 **Tasks**
-- [ ] Download from Cricsheet:
-  - [ ] All men's T20I matches: `t20s_male_json.zip`.
-  - [ ] IPL matches: `ipl_json.zip`.
-  - [ ] `people.csv` register from <https://cricsheet.org/register/people.csv>.
-- [ ] Store in `data/raw/`; record filenames, sizes, download dates in `docs/data_sources.md`.
-- [ ] Write `pipeline/download.py`:
-  - [ ] Idempotent download (skip if file exists).
+- [x] Download from Cricsheet:
+  - [x] All men's T20I matches: `t20s_male_json.zip`.
+  - [x] IPL matches: `ipl_json.zip`.
+  - [x] `people.csv` register from <https://cricsheet.org/register/people.csv>.
+- [x] Store in `data/raw/`; record filenames, sizes, download dates in `docs/data_sources.md`.
+- [x] Write `pipeline/download.py`:
+  - [x] Idempotent download (skip if file exists).
   - [ ] Optional checksum logging.
-  - [ ] Graceful message if the site blocks automated requests (fallback: manual download).
-- [ ] Unzip and count JSON files; log match counts.
+  - [x] Graceful message if the site blocks automated requests (fallback: manual download).
+- [x] Unzip and count JSON files; log match counts.
 
-**Acceptance:** raw data present; counts logged; `download.py` re-runs without re-downloading.
+**Acceptance:** raw data present; counts logged; `download.py` re-runs without re-downloading. ✅
 
 ---
 
 ### Phase 2 — Parser (2–3 days)
 
 **Tasks**
-- [ ] Build `staging_matches` by walking each JSON's `info` block (Cricsheet no longer ships `matches.csv`).
-- [ ] Parse `people.csv` → `staging_people`.
-- [ ] Parse each match JSON:
-  - [ ] `info`: dates, event, match_type, team_type, gender, teams, venue, city, toss, outcome, player_of_match, players, registry.
-  - [ ] `innings`: team, overs, deliveries.
-  - [ ] Delivery fields: batter, bowler, non-striker, runs (batter/extras/total), extras (wides/noballs/byes/legbyes/penalty), wickets (player_out/kind/fielders).
-- [ ] Build `fact_match` and `fact_delivery` DataFrames.
-- [ ] Write Parquet to `data/interim/`.
-- [ ] Add unit tests for:
-  - [ ] Wide vs no-ball handling.
-  - [ ] Byes/leg-byes not charged to bowler.
-  - [ ] Wicket credit rules.
-  - [ ] Super Over separation.
+- [x] Build `staging_matches` by walking each JSON's `info` block (Cricsheet no longer ships `matches.csv`).
+- [x] Parse `people.csv` → `staging_people`.
+- [x] Parse each match JSON:
+  - [x] `info`: dates, event, match_type, team_type, gender, teams, venue, city, toss, outcome, player_of_match, players, registry.
+  - [x] `innings`: team, overs, deliveries.
+  - [x] Delivery fields: batter, bowler, non-striker, runs (batter/extras/total), extras (wides/noballs/byes/legbyes/penalty), wickets (player_out/kind/fielders).
+- [x] Build `fact_match` and `fact_delivery` DataFrames.
+- [x] Add `fact_innings` (one row per innings) and `fact_wicket` (one row per wicket) for reliable totals and wicket credit.
+- [x] Write Parquet to `data/interim/`.
+- [x] Add unit tests for:
+  - [x] Wide vs no-ball handling.
+  - [x] Byes/leg-byes not charged to bowler.
+  - [x] Wicket credit rules.
+  - [x] Super Over separation.
 
-**Acceptance:** 2024 final, 2026 final, and an IPL final parse correctly; innings totals reconcile.
+**Acceptance:** 2024 final, 2026 final, and an IPL final parse correctly; innings totals reconcile. ✅ 19/19 validation checks pass.
 
 ---
 
