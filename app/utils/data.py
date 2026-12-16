@@ -135,11 +135,6 @@ PLAYER_META = {
         "kind": "batting", "batting": "Right-handed", "bowling": "Right-arm medium",
         "age": 37, "born": "5 Nov 1988",
     },
-    "94ed3e4b": {
-        "country": "India", "team": "Mumbai Indians", "role": "Opening batter",
-        "kind": "batting", "batting": "Right-handed", "bowling": "Right-arm offbreak",
-        "age": 39, "born": "30 Apr 1987",
-    },
     "740742ef": {
         "country": "India", "team": "Mumbai Indians", "role": "Opening batter",
         "kind": "batting", "batting": "Right-handed", "bowling": "Right-arm offbreak",
@@ -265,7 +260,6 @@ PLAYER_META = {
 PLAYER_NAMES = {
     "ba607b88": "Virat Kohli",
     "740742ef": "Rohit Sharma",
-    "94ed3e4b": "Rohit Sharma",
     "462411b3": "Jasprit Bumrah",
     "5f547c8b": "Rashid Khan",
     "8a75e999": "Babar Azam",
@@ -914,37 +908,6 @@ def list_matches(league: str | None = None, query: str = "", limit: int = 40) ->
         """,
         [*params, limit],
     )
-
-
-def _dismissal_text(row: dict) -> str:
-    if row.get("retired_hurt"):
-        return "retired hurt"
-    if row.get("retired_not_out"):
-        return "retired not out"
-    if row.get("not_out") or not row.get("is_out"):
-        return "not out"
-    kind = str(row.get("dismissal_kind") or "out").lower()
-    bowler = row.get("bowler_name") or ""
-    fielder = row.get("fielder_name") or ""
-    if kind == "caught":
-        return f"c {fielder} b {bowler}".strip() if fielder else f"c b {bowler}".strip()
-    if kind == "caught and bowled":
-        return f"c & b {bowler}".strip()
-    if kind == "bowled":
-        return f"b {bowler}".strip()
-    if kind == "lbw":
-        return f"lbw b {bowler}".strip()
-    if kind == "stumped":
-        return f"st {fielder} b {bowler}".strip()
-    if kind == "run out":
-        return f"run out ({fielder})".strip() if fielder else "run out"
-    if kind == "hit wicket":
-        return f"hit wicket b {bowler}".strip()
-    if kind == "retired out":
-        return "retired out"
-    if kind == "obstructing the field":
-        return "obstructing the field"
-    return kind.title()
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
