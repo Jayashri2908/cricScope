@@ -129,7 +129,7 @@ def recent_table(player: dict, mode: str = "batting") -> None:
         rows = []
         for row in player.get("recent_bowling", []):
             result = str(row.get("result", "")).upper()
-            klass = "w" if result == "W" else "l" if result == "L" else "nr"
+            klass = "w" if result == "W" else "l" if result == "L" else "t" if result == "T" else "nr"
             rows.append(
                 "<tr>"
                 f'<td class="opp">{esc(row.get("opponent", ""))}</td>'
@@ -147,7 +147,7 @@ def recent_table(player: dict, mode: str = "batting") -> None:
         rows = []
         for row in player.get("recent", []):
             result = str(row.get("result", "")).upper()
-            klass = "w" if result == "W" else "l" if result == "L" else "nr"
+            klass = "w" if result == "W" else "l" if result == "L" else "t" if result == "T" else "nr"
             rows.append(
                 "<tr>"
                 f'<td class="opp">{esc(row.get("opponent", ""))}</td>'

@@ -1623,9 +1623,9 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
         """
         CREATE OR REPLACE VIEW v_team_summary AS
         WITH sides AS (
-            SELECT match_id, team1 AS team, team2 AS opponent, winner_id, team1_id AS team_id FROM fact_match
+            SELECT match_id, team1 AS team, team2 AS opponent, winner_id, team1_id AS team_id, outcome_type FROM fact_match
             UNION ALL
-            SELECT match_id, team2 AS team, team1 AS opponent, winner_id, team2_id AS team_id FROM fact_match
+            SELECT match_id, team2 AS team, team1 AS opponent, winner_id, team2_id AS team_id, outcome_type FROM fact_match
         ),
         summary AS (
             SELECT
@@ -1633,7 +1633,8 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 count(*) AS matches,
                 count(*) FILTER (WHERE winner_id = team_id) AS wins,
                 count(*) FILTER (WHERE winner_id IS NOT NULL AND winner_id <> team_id) AS losses,
-                count(*) FILTER (WHERE winner_id IS NULL) AS no_results,
+                count(*) FILTER (WHERE winner_id IS NULL AND outcome_type = 'tie') AS ties,
+                count(*) FILTER (WHERE winner_id IS NULL AND coalesce(outcome_type, '') <> 'tie') AS no_results,
                 count(*) FILTER (WHERE winner_id = team_id) * 100.0 / count(*) AS win_percentage
             FROM sides
             GROUP BY team_id
@@ -1644,6 +1645,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
             s.matches,
             s.wins,
             s.losses,
+            s.ties,
             s.no_results,
             s.win_percentage
         FROM summary AS s

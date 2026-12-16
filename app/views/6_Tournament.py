@@ -65,6 +65,7 @@ def _standing_row(index: int, row: dict) -> str:
         f'<td>{fmt_int(row["matches"])}</td>'
         f'<td class="strong">{fmt_int(row["wins"])}</td>'
         f'<td>{fmt_int(row["losses"])}</td>'
+        f'<td class="muted">{fmt_int(row["ties"])}</td>'
         f'<td class="muted">{fmt_int(row["no_results"])}</td>'
         f'<td>{fmt_dec(row["win_pct"])}%</td>'
         "</tr>"
@@ -271,11 +272,13 @@ with teams_tab:
             rows = "".join(_standing_row(index, row) for index, row in enumerate(tournament["standings"], start=1))
             st.markdown(
                 '<div class="table-wrap"><table class="t20-table"><thead><tr>'
-                "<th>#</th><th>Team</th><th>M</th><th>W</th><th>L</th><th>NR</th><th>Win %</th>"
+                "<th>#</th><th>Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Win %</th>"
                 f'</tr></thead><tbody>{rows}</tbody></table></div>',
                 unsafe_allow_html=True,
             )
-            st.caption("Win % is calculated on decided matches; no results are excluded from the denominator.")
+            st.caption(
+                "Win % is calculated on decided matches; ties count as decided, no results are excluded from the denominator."
+            )
 
 with venues_tab:
     chart_card(

@@ -572,7 +572,8 @@ def _recent_batting(
     rows = _rows(
         f"""
         SELECT b.opponent, b.runs, b.balls_faced, b.not_out, b.strike_rate,
-               CASE WHEN b.winner IS NULL THEN 'NR'
+               CASE WHEN b.decided_by = 'tie' THEN 'T'
+                    WHEN b.winner IS NULL THEN 'NR'
                     WHEN b.winner = b.team THEN 'W' ELSE 'L' END AS result,
                b.venue, strftime(b.match_date, '%d %b %Y') AS date
         FROM v_batting_innings b
@@ -604,7 +605,8 @@ def _recent_bowling(
     rows = _rows(
         f"""
         SELECT b.opponent, b.overs, b.runs_conceded, b.wickets, b.economy,
-               CASE WHEN b.winner IS NULL THEN 'NR'
+               CASE WHEN b.decided_by = 'tie' THEN 'T'
+                    WHEN b.winner IS NULL THEN 'NR'
                     WHEN b.winner = b.team THEN 'W' ELSE 'L' END AS result,
                b.venue, strftime(b.match_date, '%d %b %Y') AS date
         FROM v_bowling_innings b
@@ -847,7 +849,7 @@ def get_team(team_id: str) -> dict | None:
         """
         SELECT v.match_id, v.match_date, v.competition, v.team1, v.team2, v.winner,
                v.team1_runs, v.team1_wickets, v.team1_overs,
-               v.team2_runs, v.team2_wickets, v.team2_overs, v.super_over
+               v.team2_runs, v.team2_wickets, v.team2_overs, v.super_over, v.outcome_type
         FROM v_match_summary v
         JOIN fact_match fm USING (match_id)
         WHERE fm.team1_id = ? OR fm.team2_id = ?
@@ -1151,11 +1153,11 @@ def get_tournament(key: str) -> dict | None:
     standings = _rows(
         f"""
         WITH sides AS (
-            SELECT team1 AS team, winner
+            SELECT team1 AS team, winner, outcome_type
             FROM fact_match fm
             WHERE {clause} AND fm.super_over = false
             UNION ALL
-            SELECT team2 AS team, winner
+            SELECT team2 AS team, winner, outcome_type
             FROM fact_match fm
             WHERE {clause} AND fm.super_over = false
         )
@@ -1163,7 +1165,8 @@ def get_tournament(key: str) -> dict | None:
                count(*) AS matches,
                count(*) FILTER (WHERE winner = team) AS wins,
                count(*) FILTER (WHERE winner IS NOT NULL AND winner <> team) AS losses,
-               count(*) FILTER (WHERE winner IS NULL) AS no_results
+               count(*) FILTER (WHERE winner IS NULL AND outcome_type = 'tie') AS ties,
+               count(*) FILTER (WHERE winner IS NULL AND coalesce(outcome_type, '') <> 'tie') AS no_results
         FROM sides
         GROUP BY team
         ORDER BY wins DESC, team

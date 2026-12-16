@@ -50,8 +50,9 @@ def _recent_row(row: dict, team: str) -> str:
     opponent = row["team2"] if row["team1"] == team else row["team1"]
     won = row.get("winner") == team
     lost = row.get("winner") and not won
-    klass = "w" if won else "l" if lost else "nr"
-    result = "W" if won else "L" if lost else "NR"
+    tied = not row.get("winner") and row.get("outcome_type") == "tie"
+    klass = "w" if won else "l" if lost else "t" if tied else "nr"
+    result = "W" if won else "L" if lost else "T" if tied else "NR"
     if row["team1"] == team:
         own = f"{fmt_int(row['team1_runs'])}/{fmt_int(row['team1_wickets'])}"
         other = f"{fmt_int(row['team2_runs'])}/{fmt_int(row['team2_wickets'])}"
@@ -123,7 +124,7 @@ st.markdown(
       <div class="hero-stat">
         <span class="label">Win rate</span>
         <span class="value">{fmt_dec(team["win_percentage"])}%</span>
-        <span class="delta">{fmt_int(team["wins"])}W · {fmt_int(team["losses"])}L · {fmt_int(team["no_results"])}NR</span>
+        <span class="delta">{fmt_int(team["wins"])}W · {fmt_int(team["losses"])}L · {fmt_int(team["ties"])}T · {fmt_int(team["no_results"])}NR</span>
       </div>
     </div>
     """,
@@ -132,7 +133,7 @@ st.markdown(
 
 kpi_grid(
     [
-        {"label": "Matches", "value": fmt_int(team["matches"]), "sub": f"{fmt_int(team['no_results'])} no results"},
+        {"label": "Matches", "value": fmt_int(team["matches"]), "sub": f"{fmt_int(team['ties'])} ties · {fmt_int(team['no_results'])} no results"},
         {"label": "Wins", "value": fmt_int(team["wins"]), "sub": "completed wins"},
         {"label": "Losses", "value": fmt_int(team["losses"]), "sub": "completed losses"},
         {"label": "Win rate", "value": f"{fmt_dec(team['win_percentage'])}%", "sub": "wins / matches"},
