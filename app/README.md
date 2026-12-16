@@ -28,7 +28,7 @@ Then open <http://localhost:8501>.
 
 ## Data
 
-The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` through `utils/data.py`. It covers six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20; PSL is excluded) and queries career, per-league and phase views (`v_player_career`, `v_player_career_by_league`, `v_batting_innings`, `v_bowling_innings`, `fact_phase_batting`, `fact_phase_bowling`), the match summary view and tournament presets, and exposes cached access functions for players, search, splits, leaderboards, teams, matches and tournaments. If the database is missing, it falls back to a small, clearly labelled demo dataset in `utils/demo_players.py` and `utils/demo_players_more.py`.
+The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` through `utils/data.py`. It covers six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20; PSL is excluded) and queries career, per-league and phase views (`v_player_career`, `v_player_career_by_league`, `v_batting_innings`, `v_bowling_innings`, `fact_phase_batting`, `fact_phase_bowling`), the match summary view and tournament presets, and exposes cached access functions for players, search, splits, leaderboards, teams, matches and tournaments. If the database is missing, it falls back to clearly labelled demo fixtures: illustrative players in `utils/demo_players.py` and `utils/demo_players_more.py`, plus sample matches, teams and a tournament in `utils/demo_fixtures.py` so all eight pages still render.
 
 ## Shared modules
 
@@ -36,7 +36,8 @@ The app reads the live DuckDB analytics layer at `data/processed/t20.duckdb` thr
 - `components/charts.py` — Plotly builders with the dark theme.
 - `utils/theme.py` — design tokens, CSS, Plotly template.
 - `utils/data.py` - DuckDB access layer with demo fallback.
-- `utils/demo_players.py`, `utils/demo_players_more.py` — illustrative player data for the design build.
+- `utils/demo_players.py`, `utils/demo_players_more.py` - illustrative player data for the design build.
+- `utils/demo_fixtures.py` - illustrative scorecard, team and tournament fixtures for demo mode.
 - `utils/format.py` — number, date, and initials formatting.
 - `../.streamlit/config.toml` — Streamlit theme.
 

@@ -215,6 +215,9 @@ count). The `*_with_super_over` views include every innings and power the
 "Include Super Over stats" toggle on the Player Profile page. Leaderboards and the
 per-season, per-opponent and per-venue splits are regulation-only.
 
+`v_team_summary` reports `ties` separately from `no_results`; `win_percentage` is
+wins / matches.
+
 ## Core scoring rules
 
 - **Legal ball:** not a wide and not a no-ball.

@@ -45,8 +45,9 @@ Reconciliation compares, for every match:
 
 ## Unit tests
 
-`python -m pytest -q` → **15 passed** across `test_parse.py`,
-`test_scoring_rules.py`, `test_reconciliation.py` and `test_views.py`.
+`python -m pytest -q` → **21 passed** across `test_parse.py`,
+`test_scoring_rules.py`, `test_reconciliation.py`, `test_views.py` and
+`test_app_data.py`.
 
 Covered:
 
@@ -72,6 +73,11 @@ Covered:
 - integration check against the built database: all 48 aggregate validators
   pass, `fact_team_match` has two rows per match, career view totals reconcile
   to the underlying innings facts, no Super Over maidens
+- app query layer against the built database: renamed-franchise team aliases
+  (RCB era names) resolve, `v_team_summary` splits 6 tie side-rows from no
+  results, Super Over scorecard includes wickets and partnerships, D/L tie
+  outcomes surface, tournament match/standings totals include Super Over
+  matches, and career defaults exclude Super Overs
 
 Data-quality invariants (orphans, duplicates, canonical names) remain runtime
 validators in `pipeline.validate` and `pipeline.validate_aggregate`.

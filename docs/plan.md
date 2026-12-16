@@ -14,7 +14,7 @@
 |---|---|
 | Primary data source | **Cricsheet** ball-by-ball (open data, attribution required) |
 | MVP competitions | **All men's T20Is + IPL, BBL, CPL, SA20, ILT20** (6,293 matches, ~1.4M deliveries) |
-| Pipeline | **Python** (requests, pandas/Polars, DuckDB) |
+| Pipeline | **Python** (requests, pandas, PyArrow, DuckDB) |
 | Frontend | **Streamlit** multipage app + Plotly |
 | Storage | **DuckDB** + Parquet |
 | Existing Power BI | Upgrade the PBIX, publish to web, **embed as "Tournament Report" tab** |
@@ -747,7 +747,7 @@ def get_player_career(player_id: str, league_id: str | None):
 
 ### Automated tests
 
-> `pytest -q` runs 15 tests in `tests/test_parse.py` (3), `test_scoring_rules.py` (7), `test_reconciliation.py` (2) and `test_views.py` (3). The built-database integration test in `test_views.py` skips when `data/processed/t20.duckdb` is absent; runtime validators remain the primary DB-level checks.
+> `pytest -q` runs 21 tests: `tests/test_parse.py` (3), `test_scoring_rules.py` (7), `test_reconciliation.py` (2), `test_views.py` (3) and `test_app_data.py` (6). Tests needing `data/processed/t20.duckdb` skip when it is absent; runtime validators remain the primary DB-level checks.
 
 - [x] `test_scoring_rules.py`:
   - [x] Wide: no ball faced, 1 run extra, no legal ball. (in `test_parse.py`)

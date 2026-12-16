@@ -12,7 +12,7 @@ versioned here; see [`model.md`](model.md) for the model as built.
 - `legacy/2024/Cricket World Cup.pbix` — original single-match viewer (kept for reference).
 - `legacy/2024/ICC Mens T20 Worldcup.csv` — original flat CSV, with known issues.
 - `powerbi/marts/` — 29 clean Parquet marts exported by the pipeline (gitignored).
-- `powerbi/csv/` — 10 CSV copies loaded by the Power BI model, dumped from the marts locally (gitignored).
+- `powerbi/csv/` - 10 CSV copies loaded by the Power BI model; refresh with `python -m pipeline.aggregate --powerbi-csv` (gitignored).
 - `data/processed/t20.duckdb` — the live star schema the app reads.
 
 ## What the native tab covers
@@ -59,7 +59,7 @@ unset, the tab shows the native fallback and a download link for the legacy PBIX
 - `CricScope.Report/` — 4 report pages on the `CricScopeDark` theme (versioned).
 - `CricScope.SemanticModel/` — 10 tables + `_Measures` (36 DAX measures), TMDL definition (versioned).
 - `marts/` — 29 Parquet exports produced by the pipeline (gitignored).
-- `csv/` — 10 CSV copies loaded by the model; dump from `marts/` before refresh (gitignored).
+- `csv/` - 10 CSV copies loaded by the model; refresh from `marts/` with `python -m pipeline.aggregate --powerbi-csv` (gitignored).
 - `model.md` — star schema, relationships, measures and report pages as built.
 - `screenshots/` — portfolio screenshots of each report page (to be added; local captures `pbi-screen.png` and `pbi-window.png` sit in the repo root and are gitignored).
 - Scratch reports (`Test*.Report/`, `Test*.pbip`) and the `.pbi/` cache are gitignored.

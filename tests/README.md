@@ -19,7 +19,7 @@ pytest -q
 
 ## Current coverage
 
-15 pytest tests across four files, all passing alongside the two validator
+21 pytest tests across five files, all passing alongside the two validator
 modules (`pipeline.validate`, 19 checks; `pipeline.validate_aggregate`, 48
 checks):
 
@@ -40,6 +40,11 @@ checks):
   opt-in `_with_super_over` variants) plus a built-database integration test
   running the aggregate validators and team-match invariants (skipped if
   `data/processed/t20.duckdb` is absent).
+- `tests/test_app_data.py` (6 tests, skipped if the built DB is absent): team
+  alias resolution across renamed franchises (RCB), ties vs no-results in
+  `v_team_summary`, Super Over wickets and partnerships in the scorecard query,
+  D/L tie outcomes, tournament match-level totals including Super Overs, and
+  career default vs `include_super_over` totals.
 
 Data-quality checks (orphans, duplicates, canonical names) remain runtime
 validators in `pipeline.validate` and `pipeline.validate_aggregate`; manual

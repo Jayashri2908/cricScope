@@ -2,6 +2,7 @@
 
 > **Created:** 2026-12-16
 > **Baseline:** `ddc36fe` (`test: add scoring-rules, reconciliation, views and aggregate-rule tests`)
+> **Status:** Implemented 2026-12-16 — see Execution log at the end.
 > **Scope:** quality, correctness, robustness and polish on the built Phases 0–7 product.
 > **Not in scope:** new competitions/formats, new analytics features, PSL, women's cricket.
 
@@ -170,3 +171,24 @@ stats by default, missing pytest suites) are already committed up to `ddc36fe`.
 3. P3-8 → P3-9 → P3-10 → P3-11 → P3-12.
 4. Rebuild DB/marts if pipeline views changed; run full `validate_aggregate`,
    `pytest -q`, `ruff check`; update plan status and docs; commit final docs sync.
+
+## Execution log (2026-12-16)
+
+| Item | Commit | Result |
+|---|---|---|
+| Plan | `3d54429` | `docs: add prioritized improvement plan for P2 and P3` |
+| P2-1 | `84f3c98` | `fix(app): resolve team aliases on the Teams page` |
+| P2-2 | `762e9f4` | `fix(app): distinguish ties from no results in results and standings` |
+| P2-3 | `861bb38` | `fix(app): include super-over wickets and partnerships in scorecard` |
+| P2-4 | `e930e9a` | `fix(app): align tournament match-level super-over filtering` |
+| P2-5 | `5969cc0` | `chore(deps): raise Streamlit floor for width API` |
+| P3-8 | `4544dbe` | `chore(deps): remove unused dependencies` |
+| P2-6 | `d6caa23` | `perf(app): reuse read-only DuckDB connection and batch summaries` |
+| P2-7 | `67884cc` | `feat(app): add demo fixtures for scorecard, tournaments and teams` |
+| P3-9 | `80f6a19` | `chore(ci): add ruff and pytest workflow` (CI only runs once pushed) |
+| P3-10 | `154a5ee` | `feat(pipeline): export Power BI CSV tables from marts` |
+| P3-11 | `63e5ddf` | `refactor(app): remove dead dismissal helper and player id` |
+| P3-12 | `74e84c5` | `test(app): cover team alias, tie labels and scorecard queries` |
+
+Outstanding user decisions remain: licence, pushing to GitHub, Power BI
+publish-to-web.
