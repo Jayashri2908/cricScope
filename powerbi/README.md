@@ -32,8 +32,9 @@ IPL 2025, IPL 2024, BBL 2025/26, CPL 2026, SA20 2025/26 and ILT20 2025/26.
 The PBIP source is already built and versioned: open `powerbi/CricScope.pbip` in
 Power BI Desktop. To rebuild from scratch:
 
-1. Refresh `powerbi/marts/` with `python -m pipeline.aggregate`, then re-dump the
-   10 model tables to `powerbi/csv/` as CSV (DuckDB `COPY ... (HEADER, DELIMITER ',')`).
+1. Refresh `powerbi/marts/` and the 10 model CSV tables with
+   `python -m pipeline.aggregate --powerbi-csv` (writes 29 Parquet marts and
+   copies the model tables to `powerbi/csv/`).
 2. Update the `MartFolder` expression in the model to point at your local `powerbi/csv/`
    folder (it is currently an absolute path on the build machine).
 3. Refresh the model; the star schema and relationships are described in [`model.md`](model.md).

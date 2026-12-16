@@ -94,10 +94,12 @@ facts:
   `v_leaderboard_bowling`
 - `data/processed/t20.duckdb`
 - 29 Parquet marts in `powerbi/marts/` for Power BI (`--include-deliveries` adds `fact_delivery`)
+- `--powerbi-csv` refreshes the 10 model CSV copies in `powerbi/csv/` from the Parquet marts
 
 ```powershell
 python -m pipeline.aggregate
 python -m pipeline.aggregate --skip-marts
+python -m pipeline.aggregate --powerbi-csv
 python -m pipeline.validate_aggregate
 ```
 

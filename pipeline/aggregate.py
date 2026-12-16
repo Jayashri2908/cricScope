@@ -21,6 +21,20 @@ from pipeline.config import INTERIM_DIR, PROCESSED_DIR, REPO_ROOT, ensure_dirs
 
 DB_PATH = PROCESSED_DIR / "t20.duckdb"
 MARTS_DIR = REPO_ROOT / "powerbi" / "marts"
+POWERBI_CSV_DIR = REPO_ROOT / "powerbi" / "csv"
+
+POWERBI_TABLES = (
+    "dim_date",
+    "dim_league",
+    "dim_player",
+    "dim_season",
+    "dim_team",
+    "dim_venue",
+    "fact_innings",
+    "fact_match",
+    "fact_player_match",
+    "fact_team_match",
+)
 
 FACT_FILES = (
     "fact_match",
@@ -1754,6 +1768,20 @@ def export_marts(con: duckdb.DuckDBPyConnection, include_deliveries: bool = Fals
     log(f"exported {len(tables)} Parquet marts to {MARTS_DIR}")
 
 
+def export_powerbi_csv(con: duckdb.DuckDBPyConnection) -> None:
+    """Write the 10 CSV copies loaded by the Power BI semantic model from the marts."""
+    POWERBI_CSV_DIR.mkdir(parents=True, exist_ok=True)
+    for old in POWERBI_CSV_DIR.glob("*.csv"):
+        old.unlink()
+    for table in POWERBI_TABLES:
+        source = (MARTS_DIR / f"{table}.parquet").as_posix().replace("'", "''")
+        target = (POWERBI_CSV_DIR / f"{table}.csv").as_posix().replace("'", "''")
+        con.execute(
+            f"COPY (SELECT * FROM read_parquet('{source}')) TO '{target}' (FORMAT CSV, HEADER)"
+        )
+    log(f"exported {len(POWERBI_TABLES)} Power BI CSV tables to {POWERBI_CSV_DIR}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Aggregate Cricsheet facts into DuckDB")
     parser.add_argument("--skip-marts", action="store_true", help="Do not export Power BI Parquet marts")
@@ -1761,6 +1789,11 @@ if __name__ == "__main__":
         "--include-deliveries",
         action="store_true",
         help="Include the 1.1M-row delivery fact in the Power BI marts",
+    )
+    parser.add_argument(
+        "--powerbi-csv",
+        action="store_true",
+        help="Also refresh the 10 Power BI model CSV copies from the Parquet marts",
     )
     args = parser.parse_args()
 
@@ -1783,6 +1816,8 @@ if __name__ == "__main__":
     create_indexes(con)
     if not args.skip_marts:
         export_marts(con, include_deliveries=args.include_deliveries)
+    if args.powerbi_csv:
+        export_powerbi_csv(con)
     log(f"done in {time.time() - started:.1f}s")
     con.close()
 

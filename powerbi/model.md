@@ -22,14 +22,14 @@ Csv.Document(File.Contents(MartFolder & "\<table>.csv"), [Delimiter=",", ...])
 absolute path on the build machine** (`...\powerbi\csv`), so refreshing on
 another machine requires editing `MartFolder` (or the local CSV location).
 
-- `pipeline.aggregate` writes **Parquet** marts to `powerbi/marts/` (29 files).
-- `powerbi/csv/` holds the 10 CSV copies the model reads. The dump in `csv/`
-  is generated outside the pipeline (DuckDB `COPY ... (HEADER, DELIMITER ',')`)
-  and, like `marts/`, is gitignored.
+- `pipeline.aggregate` writes **Parquet** marts to `powerbi/marts/` (29 files);
+  add `--powerbi-csv` to also dump the 10 model tables to `powerbi/csv/` as
+  CSV (`COPY ... (FORMAT CSV, HEADER)`).
+- `powerbi/csv/` holds the 10 CSV copies the model reads; like `marts/`, it is
+  gitignored and regenerated from the marts.
 
-Making the pipeline emit the CSVs (or switching the partitions to Parquet) and
-replacing the absolute `MartFolder` with a parameter are planned Phase 6/9
-follow-ups.
+Replacing the absolute `MartFolder` with a relative/parameterised path remains
+a Phase 6/9 follow-up.
 
 > The Streamlit **Tournament Report** tab is built natively from DuckDB and is
 > the fallback when no report is published to the web; the PBIP is for the
