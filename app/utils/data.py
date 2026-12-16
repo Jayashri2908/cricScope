@@ -301,12 +301,18 @@ def is_demo() -> bool:
     return not DB_PATH.exists()
 
 
+@st.cache_resource(show_spinner=False)
+def _connection() -> duckdb.DuckDBPyConnection:
+    return duckdb.connect(str(DB_PATH), read_only=True)
+
+
 def _query(sql: str, params: list | None = None):
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+    con = _connection()
+    cursor = con.cursor()
     try:
-        return con.execute(sql, params or []).fetchdf()
+        return cursor.execute(sql, params or []).fetchdf()
     finally:
-        con.close()
+        cursor.close()
 
 
 def _rows(sql: str, params: list | None = None) -> list[dict]:
@@ -631,8 +637,9 @@ def _recent_bowling(
     ]
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
 def _format_profile(
-    player_id: str, format_name: str, summary: dict, include_super_over: bool = False
+    player_id: str, format_name: str, include_super_over: bool = False
 ) -> dict:
     league_id = LEAGUE_FILTER[format_name]
     if league_id is None:
@@ -683,7 +690,7 @@ def get_player(player_id: str | None, include_super_over: bool = False) -> dict 
     if not summary:
         return None
     splits = {
-        format_name: _format_profile(player_id, format_name, summary, include_super_over)
+        format_name: _format_profile(player_id, format_name, include_super_over)
         for format_name in FORMATS
     }
     base = splits["All T20s"]
@@ -727,13 +734,17 @@ def search_players(query: str) -> list[dict]:
     results = []
     seen = set()
     for row in rows:
-        if row["player_id"] in seen:
-            continue
-        seen.add(row["player_id"])
-        summary = _summary_for_id(row["player_id"])
-        if summary:
-            results.append(summary)
-    return results
+        if row["player_id"] not in seen:
+            seen.add(row["player_id"])
+            results.append(row["player_id"])
+    if not results:
+        return []
+    marks = ", ".join("?" for _ in results)
+    summaries = {
+        row["player_id"]: _summary(row)
+        for row in _rows(f"{_CONTEXT_SQL} HAVING c.player_id IN ({marks})", results)
+    }
+    return [summaries[player_id] for player_id in results if player_id in summaries]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
