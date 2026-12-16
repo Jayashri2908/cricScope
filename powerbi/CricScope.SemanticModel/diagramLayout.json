@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1260.7173891606835,
+            "y": 728.63378820942546
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "7e3fc3c6-9802-4007-be92-48b562946abb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 309.85986875317923
+          },
+          "nodeIndex": "dim_date",
+          "nodeLineageTag": "7d769a7b-731a-4c03-af7c-af058cc33cdc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 289.72775420102636,
+            "y": 471.37612761932991
+          },
+          "nodeIndex": "dim_league",
+          "nodeLineageTag": "a40728d8-2a2a-4a5d-9a45-50d8c7a9cd1e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 717.68114690085781,
+            "y": 1533.2675764188507
+          },
+          "nodeIndex": "dim_player",
+          "nodeLineageTag": "ec079880-753e-4daa-b5d1-33b0495c3a0b",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 170.3873821995175,
+            "y": 781.23599637250913
+          },
+          "nodeIndex": "dim_season",
+          "nodeLineageTag": "6b9251c9-c9f7-4d64-9918-9a7b9a5f4bd5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 448.2507758556128,
+            "y": 1185.891448799521
+          },
+          "nodeIndex": "dim_team",
+          "nodeLineageTag": "77c5ed84-f7e7-4343-ac4d-f2e30029b99f",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 853.62690347494254,
+            "y": 1303.1550748141076
+          },
+          "nodeIndex": "dim_venue",
+          "nodeLineageTag": "321c92f6-e7a2-44f7-bb1f-022e79785d49",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 739.26843099525968,
+            "y": 960.40952525816078
+          },
+          "nodeIndex": "fact_innings",
+          "nodeLineageTag": "3fedc8bd-b33b-4ed8-8e21-28b95ab70a82",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 465.72175046763806,
+            "y": 721.92542494117765
+          },
+          "nodeIndex": "fact_match",
+          "nodeLineageTag": "936626b3-df02-4f9b-88db-e1d849f821f3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 806.27245223727016,
+            "y": 493.42632475297944
+          },
+          "nodeIndex": "fact_player_match",
+          "nodeLineageTag": "19372723-bb85-4fa7-8650-f9504788bb26",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 190.72322716494381,
+            "y": 0
+          },
+          "nodeIndex": "fact_team_match",
+          "nodeLineageTag": "1cc37eb5-76be-4536-af6b-197ea9eb8fb1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,177 @@
+table fact_innings
+	lineageTag: 3fedc8bd-b33b-4ed8-8e21-28b95ab70a82
+
+	column match_id
+		dataType: string
+		isHidden
+		lineageTag: 03fb3cc8-5a4d-461f-9752-c9df7bc95651
+		summarizeBy: none
+		sourceColumn: match_id
+
+	column innings_number
+		dataType: int64
+		lineageTag: 442b4b27-6be2-475d-8ca6-2eac6398c105
+		summarizeBy: none
+		sourceColumn: innings_number
+
+	column batting_team
+		dataType: string
+		lineageTag: aee2b110-c55b-40c9-9cb4-7ef1c7aa2c16
+		summarizeBy: none
+		sourceColumn: batting_team
+
+	column bowling_team
+		dataType: string
+		lineageTag: 4affc885-8de1-488a-8df2-1e1a07804ac8
+		summarizeBy: none
+		sourceColumn: bowling_team
+
+	column super_over
+		dataType: boolean
+		lineageTag: 6d0fb2b3-8299-4406-a635-4af6eb3fe53f
+		summarizeBy: none
+		sourceColumn: super_over
+
+	column runs
+		dataType: int64
+		lineageTag: 3ae05b0a-bd16-4160-beaf-6239d14ef755
+		summarizeBy: none
+		sourceColumn: runs
+
+	column wickets
+		dataType: int64
+		lineageTag: 3b14f4d8-67b9-47c6-a288-42c764f9a72c
+		summarizeBy: none
+		sourceColumn: wickets
+
+	column legal_balls
+		dataType: int64
+		lineageTag: 438fa1e2-62ed-4455-9809-01bd55704a1a
+		summarizeBy: none
+		sourceColumn: legal_balls
+
+	column overs
+		dataType: string
+		lineageTag: c485d92f-2739-48eb-9206-dcb55bce08d9
+		summarizeBy: none
+		sourceColumn: overs
+
+	column extras
+		dataType: int64
+		lineageTag: aca368ff-13c5-43ee-8a34-4c6439ea6069
+		summarizeBy: none
+		sourceColumn: extras
+
+	column wides
+		dataType: int64
+		lineageTag: a4066aed-486b-49d7-abac-6ea2f29fe189
+		summarizeBy: none
+		sourceColumn: wides
+
+	column noballs
+		dataType: int64
+		lineageTag: ad1e8959-b4a9-46ae-9d26-ee99596974eb
+		summarizeBy: none
+		sourceColumn: noballs
+
+	column byes
+		dataType: int64
+		lineageTag: 941f90d2-f1cb-4c42-97d6-a3e1881a5c45
+		summarizeBy: none
+		sourceColumn: byes
+
+	column legbyes
+		dataType: int64
+		lineageTag: abc0b07f-1f1c-4efb-87e1-5f6c3dc9cead
+		summarizeBy: none
+		sourceColumn: legbyes
+
+	column penalty
+		dataType: int64
+		lineageTag: 4bf05aab-a1f6-4447-bd40-fd439fbe428e
+		summarizeBy: none
+		sourceColumn: penalty
+
+	column fours
+		dataType: int64
+		lineageTag: 3c8ac561-0887-4368-bdfa-11608cef62db
+		summarizeBy: none
+		sourceColumn: fours
+
+	column sixes
+		dataType: int64
+		lineageTag: 0e6c2571-e1a9-4db1-a3a5-8a082b1b3ecd
+		summarizeBy: none
+		sourceColumn: sixes
+
+	column dot_balls
+		dataType: int64
+		lineageTag: 4aef6042-598d-4d5b-95d7-c65802239be7
+		summarizeBy: none
+		sourceColumn: dot_balls
+
+	column target_runs
+		dataType: int64
+		lineageTag: fa95d6f3-6269-4643-ade3-3712d11ae537
+		summarizeBy: none
+		sourceColumn: target_runs
+
+	column target_overs
+		dataType: int64
+		lineageTag: f7c8e4ed-eba2-4ee5-b5f8-5570682ae6a6
+		summarizeBy: none
+		sourceColumn: target_overs
+
+	column league_id
+		dataType: string
+		isHidden
+		lineageTag: 65eefc7f-b32d-401c-af36-c8684d9bb034
+		summarizeBy: none
+		sourceColumn: league_id
+
+	column season_id
+		dataType: string
+		isHidden
+		lineageTag: 85d54bf9-dbe3-419a-bbda-9bfbbd9f57c9
+		summarizeBy: none
+		sourceColumn: season_id
+
+	column match_date
+		dataType: dateTime
+		lineageTag: 0fe6a006-452c-4237-a744-4218818ed42d
+		summarizeBy: none
+		sourceColumn: match_date
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: b90c2b09-7adf-4a74-9066-a6fa7c97b937
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column batting_team_id
+		dataType: string
+		isHidden
+		lineageTag: ffc3ccda-3c03-4105-abee-a8c0f7bceb5c
+		summarizeBy: none
+		sourceColumn: batting_team_id
+
+	column bowling_team_id
+		dataType: string
+		isHidden
+		lineageTag: 3736f343-c8d4-4a67-b228-b23eda45f18c
+		summarizeBy: none
+		sourceColumn: bowling_team_id
+
+	partition fact_innings = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\fact_innings.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"match_id", type text}, {"innings_number", Int64.Type}, {"batting_team", type text}, {"bowling_team", type text}, {"super_over", type logical}, {"runs", Int64.Type}, {"wickets", Int64.Type}, {"legal_balls", Int64.Type}, {"overs", type text}, {"extras", Int64.Type}, {"wides", Int64.Type}, {"noballs", Int64.Type}, {"byes", Int64.Type}, {"legbyes", Int64.Type}, {"penalty", Int64.Type}, {"fours", Int64.Type}, {"sixes", Int64.Type}, {"dot_balls", Int64.Type}, {"target_runs", Int64.Type}, {"target_overs", Int64.Type}, {"league_id", type text}, {"season_id", type text}, {"match_date", type date}, {"date_key", Int64.Type}, {"batting_team_id", type text}, {"bowling_team_id", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

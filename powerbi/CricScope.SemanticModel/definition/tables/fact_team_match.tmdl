@@ -1,0 +1,196 @@
+table fact_team_match
+	lineageTag: 1cc37eb5-76be-4536-af6b-197ea9eb8fb1
+
+	column match_id
+		dataType: string
+		isHidden
+		lineageTag: 1f993878-6eea-4d23-8e81-5716e251fb98
+		summarizeBy: none
+		sourceColumn: match_id
+
+	column match_date
+		dataType: dateTime
+		lineageTag: 88a9fa7f-2e82-44ff-9102-1d7ec01f30ee
+		summarizeBy: none
+		sourceColumn: match_date
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 4cc3bb03-fc72-4b1d-9880-1f32c98b07b3
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column league_id
+		dataType: string
+		isHidden
+		lineageTag: 555d9853-2fbd-425f-9fe3-c3f065ee6206
+		summarizeBy: none
+		sourceColumn: league_id
+
+	column season_id
+		dataType: string
+		isHidden
+		lineageTag: 4f24f2e7-821e-4e10-bde6-373f7aca97d1
+		summarizeBy: none
+		sourceColumn: season_id
+
+	column venue_id
+		dataType: string
+		isHidden
+		lineageTag: eb9ff309-d764-46ff-8741-6e3108ea6ca8
+		summarizeBy: none
+		sourceColumn: venue_id
+
+	column venue
+		dataType: string
+		lineageTag: 05ba63b6-fcc9-412e-83b1-0fd5924358ec
+		summarizeBy: none
+		sourceColumn: venue
+
+	column city
+		dataType: string
+		lineageTag: b53f1b83-dc43-4be8-acc5-5c2c95be2603
+		summarizeBy: none
+		sourceColumn: city
+
+	column team1
+		dataType: string
+		lineageTag: 287893f9-b24c-4eb4-9e80-628876f36e8e
+		summarizeBy: none
+		sourceColumn: team1
+
+	column team2
+		dataType: string
+		lineageTag: ca5f775f-d2bd-4cb8-a445-4dacadf1bc66
+		summarizeBy: none
+		sourceColumn: team2
+
+	column toss_winner
+		dataType: string
+		lineageTag: c199e504-b30b-4765-984d-ffc76b0e5538
+		summarizeBy: none
+		sourceColumn: toss_winner
+
+	column toss_decision
+		dataType: string
+		lineageTag: ca5bcef9-f4c9-41b8-8d77-c29debf60cdb
+		summarizeBy: none
+		sourceColumn: toss_decision
+
+	column winner
+		dataType: string
+		lineageTag: fc1d76f0-205f-4341-85c8-3e4f3b8266ff
+		summarizeBy: none
+		sourceColumn: winner
+
+	column outcome_type
+		dataType: string
+		lineageTag: 3a33e592-c018-4323-ad62-9f711bb52be3
+		summarizeBy: none
+		sourceColumn: outcome_type
+
+	column decided_by
+		dataType: string
+		lineageTag: 48224386-f1f4-4c04-90b8-8c8e601bc02e
+		summarizeBy: none
+		sourceColumn: decided_by
+
+	column super_over
+		dataType: boolean
+		lineageTag: a4113ee6-2fbf-4f0b-8e92-ad33219821c6
+		summarizeBy: none
+		sourceColumn: super_over
+
+	column team
+		dataType: string
+		lineageTag: e3f35ea0-027d-4c07-af3f-a615c2670cff
+		summarizeBy: none
+		sourceColumn: team
+
+	column team_id
+		dataType: string
+		isHidden
+		lineageTag: 7a90f06c-b804-49c4-89a7-0289820d5360
+		summarizeBy: none
+		sourceColumn: team_id
+
+	column opponent
+		dataType: string
+		lineageTag: c1d918b9-d871-4bda-a72f-a8e30d803613
+		summarizeBy: none
+		sourceColumn: opponent
+
+	column opponent_id
+		dataType: string
+		isHidden
+		lineageTag: ec98da1a-3f3f-4e06-a8a5-9a0587795d42
+		summarizeBy: none
+		sourceColumn: opponent_id
+
+	column result
+		dataType: string
+		lineageTag: 62b9a4e3-6cd1-491f-8f36-d54d96a20688
+		summarizeBy: none
+		sourceColumn: result
+
+	column won
+		dataType: boolean
+		lineageTag: 746c760c-cb8b-4300-ba3c-570285fa4cb6
+		summarizeBy: none
+		sourceColumn: won
+
+	column toss_won
+		dataType: boolean
+		lineageTag: 152c4d41-757b-4e82-b9e8-c03c3dcb8e46
+		summarizeBy: none
+		sourceColumn: toss_won
+
+	column runs_for
+		dataType: double
+		lineageTag: a743899b-ab37-46d3-a1e3-9d426b674693
+		summarizeBy: none
+		sourceColumn: runs_for
+
+	column wickets_for
+		dataType: double
+		lineageTag: 8d1c3041-fd69-4a3d-9890-58ee736c0f25
+		summarizeBy: none
+		sourceColumn: wickets_for
+
+	column balls_for
+		dataType: double
+		lineageTag: 48030a35-851f-4d7e-b1ac-395c1c423169
+		summarizeBy: none
+		sourceColumn: balls_for
+
+	column runs_against
+		dataType: double
+		lineageTag: be6c423c-794f-48a2-a2aa-cd7a15886e17
+		summarizeBy: none
+		sourceColumn: runs_against
+
+	column wickets_against
+		dataType: double
+		lineageTag: b9ba7fc6-5fce-458a-ad45-3f7bfcc4687c
+		summarizeBy: none
+		sourceColumn: wickets_against
+
+	column balls_against
+		dataType: double
+		lineageTag: e7db47c1-db36-4829-8d46-9302d3981b97
+		summarizeBy: none
+		sourceColumn: balls_against
+
+	partition fact_team_match = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\fact_team_match.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"match_id", type text}, {"match_date", type date}, {"date_key", Int64.Type}, {"league_id", type text}, {"season_id", type text}, {"venue_id", type text}, {"venue", type text}, {"city", type text}, {"team1", type text}, {"team2", type text}, {"toss_winner", type text}, {"toss_decision", type text}, {"winner", type text}, {"outcome_type", type text}, {"decided_by", type text}, {"super_over", type logical}, {"team", type text}, {"team_id", type text}, {"opponent", type text}, {"opponent_id", type text}, {"result", type text}, {"won", type logical}, {"toss_won", type logical}, {"runs_for", type number}, {"wickets_for", type number}, {"balls_for", type number}, {"runs_against", type number}, {"wickets_against", type number}, {"balls_against", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,63 @@
+relationship 5bda8afb-7cf3-438b-88e0-dae41b93f89e
+	fromColumn: fact_match.date_key
+	toColumn: dim_date.date_key
+
+relationship 523a405e-d369-4029-b1fc-54aa75b2c12a
+	fromColumn: fact_match.venue_id
+	toColumn: dim_venue.venue_id
+
+relationship caf6ccfa-315f-44b6-ad46-5c3072fd1d52
+	fromColumn: fact_match.league_id
+	toColumn: dim_league.league_id
+
+relationship 1d0a7e3f-d49e-4fee-8064-f955acff79a7
+	fromColumn: fact_match.season_id
+	toColumn: dim_season.season_id
+
+relationship f4963362-d15e-4374-b28c-9b7f4992d7cb
+	fromColumn: fact_match.team1_id
+	toColumn: dim_team.team_id
+
+relationship 2fa61677-9717-470d-9a69-bd0a97ba9e2c
+	isActive: false
+	fromColumn: fact_match.team2_id
+	toColumn: dim_team.team_id
+
+relationship dae3c37c-1695-4dda-9ce9-c18700ac95aa
+	isActive: false
+	fromColumn: fact_match.winner_id
+	toColumn: dim_team.team_id
+
+relationship 95b23fa1-5f2e-4f08-93cf-fcdba540fbb9
+	isActive: false
+	fromColumn: fact_match.toss_winner_id
+	toColumn: dim_team.team_id
+
+relationship ecde89e4-68b0-4ea5-82a7-31e9c5599d10
+	fromColumn: fact_innings.match_id
+	toColumn: fact_match.match_id
+
+relationship 5009e630-9a1b-4514-9013-510263182860
+	fromColumn: fact_player_match.match_id
+	toColumn: fact_match.match_id
+
+relationship 2ed18f0f-ef79-4adf-898c-0c4c7ec70a1c
+	fromColumn: fact_player_match.player_id
+	toColumn: dim_player.player_id
+
+relationship 85bc9d4e-c316-4aed-86d2-11085ab82eb4
+	fromColumn: fact_team_match.venue_id
+	toColumn: dim_venue.venue_id
+
+relationship dd240187-7d18-4a75-86e8-3c7bc3683886
+	fromColumn: fact_team_match.date_key
+	toColumn: dim_date.date_key
+
+relationship faba0c09-a2a2-4276-a8b4-9086bb3e169c
+	fromColumn: fact_team_match.league_id
+	toColumn: dim_league.league_id
+
+relationship ee9dee9a-69c3-41a9-8fae-e383205c08eb
+	fromColumn: fact_team_match.season_id
+	toColumn: dim_season.season_id
+

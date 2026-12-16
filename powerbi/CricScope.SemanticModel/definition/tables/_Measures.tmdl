@@ -1,0 +1,164 @@
+table _Measures
+	lineageTag: 7e3fc3c6-9802-4007-be92-48b562946abb
+
+	measure Matches = COUNTROWS ( fact_match )
+		formatString: #,0
+		lineageTag: 5b9d5c1e-bef7-4a0f-a2ac-f554b8eab837
+
+	measure Completed = CALCULATE ( [Matches], fact_match[outcome_type] <> "no_result" )
+		formatString: #,0
+		lineageTag: ca2116ea-ae9a-4606-8a82-1f6387ae25c2
+
+	measure Wins = CALCULATE ( [Matches], fact_match[outcome_type] = "win" )
+		formatString: #,0
+		lineageTag: 246ef492-cb0d-422d-88c6-2872d526acf1
+
+	measure Losses = CALCULATE ( [Matches], fact_match[outcome_type] = "win", ALLSELECTED ( fact_match[winner_id] ) ) - [Wins]
+		formatString: #,0
+		lineageTag: 60783201-34b0-4214-b5ac-79a61c85cf8a
+
+	measure 'No Results' = CALCULATE ( [Matches], fact_match[outcome_type] = "no_result" )
+		formatString: #,0
+		lineageTag: 2be0bf08-d0f1-45a8-815c-0ed885b8cd2a
+
+	measure 'Win %' = DIVIDE ( [Wins], [Completed] )
+		formatString: 0.0%
+		lineageTag: 38c7f151-09a3-4c78-bdcf-48f89c19fd33
+
+	measure 'Total Runs' = SUM ( fact_innings[runs] )
+		formatString: #,0
+		lineageTag: 8aa34940-341f-4a7e-a9e2-173c3bdcc932
+
+	measure 'Total Wickets' = SUM ( fact_innings[wickets] )
+		formatString: #,0
+		lineageTag: 9c1e7283-b41d-46be-8b7c-90cb894263ab
+
+	measure Innings = COUNTROWS ( fact_innings )
+		formatString: #,0
+		lineageTag: c57b318d-9d90-4bf2-800d-14f5092bea44
+
+	measure 'Avg 1st Innings' = CALCULATE ( AVERAGE ( fact_innings[runs] ), fact_innings[innings_number] = 1, fact_innings[super_over] = FALSE () )
+		formatString: 0.0
+		lineageTag: f02b239e-562f-4143-b2e0-c0fa155f2ea0
+
+	measure 'Avg 2nd Innings' = CALCULATE ( AVERAGE ( fact_innings[runs] ), fact_innings[innings_number] = 2, fact_innings[super_over] = FALSE () )
+		formatString: 0.0
+		lineageTag: 17286536-733f-4f2e-b549-4e4a9a7d8a78
+
+	measure 'Highest Total' = MAX ( fact_innings[runs] )
+		formatString: #,0
+		lineageTag: c57c372d-a518-4e31-8de5-db1e3bf83f46
+
+	measure 'Lowest Total' = MINX ( FILTER ( fact_innings, fact_innings[legal_balls] > 0 ), fact_innings[runs] )
+		formatString: #,0
+		lineageTag: 24e7c297-7139-4afb-abba-2f484e0c1e25
+
+	measure '180+ Scores' = COUNTROWS ( FILTER ( fact_innings, fact_innings[runs] >= 180 ) )
+		formatString: #,0
+		lineageTag: a4b6bb6d-132b-4ba6-b41f-7b695da0f5ff
+
+	measure Boundaries = SUM ( fact_innings[fours] ) + SUM ( fact_innings[sixes] )
+		formatString: #,0
+		lineageTag: 7c22082b-c887-49f7-a98a-60248629f622
+
+	measure 'Boundary %' = DIVIDE ( SUM ( fact_innings[fours] ) * 4 + SUM ( fact_innings[sixes] ) * 6, SUM ( fact_innings[runs] ) )
+		formatString: 0.0%
+		lineageTag: eae02340-2006-4d8b-8e37-a185eafa4c21
+
+	measure 'Dot %' = DIVIDE ( SUM ( fact_innings[dot_balls] ), SUM ( fact_innings[legal_balls] ) )
+		formatString: 0.0%
+		lineageTag: 08c031f3-47d8-4972-abf5-1c7f43a68b7e
+
+	measure 'Toss Winner Wins' = COUNTROWS ( FILTER ( fact_match, fact_match[winner_id] = fact_match[toss_winner_id] ) )
+		formatString: #,0
+		lineageTag: 00f5b911-fe02-4346-b0b2-9ea694b2c561
+
+	measure 'Toss Win %' = DIVIDE ( [Toss Winner Wins], [Completed] )
+		formatString: 0.0%
+		lineageTag: 6b4fde34-d095-42bd-86bf-ce90759e9f52
+
+	measure 'Chase Wins' = COUNTROWS ( FILTER ( fact_match, fact_match[winner_id] = CALCULATE ( MAX ( fact_innings[batting_team_id] ), fact_innings[innings_number] = 2, fact_innings[super_over] = FALSE () ) ) )
+		formatString: #,0
+		lineageTag: 9062ef25-c981-4c61-9d94-b40fd1ded9de
+
+	measure 'Chase %' = DIVIDE ( [Chase Wins], [Completed] )
+		formatString: 0.0%
+		lineageTag: 0b399d39-ec75-4e04-93cb-c480bcac20a1
+
+	measure 'Bat First Win %' = DIVIDE ( [Wins] - [Chase Wins], [Completed] )
+		formatString: 0.0%
+		lineageTag: e001b4a2-ece8-4e6d-b70f-66a9285e1e9c
+
+	measure 'Team Matches' = COUNTROWS ( fact_team_match )
+		formatString: #,0
+		lineageTag: 691bdb3c-c474-4485-9a5b-4b184383d117
+
+	measure 'Team Wins' = CALCULATE ( COUNTROWS ( fact_team_match ), fact_team_match[result] = "W" )
+		formatString: #,0
+		lineageTag: 48614d8d-24af-4fba-a4ae-dede4808328f
+
+	measure 'Team Win %' = DIVIDE ( [Team Wins], CALCULATE ( COUNTROWS ( fact_team_match ), fact_team_match[result] <> "NR" ) )
+		formatString: 0.0%
+		lineageTag: 87a843f1-a1cb-4743-9572-c8b155b8dd2e
+
+	measure 'Runs For' = SUM ( fact_team_match[runs_for] )
+		formatString: #,0
+		lineageTag: 4938963c-ac1d-40cc-a95c-74b5f5a80435
+
+	measure 'Runs Against' = SUM ( fact_team_match[runs_against] )
+		formatString: #,0
+		lineageTag: df2457d6-ffde-4a6e-b593-7ab3fd619f3e
+
+	measure 'Balls For' = SUM ( fact_team_match[balls_for] )
+		formatString: #,0
+		lineageTag: a681eb4c-b855-4100-a778-937523fbd457
+
+	measure 'Balls Against' = SUM ( fact_team_match[balls_against] )
+		formatString: #,0
+		lineageTag: ac19d18d-5eb3-4903-bfb4-612422300ba0
+
+	measure 'NRR Proxy' = DIVIDE ( [Runs For], [Balls For] ) * 6 - DIVIDE ( [Runs Against], [Balls Against] ) * 6
+		formatString: 0.000
+		lineageTag: 3e0990d7-83c3-4aef-b4e6-167276d953ab
+
+	measure 'Player Runs' = SUM ( fact_player_match[runs] )
+		formatString: #,0
+		lineageTag: 9a41670d-1a91-41e4-8a64-4ca5d855629e
+
+	measure 'Player Wickets' = SUM ( fact_player_match[wickets] )
+		formatString: #,0
+		lineageTag: 3513b54d-c43d-4cb5-a498-4e3975962c67
+
+	measure 'POTM Awards' = CALCULATE ( COUNTROWS ( fact_player_match ), fact_player_match[is_player_of_match] = TRUE () )
+		formatString: #,0
+		lineageTag: 6931b128-a5e2-44ac-8cea-3ac400cdfe05
+
+	measure 'Batting Average' = DIVIDE ( [Player Runs], CALCULATE ( COUNTROWS ( fact_player_match ), fact_player_match[is_out] = TRUE () ) )
+		formatString: 0.00
+		lineageTag: 87159670-3a95-474e-9bec-258dea0c481e
+
+	measure 'Strike Rate' = DIVIDE ( [Player Runs] * 100, SUM ( fact_player_match[balls_faced] ) )
+		formatString: 0.0
+		lineageTag: dc07d9ea-bdd5-4fea-a538-f72b7d87a06d
+
+	measure Economy = DIVIDE ( SUM ( fact_player_match[runs_conceded] ) * 6, SUM ( fact_player_match[legal_balls] ) )
+		formatString: 0.00
+		lineageTag: b47969ce-05a2-4232-ae4c-4c60a2a35886
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: b6a6626f-67e0-410a-927a-33e9f52b9f13
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {{"x"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

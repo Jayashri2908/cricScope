@@ -1,0 +1,40 @@
+table dim_venue
+	lineageTag: 321c92f6-e7a2-44f7-bb1f-022e79785d49
+
+	column venue_id
+		dataType: string
+		isHidden
+		lineageTag: 230fac72-af8f-4a5a-8a20-d4329a3339e8
+		summarizeBy: none
+		sourceColumn: venue_id
+
+	column venue_name
+		dataType: string
+		lineageTag: 5eff89cc-070d-4ff2-b8a3-6d36dc411eaa
+		summarizeBy: none
+		sourceColumn: venue_name
+
+	column city
+		dataType: string
+		lineageTag: dedae57d-7c4e-47dc-b8f0-1532e04a9a53
+		summarizeBy: none
+		sourceColumn: city
+
+	column matches
+		dataType: int64
+		lineageTag: 10846df5-9c9f-4164-bf21-c302df55ca3a
+		summarizeBy: none
+		sourceColumn: matches
+
+	partition dim_venue = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\dim_venue.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"venue_id", type text}, {"venue_name", type text}, {"city", type text}, {"matches", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

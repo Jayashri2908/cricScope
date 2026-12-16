@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CricScope"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "49b0bc52-f7c5-4921-b5fe-369d0b7a6e9d"
+  }
+}

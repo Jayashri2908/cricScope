@@ -1,0 +1,47 @@
+table dim_league
+	lineageTag: a40728d8-2a2a-4a5d-9a45-50d8c7a9cd1e
+
+	column league_id
+		dataType: string
+		isHidden
+		lineageTag: fc9c3d11-e002-45ae-89da-f50d4f14cf8c
+		summarizeBy: none
+		sourceColumn: league_id
+
+	column league_name
+		dataType: string
+		lineageTag: 606ba9d2-edb7-42a9-9af1-5f34cf325d9b
+		summarizeBy: none
+		sourceColumn: league_name
+
+	column league_type
+		dataType: string
+		lineageTag: dd80cc58-1bff-4768-914c-574bb71f49d8
+		summarizeBy: none
+		sourceColumn: league_type
+
+	column source
+		dataType: string
+		isHidden
+		lineageTag: 94b1ab69-f889-43e1-9205-a4b29608577e
+		summarizeBy: none
+		sourceColumn: source
+
+	column matches
+		dataType: int64
+		lineageTag: 6bf55258-5dd5-4bf3-b0f3-8459bc310bf3
+		summarizeBy: none
+		sourceColumn: matches
+
+	partition dim_league = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\dim_league.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"league_id", type text}, {"league_name", type text}, {"league_type", type text}, {"source", type text}, {"matches", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

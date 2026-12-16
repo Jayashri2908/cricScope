@@ -1,0 +1,40 @@
+table dim_team
+	lineageTag: 77c5ed84-f7e7-4343-ac4d-f2e30029b99f
+
+	column team_id
+		dataType: string
+		isHidden
+		lineageTag: 7c3caee7-9e15-42ae-a6c8-fbbea571ac9d
+		summarizeBy: none
+		sourceColumn: team_id
+
+	column team_name
+		dataType: string
+		lineageTag: 656decca-3801-427a-ae72-f9443c4db35a
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column team_type
+		dataType: string
+		lineageTag: beae1df4-ad64-480f-af73-4ae33e799429
+		summarizeBy: none
+		sourceColumn: team_type
+
+	column alias_count
+		dataType: int64
+		lineageTag: 850d8d4b-4376-4ef4-991c-e9c1fcc6998b
+		summarizeBy: none
+		sourceColumn: alias_count
+
+	partition dim_team = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\dim_team.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"team_id", type text}, {"team_name", type text}, {"team_type", type text}, {"alias_count", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

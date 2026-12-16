@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CricScope"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "20097f6e-3c53-42c0-8283-752d249e5dfe"
+  }
+}

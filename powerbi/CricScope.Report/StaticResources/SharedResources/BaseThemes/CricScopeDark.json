@@ -1,0 +1,28 @@
+{
+  "name": "CricScopeDark",
+  "dataColors": [
+    "#22D3EE",
+    "#A3E635",
+    "#818CF8",
+    "#F472B6",
+    "#FBBF24",
+    "#34D399",
+    "#FB7185",
+    "#60A5FA"
+  ],
+  "foreground": "#E5E7EB",
+  "foregroundNeutralSecondary": "#94A3B8",
+  "foregroundNeutralTertiary": "#64748B",
+  "background": "#0B1220",
+  "backgroundLight": "#111827",
+  "backgroundNeutral": "#1F2937",
+  "tableAccent": "#22D3EE",
+  "good": "#A3E635",
+  "neutral": "#FBBF24",
+  "bad": "#FB7185",
+  "maximum": "#22D3EE",
+  "center": "#FBBF24",
+  "minimum": "#1E293B",
+  "null": "#64748B",
+  "hyperlink": "#22D3EE"
+}

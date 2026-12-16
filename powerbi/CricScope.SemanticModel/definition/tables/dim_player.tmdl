@@ -1,0 +1,55 @@
+table dim_player
+	lineageTag: ec079880-753e-4daa-b5d1-33b0495c3a0b
+
+	column player_id
+		dataType: string
+		isHidden
+		lineageTag: 5a9ca83f-9c73-42a3-aa1a-48ff2663ffb3
+		summarizeBy: none
+		sourceColumn: player_id
+
+	column name
+		dataType: string
+		lineageTag: bab0f04c-d8d0-4392-a2de-58425f94a354
+		summarizeBy: none
+		sourceColumn: name
+
+	column unique_name
+		dataType: string
+		isHidden
+		lineageTag: 11957002-1973-4d2e-be6d-d92befa8d6d4
+		summarizeBy: none
+		sourceColumn: unique_name
+
+	column display_name
+		dataType: string
+		lineageTag: 88e9124e-4bba-4b5c-bec9-74e050630b0a
+		summarizeBy: none
+		sourceColumn: display_name
+
+	column cricinfo_id
+		dataType: string
+		isHidden
+		lineageTag: 3c3530ee-dce7-4474-abdd-95d0cd9c9693
+		summarizeBy: none
+		sourceColumn: cricinfo_id
+
+	column cricbuzz_id
+		dataType: string
+		isHidden
+		lineageTag: dc72e121-48b0-4a5a-a6d2-644beb201a67
+		summarizeBy: none
+		sourceColumn: cricbuzz_id
+
+	partition dim_player = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(MartFolder & "\dim_player.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"player_id", type text}, {"name", type text}, {"unique_name", type text}, {"display_name", type text}, {"cricinfo_id", type text}, {"cricbuzz_id", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
