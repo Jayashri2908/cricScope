@@ -812,46 +812,67 @@ def get_team(team_id: str) -> dict | None:
     if not summary:
         return None
     name = summary["team"]
+    aliases = _team_aliases(team_id)
+    if not aliases:
+        aliases = [name]
+    marks = ", ".join("?" for _ in aliases)
     top_batters = _rows(
-        """
+        f"""
         SELECT player_id, player_name, count(*) AS innings,
                sum(runs) AS runs, sum(balls_faced) AS balls,
                sum(CASE WHEN is_out THEN 1 ELSE 0 END) AS dismissals,
                max(runs) AS high_score
         FROM v_batting_innings
-        WHERE team = ? AND super_over = false
+        WHERE team IN ({marks}) AND super_over = false
         GROUP BY player_id, player_name
         ORDER BY runs DESC
         LIMIT 8
         """,
-        [name],
+        aliases,
     )
     top_bowlers = _rows(
-        """
+        f"""
         SELECT player_id, bowler_name AS player_name, count(*) AS innings,
                sum(wickets) AS wickets, sum(runs_conceded) AS runs_conceded,
                sum(legal_balls) AS balls
         FROM v_bowling_innings
-        WHERE team = ? AND super_over = false
+        WHERE team IN ({marks}) AND super_over = false
         GROUP BY player_id, bowler_name
         ORDER BY wickets DESC
         LIMIT 8
         """,
-        [name],
+        aliases,
     )
     recent = _rows(
         """
-        SELECT match_id, match_date, competition, team1, team2, winner,
-               team1_runs, team1_wickets, team1_overs,
-               team2_runs, team2_wickets, team2_overs, super_over
-        FROM v_match_summary
-        WHERE team1 = ? OR team2 = ?
-        ORDER BY match_date DESC, match_id DESC
+        SELECT v.match_id, v.match_date, v.competition, v.team1, v.team2, v.winner,
+               v.team1_runs, v.team1_wickets, v.team1_overs,
+               v.team2_runs, v.team2_wickets, v.team2_overs, v.super_over
+        FROM v_match_summary v
+        JOIN fact_match fm USING (match_id)
+        WHERE fm.team1_id = ? OR fm.team2_id = ?
+        ORDER BY v.match_date DESC, v.match_id DESC
         LIMIT 8
         """,
-        [name, name],
+        [team_id, team_id],
     )
     return {**summary, "top_batters": top_batters, "top_bowlers": top_bowlers, "recent": recent}
+
+
+def _team_aliases(team_id: str) -> list[str]:
+    """Raw team names used for this franchise across renames (e.g. RCB-era names)."""
+    rows = _rows(
+        """
+        SELECT DISTINCT team FROM (
+            SELECT team1 AS team FROM fact_match WHERE team1_id = ?
+            UNION
+            SELECT team2 AS team FROM fact_match WHERE team2_id = ?
+        )
+        ORDER BY 1
+        """,
+        [team_id, team_id],
+    )
+    return [row["team"] for row in rows]
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
