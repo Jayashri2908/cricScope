@@ -803,6 +803,103 @@ def build_player_match_fact(con: duckdb.DuckDBPyConnection) -> None:
     log("built fact_player_match")
 
 
+def build_team_match_fact(con: duckdb.DuckDBPyConnection) -> None:
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE fact_team_match AS
+        WITH batting AS (
+            SELECT
+                match_id,
+                batting_team AS team,
+                batting_team_id AS team_id,
+                sum(runs) AS runs_for,
+                sum(wickets) AS wickets_for,
+                sum(legal_balls) AS balls_for
+            FROM fact_innings
+            WHERE NOT super_over
+            GROUP BY match_id, batting_team, batting_team_id
+        ),
+        sides AS (
+            SELECT
+                match_id,
+                team1 AS team,
+                team1_id AS team_id,
+                team2 AS opponent,
+                team2_id AS opponent_id
+            FROM fact_match
+            UNION ALL
+            SELECT
+                match_id,
+                team2,
+                team2_id,
+                team1,
+                team1_id
+            FROM fact_match
+        ),
+        joined AS (
+            SELECT
+                s.match_id,
+                s.team,
+                s.team_id,
+                s.opponent,
+                s.opponent_id,
+                b.runs_for,
+                b.wickets_for,
+                b.balls_for,
+                o.runs_for AS runs_against,
+                o.wickets_for AS wickets_against,
+                o.balls_for AS balls_against
+            FROM sides s
+            LEFT JOIN batting b
+                ON b.match_id = s.match_id
+                AND b.team_id = s.team_id
+            LEFT JOIN batting o
+                ON o.match_id = s.match_id
+                AND o.team_id = s.opponent_id
+        )
+        SELECT
+            j.match_id,
+            m.match_date,
+            m.date_key,
+            m.league_id,
+            m.season_id,
+            m.venue_id,
+            m.venue,
+            m.city,
+            m.team1,
+            m.team2,
+            m.toss_winner,
+            m.toss_decision,
+            m.winner,
+            m.outcome_type,
+            m.decided_by,
+            m.super_over,
+            j.team,
+            j.team_id,
+            j.opponent,
+            j.opponent_id,
+            CASE
+                WHEN m.outcome_type = 'no_result' THEN 'NR'
+                WHEN m.outcome_type = 'tie' THEN 'T'
+                WHEN m.winner_id IS NULL THEN 'NR'
+                WHEN m.winner_id = j.team_id THEN 'W'
+                ELSE 'L'
+            END AS result,
+            coalesce(m.winner_id = j.team_id, false) AS won,
+            coalesce(m.toss_winner_id = j.team_id, false) AS toss_won,
+            j.runs_for,
+            j.wickets_for,
+            j.balls_for,
+            j.runs_against,
+            j.wickets_against,
+            j.balls_against
+        FROM joined j
+        JOIN fact_match m USING (match_id)
+        """
+    )
+    log("built fact_team_match")
+
+
 def build_phase_facts(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(
         """
@@ -1359,6 +1456,7 @@ def export_marts(con: duckdb.DuckDBPyConnection, include_deliveries: bool = Fals
         "fact_bowling_innings",
         "fact_fielding_innings",
         "fact_player_match",
+        "fact_team_match",
         "fact_phase_batting",
         "fact_phase_bowling",
         "v_player_career",
@@ -1405,6 +1503,7 @@ if __name__ == "__main__":
     build_bowling_fact(con)
     build_fielding_fact(con)
     build_player_match_fact(con)
+    build_team_match_fact(con)
     build_phase_facts(con)
     build_views(con)
     create_indexes(con)

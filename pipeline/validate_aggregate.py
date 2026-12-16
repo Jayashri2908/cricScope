@@ -57,6 +57,7 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
           (SELECT count(*) FROM fact_player_match),
           (SELECT count(*) FROM fact_phase_batting),
           (SELECT count(*) FROM fact_phase_bowling),
+          (SELECT count(*) FROM fact_team_match),
           (SELECT count(*) FROM dim_player),
           (SELECT count(*) FROM dim_team),
           (SELECT count(*) FROM dim_venue)
@@ -73,6 +74,7 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
         "player-match rows",
         "phase batting",
         "phase bowling",
+        "team-match rows",
         "players",
         "teams",
         "venues",
@@ -87,11 +89,12 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
           (SELECT count(*) - count(DISTINCT delivery_id) FROM fact_delivery),
           (SELECT count(*) - count(DISTINCT match_id) FROM fact_match),
           (SELECT count(*) - count(DISTINCT (match_id, player_id)) FROM fact_player_match),
+          (SELECT count(*) - count(DISTINCT (match_id, team_id)) FROM fact_team_match),
           (SELECT count(*) - count(DISTINCT player_id) FROM dim_player)
         """,
     )
     for label, value in zip(
-        ("delivery IDs", "match IDs", "player-match keys", "player IDs"),
+        ("delivery IDs", "match IDs", "player-match keys", "team-match keys", "player IDs"),
         duplicates,
         strict=True,
     ):
@@ -241,6 +244,90 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
         "2026 World Cup leading wicket-takers",
         len(top_wickets) == 2 and {row[1] for row in top_wickets} == {14},
         f"{top_wickets}",
+    )
+
+    team_rows = _one(
+        con,
+        """
+        SELECT
+          (SELECT count(*) FROM fact_team_match),
+          (SELECT 2 * count(*) FROM fact_match),
+          (SELECT count(*) FROM fact_team_match
+             WHERE team_id IS NULL OR opponent_id IS NULL
+                OR team_id NOT IN (SELECT team_id FROM dim_team)
+                OR opponent_id NOT IN (SELECT team_id FROM dim_team)),
+          (SELECT count(*) FROM fact_team_match WHERE team_id = opponent_id),
+          (SELECT count(*) FROM fact_team_match ft
+             JOIN fact_match m USING (match_id)
+             WHERE NOT ((ft.team_id = m.team1_id AND ft.opponent_id = m.team2_id)
+                     OR (ft.team_id = m.team2_id AND ft.opponent_id = m.team1_id))),
+          (SELECT count(*) FROM fact_team_match WHERE won <> (result = 'W')),
+          (SELECT count(*) FROM fact_team_match WHERE result IN ('NR', 'T') AND won)
+        """,
+    )
+    team_count, expected_team_count, bad_team_ids, self_opponents, wrong_opponents, bad_won, won_non_win = team_rows
+    check(
+        "two team-match rows per match",
+        team_count == expected_team_count,
+        f"{team_count:,} / {expected_team_count:,}",
+    )
+    check("team-match team IDs resolve", bad_team_ids == 0, f"{bad_team_ids} orphans")
+    check(
+        "team-match opponents are the other side",
+        self_opponents == 0 and wrong_opponents == 0,
+        f"{self_opponents} self / {wrong_opponents} mismatched",
+    )
+    check(
+        "team-match won flag matches result",
+        bad_won == 0 and won_non_win == 0,
+        f"{bad_won} mismatched / {won_non_win} non-win marked won",
+    )
+
+    result_rows = _one(
+        con,
+        """
+        SELECT
+          (SELECT count(*) FROM fact_team_match WHERE result = 'W'),
+          (SELECT count(*) FROM fact_match WHERE outcome_type = 'win'),
+          (SELECT count(*) FROM fact_team_match WHERE result = 'NR'),
+          (SELECT 2 * count(*) FROM fact_match WHERE outcome_type = 'no_result'),
+          (SELECT count(*) FROM fact_match x
+             WHERE x.outcome_type = 'win'
+               AND (SELECT count(*) FROM fact_team_match ft
+                    WHERE ft.match_id = x.match_id AND ft.result = 'W') <> 1)
+        """,
+    )
+    w_rows, wins, nr_rows, expected_nr, asymmetric = result_rows
+    check(
+        "one winning team-match row per decided match",
+        w_rows == wins and asymmetric == 0,
+        f"{w_rows:,} / {wins:,} wins, {asymmetric} asymmetric",
+    )
+    check("no-result rows cover both teams", nr_rows == expected_nr, f"{nr_rows:,} / {expected_nr:,}")
+
+    team_sums = _one(
+        con,
+        """
+        SELECT
+          (SELECT sum(runs_for) FROM fact_team_match),
+          (SELECT sum(runs_against) FROM fact_team_match),
+          (SELECT sum(runs) FROM fact_innings WHERE NOT super_over),
+          (SELECT sum(wickets_for) FROM fact_team_match),
+          (SELECT sum(wickets) FROM fact_innings WHERE NOT super_over),
+          (SELECT sum(balls_for) FROM fact_team_match),
+          (SELECT sum(legal_balls) FROM fact_innings WHERE NOT super_over)
+        """,
+    )
+    runs_for, runs_against, innings_runs_nso, wkts_for, innings_wkts_nso, balls_for, innings_balls_nso = team_sums
+    check(
+        "team-match runs reconcile with non-super-over innings",
+        runs_for == runs_against == innings_runs_nso,
+        f"{runs_for:,} / {runs_against:,} / {innings_runs_nso:,}",
+    )
+    check(
+        "team-match wickets and balls reconcile",
+        wkts_for == innings_wkts_nso and balls_for == innings_balls_nso,
+        f"{wkts_for:,} wk / {innings_wkts_nso:,}, {balls_for:,} b / {innings_balls_nso:,}",
     )
 
     super_over_matches = _one(con, "SELECT count(*) FROM fact_match WHERE super_over")[0]
