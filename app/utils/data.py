@@ -12,6 +12,7 @@ from pathlib import Path
 import duckdb
 import streamlit as st
 
+from utils import demo_fixtures
 from utils.demo_players import PLAYERS
 from utils.demo_players_more import PLAYERS_MORE
 
@@ -813,14 +814,14 @@ def get_leaderboard(metric: str = "Runs", limit: int = 10) -> list[dict]:
 @st.cache_data(ttl=3600, show_spinner=False)
 def list_teams() -> list[dict]:
     if is_demo():
-        return []
+        return demo_fixtures.list_teams()
     return _rows("SELECT * FROM v_team_summary ORDER BY matches DESC")
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_team(team_id: str) -> dict | None:
     if is_demo():
-        return None
+        return demo_fixtures.get_team(team_id)
     summary = _one("SELECT * FROM v_team_summary WHERE team_id = ?", [team_id])
     if not summary:
         return None
@@ -891,7 +892,7 @@ def _team_aliases(team_id: str) -> list[str]:
 @st.cache_data(ttl=3600, show_spinner=False)
 def list_matches(league: str | None = None, query: str = "", limit: int = 40) -> list[dict]:
     if is_demo():
-        return []
+        return demo_fixtures.list_matches(league, query, limit)
     where = []
     params: list = []
     if league:
@@ -949,7 +950,7 @@ def _dismissal_text(row: dict) -> str:
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_match(match_id: str) -> dict | None:
     if is_demo():
-        return None
+        return demo_fixtures.get_match(match_id)
     summary = _one(
         """
         SELECT v.*, fm.league_id, fm.toss_winner, fm.toss_decision,
@@ -1058,7 +1059,7 @@ def _tournament_where(tournament: dict, alias: str = "fm") -> tuple[str, list]:
 def list_tournaments() -> list[dict]:
     """Curated tournaments that actually have matches in this database."""
     if is_demo():
-        return []
+        return demo_fixtures.list_tournaments()
     available = []
     for tournament in TOURNAMENTS:
         clause, params = _tournament_where(tournament)
@@ -1086,7 +1087,7 @@ def list_tournaments() -> list[dict]:
 def get_tournament(key: str) -> dict | None:
     """Tournament overview: scoring, outcomes, standings, venues, phases, matches."""
     if is_demo():
-        return None
+        return demo_fixtures.get_tournament(key)
     tournament = TOURNAMENT_BY_KEY.get(key)
     if not tournament:
         return None
