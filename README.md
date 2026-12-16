@@ -26,7 +26,7 @@ The app answers questions like:
 
 | Layer | Choice |
 |---|---|
-| Pipeline | Python 3.13, requests, pandas/Polars |
+| Pipeline | Python 3.13, requests, pandas, PyArrow, DuckDB |
 | Storage | DuckDB + Parquet |
 | App | Streamlit + Plotly |
 | BI companion | Power BI model documented in `powerbi/`, native Tournament Report in the app |
