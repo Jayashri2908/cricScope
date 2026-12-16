@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phase 7 complete.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 35/35 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 28 Power BI Parquet marts are built. The Option C Streamlit app now ships eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `PBI_EMBED_URL`.
+**Phases 0–7 built; Phase 6 publish-to-web still pending.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 45/45 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 29 Power BI Parquet marts (including the team-level `fact_team_match` mart) are built. The Option C Streamlit app ships eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - all reading `data/processed/t20.duckdb` directly, with a clearly labelled demo fallback if the database is absent. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `PBI_EMBED_URL`. The Power BI companion (4-page `CricScope.pbip` report and 10-table semantic model with 36 DAX measures) is versioned in `powerbi/`; publishing it to the web is the remaining Phase 6 step.
 
 ## Data source
 
@@ -48,7 +48,7 @@ t20-player-intelligence/
 │   ├── interim/          # parsed intermediate files (gitignored)
 │   ├── processed/        # DuckDB / Parquet marts (gitignored)
 │   └── enrichment/       # player metadata (gitignored)
-├── powerbi/              # Phase 6 report assets and screenshots
+├── powerbi/              # CricScope PBIP report, semantic model, marts, CSV exports (generated marts/CSV are gitignored)
 ├── docs/                 # plan, design options, data dictionary
 ├── tests/                # unit and reconciliation tests
 ├── legacy/2024/          # original PBIX, CSV, and images
@@ -65,7 +65,7 @@ pip install -r requirements.txt
 python -m pipeline.download
 ```
 
-If Cricsheet shows an anti-bot page, download the three files manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
+If Cricsheet shows an anti-bot page, download the six competition ZIPs (`t20s_male_json.zip`, `ipl_json.zip`, `bbl_json.zip`, `cpl_json.zip`, `sat_json.zip`, `ilt_json.zip`) and `people.csv` manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
 
 Parse and validate the ball-by-ball data:
 
@@ -94,9 +94,9 @@ The app opens at <http://localhost:8501>. It reads the live DuckDB analytics lay
 | 1 | Cricsheet download pipeline ✅ |
 | 2 | Ball-by-ball parser + scoring tests ✅ |
 | 3 | Aggregations, dimensions, DuckDB + Power BI marts ✅ |
-| 4 | Streamlit MVP: home, player profile, leaderboards |
-| 5 | Compare players, scorecards, teams, polish |
-| 6 | Power BI companion report + embedding |
+| 4 | Streamlit MVP: home, player profile, leaderboards ✅ |
+| 5 | Compare players, scorecards, teams, polish ✅ |
+| 6 | Power BI companion report + embedding — 4-page PBIP report and semantic model built ✅; publish-to-web embed pending |
 | 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) ✅ |
 | 8 | Advanced analytics (optional) |
 | 9 | Deployment and portfolio packaging |

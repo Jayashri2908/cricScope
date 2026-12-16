@@ -14,21 +14,22 @@ This folder holds the pipeline's data. **Nothing here is committed except the `.
 ## Source
 
 - **Cricsheet**: <https://cricsheet.org/>
-- MVP downloads: all men's T20 internationals + IPL.
+- MVP downloads: all men's T20 internationals plus IPL, BBL, CPL, SA20 and ILT20 (PSL excluded).
 - Attribution: **"Data provided by Cricsheet."**
 
 ## Regenerating
 
-The pipeline will be added in Phase 1–3:
+The pipeline is built; regenerate everything in this order:
 
 ```powershell
 python -m pipeline.download
 python -m pipeline.parse
-python -m pipeline.aggregate
 python -m pipeline.validate
+python -m pipeline.aggregate
+python -m pipeline.validate_aggregate
 ```
 
-The final database will be `data/processed/t20.duckdb`. Deployment will use a pre-aggregated copy so raw ball-by-ball data is not shipped to Streamlit Community Cloud.
+The final database is `data/processed/t20.duckdb`; `pipeline.aggregate` also exports pre-aggregated Parquet marts (no ball-by-ball delivery fact by default) to `powerbi/marts/`. Deployment will use a pre-aggregated copy so raw ball-by-ball data is not shipped to Streamlit Community Cloud.
 
 ## Rules
 

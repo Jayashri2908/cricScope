@@ -69,14 +69,14 @@ These gaps are a property of the source, not a parsing error. The app and docume
 
 - Wides and no-balls are illegal deliveries; byes and leg-byes are not charged to the bowler.
 - Penalty runs are kept separate from bowler runs.
-- Super-over innings are flagged and excluded from career aggregates by default.
+- Super-over innings are flagged (`super_over`) on every fact; career views in the current build still aggregate `fact_player_match`, which includes Super Over participation, so regulation-only career aggregates are a planned change.
 - `outcome.eliminator` identifies a Super Over winner; `outcome.bowl_out` identifies a bowl-out.
 - Three matches were awarded (`method = "Awarded"`) with no runs/wickets margin.
-- 90 matches are no-results and 54 are ties (some decided by Super Over or bowl-out).
-- 49 matches have at least one Super Over; three matches needed more than one (one six-innings match and one eight-innings match).
-- 579 run-outs have no named fielder, and 15 catches have no named fielder in the source. Fielding counts therefore undercount in those rare cases.
-- 80 retired-hurt and 5 retired-not-out records are excluded from team wickets.
-- Seven matches span more than one date; `match_date` and `end_date` preserve both.
+- 116 matches are no-results and 3 are ties (two of the ties ended via Duckworth-Lewis with no winner recorded).
+- 58 matches have at least one Super Over; two matches needed more than one (one six-innings match and one eight-innings match).
+- 985 run-outs have no named fielder and 15 catches have no named fielder in the source. Fielding counts therefore undercount in those rare cases.
+- 118 retired-hurt and 6 retired-not-out records are excluded from team wickets.
+- Eight matches span more than one date; `match_date` and `end_date` preserve both.
 
 ## Reproducing the snapshot
 

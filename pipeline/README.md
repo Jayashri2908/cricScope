@@ -81,14 +81,17 @@ facts:
 
 - dimensions: `dim_player`, `dim_team`, `dim_league`, `dim_season`,
   `dim_venue`, `dim_date`, `dim_phase`, `dim_dismissal`
+- match and innings facts: `fact_match`, `fact_innings`, `fact_delivery`,
+  `fact_wicket`
 - innings facts: `fact_batting_innings`, `fact_bowling_innings`,
-  `fact_fielding_innings`, `fact_player_match`
+  `fact_fielding_innings`, `fact_player_match`, `fact_team_match`
 - phase facts: `fact_phase_batting`, `fact_phase_bowling`
 - serving views: `v_player_career*`, `v_player_dismissals`,
   `v_player_phase_*`, `v_match_summary`, `v_team_summary`,
-  `v_leaderboard_batting`, `v_leaderboard_bowling`
+  `v_batting_innings`, `v_bowling_innings`, `v_leaderboard_batting`,
+  `v_leaderboard_bowling`
 - `data/processed/t20.duckdb`
-- 28 Parquet marts in `powerbi/marts/` for Power BI
+- 29 Parquet marts in `powerbi/marts/` for Power BI (`--include-deliveries` adds `fact_delivery`)
 
 ```powershell
 python -m pipeline.aggregate
@@ -97,7 +100,7 @@ python -m pipeline.validate_aggregate
 ```
 
 Current snapshot: **6,293 matches · 99,642 batting innings · 74,689 bowling
-innings · 35/35 aggregate checks passed**. The marts are generated files and
+innings · 45/45 aggregate checks passed** (12,586 team-match rows). The marts are generated files and
 are gitignored.
 
 ## Notes

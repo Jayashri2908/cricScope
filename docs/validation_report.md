@@ -2,7 +2,7 @@
 
 **Snapshot:** Cricsheet data downloaded 2026-12-07 (six competitions).  
 **Commands:** `python -m pipeline.parse`, `python -m pipeline.validate`, `python -m pipeline.aggregate`, `python -m pipeline.validate_aggregate`  
-**Result:** 19/19 parser checks and 35/35 aggregate checks passed.
+**Result:** 19/19 parser checks and 45/45 aggregate checks passed.
 
 ## Structural checks
 
@@ -47,19 +47,23 @@ Reconciliation compares, for every match:
 
 `python -m pytest -q` → **3 passed**
 
-Covered:
+Covered (all in `tests/test_parse.py`):
 
-- wides vs no-balls: legality, ball faced, extras and bowler runs
-- byes/leg-byes not charged to the bowler
-- boundary vs overthrow (`non_boundary`)
-- bowler wicket vs run-out / retired
-- innings and match totals
-- Super Over flagging, `decided_by`, and phase separation
+- wide vs no-ball legality, ball faced, extras and bowler runs
+- byes not charged to the bowler
+- boundary detection (`is_boundary`, `is_four`, `is_six`)
+- bowler wicket credit (`bowled`), `team_wicket`, dismissed player ID
+- innings and match totals, overs display, phase (`Powerplay`), chase target, `stage` and player-of-match ID
+- Super Over flagging, `decided_by = super_over`, `Super Over` phase, regulation vs Super Over innings separation
 - no-result and awarded matches
+
+Not yet unit-tested: retired hurt / retired not out exclusion, run-out
+assists, `non_boundary` overthrows, DLS/tie outcomes, maiden rule, and the
+aggregate SQL (covered only by the runtime checks below).
 
 ## Phase 3 analytics checks
 
-`python -m pipeline.validate_aggregate` → **35/35 checks passed**.
+`python -m pipeline.validate_aggregate` → **45/45 checks passed**.
 
 | Check | Result |
 |---|---|
@@ -79,8 +83,9 @@ Covered:
 | Known finals | 2024, 2026 and IPL 2025 exact |
 | 2026 World Cup leaders | Farhan 383; Bumrah and Varun 14 each |
 | Super Over matches | 58 |
+| Team-match rows | 12,586 (two per match; results, opponents, runs, wickets and balls reconcile) |
 
-Power BI marts: **28 Parquet files** in `powerbi/marts/`.
+Power BI marts: **29 Parquet files** in `powerbi/marts/`.
 
 ### Career spot checks
 
@@ -99,11 +104,11 @@ totals. Cricsheet withholds some matches, so the app labels them accordingly.
 
 These are source characteristics, not parser failures:
 
-- 90 no-results, 54 ties; 49 matches include a Super Over, including one six-innings and one eight-innings match.
+- 116 no-results and 3 ties; 58 matches include a Super Over, including one six-innings and one eight-innings match. Two ties ended via Duckworth-Lewis with no winner recorded.
 - 3 awarded matches have `method = "Awarded"` and no margin.
-- 80 retired-hurt and 5 retired-not-out records are excluded from team wickets.
-- 579 run-outs and 15 catches have no named fielder in the source.
-- 7 matches span multiple dates.
+- 118 retired-hurt and 6 retired-not-out wicket records are excluded from team wickets.
+- 985 run-outs and 15 catches have no named fielder in the source.
+- 8 matches span multiple dates.
 - 399 matches carry an `info.missing` note (commonly `player_of_match` or `reviews`).
 - Cricsheet withholds 388 matches; the 2024 World Cup has 44 of 55 matches available, so Afghanistan players are absent from that tournament's leaderboards. The 2026 World Cup's published leaders are fully present.
 

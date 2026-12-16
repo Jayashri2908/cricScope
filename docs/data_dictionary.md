@@ -13,7 +13,7 @@ One row per match.
 | Column | Type | Meaning |
 |---|---|---|
 | `match_id` | string | Cricsheet match ID (JSON filename stem) |
-| `source` | string | `t20i_male` or `ipl` |
+| `source` | string | Competition key (`t20i_male`, `ipl`, `bbl`, `cpl`, `sa20`, `ilt20`) |
 | `competition` | string | `info.event.name`, or `Unknown` |
 | `stage` | string | `info.event.stage` (Final, Semi Final, Qualifier 1, etc.) |
 | `event_match_number` | int | `info.event.match_number` when present |
@@ -49,6 +49,11 @@ One row per match.
 | `total_deliveries` | int | All delivery records |
 | `has_missing_info` | bool | `info.missing` was present |
 | `missing_fields` | string | Pipe-separated missing fields |
+| `league_id` | string | Competition key (same as `source`) |
+| `season_id` | string | Normalised season label (`2016-17` for split seasons) |
+| `date_key` | int | `YYYYMMDD` key into `dim_date` |
+| `team1_id`, `team2_id` | string | Canonical team IDs (`dim_team`) |
+| `winner_id`, `toss_winner_id` | string | Canonical team IDs, NULL when not applicable |
 
 ## `fact_innings`
 
@@ -65,6 +70,8 @@ One row per innings, including Super Over innings.
 | `fours`, `sixes` | Batter boundaries (overthrows excluded) |
 | `dot_balls` | Legal balls with zero total runs |
 | `target_runs`, `target_overs` | Chase target when present |
+| `league_id`, `season_id`, `date_key`, `match_date` | Match context copied from `fact_match` |
+| `batting_team_id`, `bowling_team_id` | Canonical team IDs (`dim_team`) |
 
 ## `fact_delivery`
 
@@ -132,6 +139,7 @@ Built from `people.csv`.
 | `unique_name` | Cricsheet unique name |
 | `cricinfo_id` | ESPNcricinfo key, when present |
 | `cricbuzz_id` | Cricbuzz key, when present |
+| `display_name` | Presentation name used by the app |
 
 ## Phase 3 analytics layer
 
@@ -144,7 +152,7 @@ The same tables are exported as Parquet to `powerbi/marts/`.
 |---|---|
 | `dim_player` | one row per Cricsheet player |
 | `dim_team` | one row per canonical team, with aliases folded in |
-| `dim_league` | `ipl`, `t20i_male` |
+| `dim_league` | six competitions: `t20i_male`, `ipl`, `bbl`, `cpl`, `sa20`, `ilt20` |
 | `dim_season` | one row per season; split seasons use four-digit `end_year` |
 | `dim_venue` | one row per Cricsheet venue ID |
 | `dim_date` | one row per calendar date in the data |
@@ -161,8 +169,30 @@ The same tables are exported as Parquet to `powerbi/marts/`.
 | `fact_bowling_innings` | match × innings × bowler | wickets, runs conceded, economy, maidens |
 | `fact_fielding_innings` | match × innings × fielder | catches, stumpings, run-outs, assists |
 | `fact_player_match` | match × player | combined batting/bowling/fielding line |
+| `fact_team_match` | match × team (two rows per match) | result, toss, runs/wickets/balls for and against |
 | `fact_phase_batting` | match × innings × batter × phase | runs, balls, SR |
 | `fact_phase_bowling` | match × innings × bowler × phase | runs, wickets, economy |
+
+### `fact_team_match`
+
+One row per team per match (exactly two rows per match, derived from
+`fact_match.team1_id`/`team2_id`), so abandoned and awarded matches still
+produce a row for both sides. Batting figures come from non-Super-Over
+innings only; the side that did not bat has NULL `runs_for`, `wickets_for` and
+`balls_for`.
+
+| Column | Meaning |
+|---|---|
+| `match_id`, `match_date`, `date_key`, `league_id`, `season_id` | Match keys |
+| `venue_id`, `venue`, `city` | Match context |
+| `team1`, `team2`, `toss_winner`, `toss_decision` | Match context |
+| `winner`, `outcome_type`, `decided_by`, `super_over` | Match context |
+| `team`, `team_id`, `opponent`, `opponent_id` | This row's side and the other side (IDs from `dim_team`) |
+| `result` | `W`, `L`, `T` or `NR` (result falls back to `NR` when a win has no `winner_id`) |
+| `won` | True only when `result = 'W'` |
+| `toss_won` | True when this team won the toss |
+| `runs_for`, `wickets_for`, `balls_for` | This team's non-Super-Over batting totals |
+| `runs_against`, `wickets_against`, `balls_against` | Opponent's non-Super-Over batting totals |
 
 ### Serving views
 
@@ -175,8 +205,11 @@ The same tables are exported as Parquet to `powerbi/marts/`.
 - leaderboards: `v_leaderboard_batting`, `v_leaderboard_bowling`
 - innings detail: `v_batting_innings`, `v_bowling_innings`
 
-Career views exclude Super Overs by default; use the `super_over` flag on the
-underlying facts when a competition-specific view is needed.
+Career views aggregate `fact_player_match`, which includes Super Over
+participation, so Super Over runs and wickets are currently included in career
+totals. Excluding them from career views by default is a planned change (see
+`docs/plan.md`); use the `super_over` flag on `fact_batting_innings` /
+`fact_bowling_innings` when a regulation-only view is needed.
 
 ## Core scoring rules
 

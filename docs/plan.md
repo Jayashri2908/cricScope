@@ -374,7 +374,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Match rules
 
-- **Super Over:** store separately (`is_super_over = true`); exclude from career stats by default; expose a toggle.
+- **Super Over:** store separately (`is_super_over = true`); exclude from career stats by default; expose a toggle. *(Not yet implemented: current career views include Super Over participation — see Phase 8.)*
 - **DLS:** include player stats; flag the result method.
 - **Retired hurt:** not out; no dismissal.
 - **Absent hurt:** no innings.
@@ -488,7 +488,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 **Acceptance:** queries return correct career stats for the 5 players; validation report has zero unresolved errors.
 
-**Status 2026-12-06:** core aggregation, DuckDB and 28 Power BI marts complete; 35/35 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. The Phase 4 Streamlit adapter now reads DuckDB directly.
+**Status 2026-12-16:** core aggregation, DuckDB and 29 Power BI marts complete (including validated `fact_team_match`); 45/45 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. The Phase 4 Streamlit adapter now reads DuckDB directly.
 
 ---
 
@@ -537,24 +537,25 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Phase 6 — Power BI companion (3–5 days)
 
-**Status 2026-12-07:** native companion complete. The Tournament Report tab rebuilds
-the report from DuckDB for nine presets; the Power BI star schema and DAX are
-documented in `powerbi/model.md`. A PBIP rebuild and publish-to-web remain pending
-because no Power BI Desktop automation or tenant credentials are available.
+**Status 2026-12-16:** PBIP built and versioned (`powerbi/CricScope.pbip` — 4 pages on
+the `CricScopeDark` theme, 10-table semantic model with 36 DAX measures reading
+`powerbi/csv/*.csv`; `MartFolder` is currently a machine-specific absolute path).
+The Tournament Report tab rebuilds the report natively from DuckDB for nine presets.
+Publish-to-web remains pending because no Power BI tenant credentials are available.
 
 **Data fixes**
 - [x] Legacy flat CSV superseded by the parsed star schema; dates, scores, wickets,
       margins, Super Over and completion flags are typed correctly in the marts.
 - [x] Numeric `match_id`, `date_key`, scores, wickets, margin, `outcome_type`.
-- [ ] Populate `stage` (currently null; competition + season cover the presets).
+- [x] Populate `stage` (populated for 493 of 6,293 matches; events without a stage stay null).
 
 **Model**
 - [x] Export `fact_match`, `dim_team`, `dim_venue`, `dim_date`, `dim_league`,
       `dim_season` (and the full fact/dimension set) to `powerbi/marts/`.
-- [ ] Convert the PBIX to **PBIP** for Git-friendly version control.
+- [x] Convert the PBIX to **PBIP** for Git-friendly version control.
 - [x] Star schema designed and documented in `powerbi/model.md` (DuckDB implementation live).
-- [ ] Add a `_Measures` table with display folders in a rebuilt PBIX.
-- [ ] Replace the 16 `Min()` cards with measures + a proper scorecard layout.
+- [x] Add a `_Measures` table with display folders in a rebuilt PBIX (36 measures).
+- [x] Replace the 16 `Min()` cards with measures + a proper scorecard layout.
 
 **Measures**
 - [x] Matches, Completed, Wins, Losses, No Results, Win %.
@@ -580,7 +581,7 @@ because no Power BI Desktop automation or tenant credentials are available.
 - [x] Note in About: report is public; no sensitive data.
 
 **Acceptance:** native companion loads; fallback works; model and DAX documented.
-PBIP/PBIX rebuild and public embed remain pending tenant access.
+PBIP is built and versioned; publish-to-web remains pending tenant access.
 
 ---
 
@@ -596,7 +597,7 @@ PBIP/PBIX rebuild and public embed remain pending tenant access.
 - [x] Update filters: All T20s / Internationals / each league.
 - [x] Re-run validation; update counts and docs.
 
-**Result:** 6,293 matches, 12,623 innings, 1,440,885 deliveries, 78,998 wickets; 19/19 parser checks and 35/35 aggregate checks pass.
+**Result:** 6,293 matches, 12,623 innings, 1,440,885 deliveries, 78,998 wickets; 19/19 parser checks and 45/45 aggregate checks pass.
 
 **Acceptance:** league filter works; counts documented; no team-name duplicates.
 
@@ -745,6 +746,8 @@ def get_player_career(player_id: str, league_id: str | None):
 ## 12. Validation and testing
 
 ### Automated tests
+
+> Only `tests/test_parse.py` exists today (3 tests: scoring/wicket credit, Super Over separation, no-result/awarded). The files below are still to be written; the runtime validators cover reconciliation at DB level.
 
 - [ ] `test_scoring_rules.py`:
   - [ ] Wide: no ball faced, 1 run extra, no legal ball.

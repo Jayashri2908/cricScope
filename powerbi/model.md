@@ -1,211 +1,124 @@
 # Power BI Model and DAX Reference
 
-The app's Tournament Report is built natively from the same DuckDB marts that feed
-Power BI. This document describes the star schema and the DAX measures a rebuilt
-report should use, so the `.pbix` / `.pbip` can be recreated without reverse
-engineering the app.
+The Power BI companion is a versioned **PBIP** project:
 
-## Star schema
+- `powerbi/CricScope.pbip` — project entry point
+- `powerbi/CricScope.Report/` — 4-page report on the `CricScopeDark` theme
+- `powerbi/CricScope.SemanticModel/` — 10-table model and 36 DAX measures
 
-Fact tables (many rows, foreign keys to dimensions):
+This document describes the model as built. Edit the TMDL/PBIR files (or the
+report in Power BI Desktop, saving as PBIP) and keep this file in sync.
+
+## Data inputs and refresh
+
+All 10 model tables are Power Query partitions that load a CSV file by name:
+
+```powerquery
+Csv.Document(File.Contents(MartFolder & "\<table>.csv"), [Delimiter=",", ...])
+```
+
+`MartFolder` is a model expression in
+`CricScope.SemanticModel/definition/expressions.tmdl`. **It is currently an
+absolute path on the build machine** (`...\powerbi\csv`), so refreshing on
+another machine requires editing `MartFolder` (or the local CSV location).
+
+- `pipeline.aggregate` writes **Parquet** marts to `powerbi/marts/` (29 files).
+- `powerbi/csv/` holds the 10 CSV copies the model reads. The dump in `csv/`
+  is generated outside the pipeline (DuckDB `COPY ... (HEADER, DELIMITER ',')`)
+  and, like `marts/`, is gitignored.
+
+Making the pipeline emit the CSVs (or switching the partitions to Parquet) and
+replacing the absolute `MartFolder` with a parameter are planned Phase 6/9
+follow-ups.
+
+> The Streamlit **Tournament Report** tab is built natively from DuckDB and is
+> the fallback when no report is published to the web; the PBIP is for the
+> companion Power BI experience.
+
+## Star schema (as built)
+
+Fact tables:
 
 | Table | Grain | Key columns |
 |---|---|---|
 | `fact_match` | one match | `match_id`, `date_key`, `team1_id`, `team2_id`, `winner_id`, `toss_winner_id`, `league_id`, `season_id` |
-| `fact_innings` | one innings | `match_id`, `innings_number`, `batting_team_id`, `bowling_team_id`, `date_key`, `league_id`, `season_id` |
-| `fact_delivery` | one ball | `delivery_id`, `match_id`, `batter_id`, `bowler_id`, `date_key`, `league_id`, `season_id` |
-| `fact_batting_innings` | batter per innings | `match_id`, `innings_number`, `player_id` |
-| `fact_bowling_innings` | bowler per innings | `match_id`, `innings_number`, `player_id` |
-| `fact_wicket` | one dismissal | `match_id`, `innings_number`, `delivery_id` |
-| `fact_player_match` | player per match | `match_id`, `player_id`, `team_id` |
+| `fact_innings` | one innings | `match_id`, `innings_number`, `batting_team_id`, `bowling_team_id`, `date_key`, `league_id`, `season_id`, `super_over` |
+| `fact_player_match` | player per match | `match_id`, `player_id`, `team_id`, `opponent_team_id` |
+| `fact_team_match` | team per match (two rows per match) | `match_id`, `team_id`, `opponent_id`, `date_key`, `venue_id`, `league_id`, `season_id`, `result` |
 
 Dimensions:
 
 | Table | Columns |
 |---|---|
-| `dim_player` | `player_id`, `player_name`, `short_name`, `country` |
-| `dim_team` | `team_id`, `team_name`, `team_type` |
-| `dim_venue` | `venue_id`, `venue_name`, `city` |
-| `dim_date` | `date_key`, `date`, `year`, `month`, `month_name`, `season` |
-| `dim_league` | `league_id`, `league_name`, `league_type` |
-| `dim_season` | `season_id`, `season_label`, `start_year`, `end_year` |
-| `dim_phase` | `phase`, `phase_order` |
+| `dim_date` | `date_key`, `date`, `year`, `quarter`, `month`, `month_name`, `day`, `day_of_week`, `day_name`, `week` |
+| `dim_player` | `player_id`, `name`, `unique_name`, `display_name`, `cricinfo_id`, `cricbuzz_id` |
+| `dim_team` | `team_id`, `team_name`, `team_type`, `alias_count` |
+| `dim_venue` | `venue_id`, `venue_name`, `city`, `matches` |
+| `dim_league` | `league_id`, `league_name`, `league_type`, `source`, `matches` |
+| `dim_season` | `season_id`, `season_label`, `start_year`, `end_year`, `matches` |
 
-Relationships are single-direction, one-to-many from each dimension to its fact
-column. Mark `dim_date` as the date table. Hide all foreign keys from report view.
+`fact_delivery`, `fact_wicket`, `fact_batting_innings`, `fact_bowling_innings`,
+`dim_phase` and `dim_dismissal` are **not** in the Power BI model (they stay in
+DuckDB; boundary/dot measures read `fact_innings` instead). Adding `fact_delivery`
+is optional via `python -m pipeline.aggregate --include-deliveries`.
 
-The 28 exported Parquet files live in `powerbi/marts/`. A Power BI model can point
-at them directly with the Parquet connector, or import CSV copies.
+### Relationships
 
-## Core measures
+| From | To | Active |
+|---|---|---|
+| `fact_match.date_key` | `dim_date.date_key` | yes |
+| `fact_match.venue_id` | `dim_venue.venue_id` | yes |
+| `fact_match.league_id` | `dim_league.league_id` | yes |
+| `fact_match.season_id` | `dim_season.season_id` | yes |
+| `fact_match.team1_id` | `dim_team.team_id` | yes |
+| `fact_match.team2_id` | `dim_team.team_id` | no |
+| `fact_match.winner_id` | `dim_team.team_id` | no |
+| `fact_match.toss_winner_id` | `dim_team.team_id` | no |
+| `fact_innings.match_id` | `fact_match.match_id` | yes |
+| `fact_player_match.match_id` | `fact_match.match_id` | yes |
+| `fact_player_match.player_id` | `dim_player.player_id` | yes |
+| `fact_team_match.venue_id` | `dim_venue.venue_id` | yes |
+| `fact_team_match.date_key` | `dim_date.date_key` | yes |
+| `fact_team_match.league_id` | `dim_league.league_id` | yes |
+| `fact_team_match.season_id` | `dim_season.season_id` | yes |
 
-Create a dedicated `_Measures` table with display folders:
-`01 Match`, `02 Scoring`, `03 Toss`, `04 Team`, `05 Venue`, `06 Player`.
+## Measures (`_Measures.tmdl`, 36 measures)
 
-```dax
-Matches = COUNTROWS ( fact_match )
+**Match (6):** `Matches` (`COUNTROWS(fact_match)`), `Completed`
+(`outcome_type <> "no_result"`), `Wins` (`outcome_type = "win"`),
+`Losses`, `No Results`, `Win %`.
 
-Completed =
-CALCULATE ( [Matches], fact_match[outcome_type] <> "no result" )
+**Scoring (11):** `Total Runs` (`SUM(fact_innings[runs])`), `Total Wickets`,
+`Innings` (`COUNTROWS(fact_innings)`), `Avg 1st Innings`, `Avg 2nd Innings`,
+`Highest Total`, `Lowest Total` (`MINX` over innings with `legal_balls > 0`),
+`180+ Scores`, `Boundaries`, `Boundary %` (`SUM(fours)`/`SUM(sixes)` weighted
+via `fact_innings`), `Dot %` (`dot_balls / legal_balls`).
 
-Wins =
-CALCULATE ( [Matches], NOT ISBLANK ( fact_match[winner_id] ) )
+**Toss and chase (5):** `Toss Winner Wins` (`winner_id = toss_winner_id`),
+`Toss Win %`, `Chase Wins`, `Chase %`, `Bat First Win %`.
 
-Losses = [Completed] - [Wins]
+**Team (8):** `Team Matches` (`COUNTROWS(fact_team_match)`), `Team Wins`
+(`result = "W"`), `Team Win %` (`Team Wins / rows where result <> "NR"`),
+`Runs For`, `Runs Against`, `Balls For`, `Balls Against`, `NRR Proxy`
+(`Runs For/Balls For*6 - Runs Against/Balls Against*6`).
 
-No Results = [Matches] - [Completed]
+**Player (6):** `Player Runs`, `Player Wickets`, `POTM Awards`,
+`Batting Average`, `Strike Rate`, `Economy`.
 
-Win % = DIVIDE ( [Wins], [Completed] )
-```
+## Report pages (`CricScope.Report/`, 4 pages)
 
-### Scoring
+1. **Tournament Overview** (`overview`) — 12 visuals: title, KPI cards
+   (matches, runs, average, chases, toss), league/season slicers, team table,
+   trend chart, top batters table.
+2. **Team Analysis** (`teams`) — 10 visuals: team/season slicers, title, KPI
+   cards (Wins, Win %, Runs For, NRR Proxy), team table, opponents breakdown.
+3. **Venue Analysis** (`venues`) — 9 visuals: venue/season slicers, title, KPI
+   cards (avg, 180+ scores, chase %, matches), venue table, top venues.
+4. **Match Explorer** (`matches`) — 8 visuals: league/season slicers, title,
+   KPI cards (matches, completed, no results), match table.
 
-```dax
-Innings =
-CALCULATE ( COUNTROWS ( fact_innings ), fact_innings[super_over] = FALSE )
-
-Runs = CALCULATE ( SUM ( fact_innings[runs] ), fact_innings[super_over] = FALSE )
-
-Wickets = CALCULATE ( SUM ( fact_innings[wickets] ), fact_innings[super_over] = FALSE )
-
-Avg 1st Innings =
-AVERAGEX (
-    FILTER ( fact_innings, fact_innings[innings_number] = 1 && fact_innings[super_over] = FALSE ),
-    fact_innings[runs]
-)
-
-Avg 2nd Innings =
-AVERAGEX (
-    FILTER ( fact_innings, fact_innings[innings_number] = 2 && fact_innings[super_over] = FALSE ),
-    fact_innings[runs]
-)
-
-Avg Aggregate = DIVIDE ( [Runs], [Innings] )
-
-Highest Total =
-MAXX ( FILTER ( fact_innings, fact_innings[super_over] = FALSE ), fact_innings[runs] )
-
-Lowest Total =
-MINX ( FILTER ( fact_innings, fact_innings[super_over] = FALSE ), fact_innings[runs] )
-
-Scores 180+ =
-COUNTROWS (
-    FILTER ( fact_innings, fact_innings[super_over] = FALSE && fact_innings[runs] >= 180 )
-)
-
-Boundary % =
-DIVIDE (
-    CALCULATE ( SUM ( fact_delivery[is_boundary] ), fact_delivery[is_legal_ball] = TRUE ),
-    CALCULATE ( COUNTROWS ( fact_delivery ), fact_delivery[is_legal_ball] = TRUE )
-)
-
-Dot Ball % =
-DIVIDE (
-    CALCULATE ( SUM ( fact_delivery[is_dot_ball] ), fact_delivery[is_legal_ball] = TRUE ),
-    CALCULATE ( COUNTROWS ( fact_delivery ), fact_delivery[is_legal_ball] = TRUE )
-)
-```
-
-### Toss and chase
-
-```dax
-Toss Winner Wins =
-CALCULATE (
-    [Wins],
-    FILTER ( fact_match, fact_match[winner_id] = fact_match[toss_winner_id] )
-)
-
-Toss Win % = DIVIDE ( [Toss Winner Wins], [Matches] )
-
-Chase Wins =
-CALCULATE (
-    [Wins],
-    FILTER (
-        fact_match,
-        VAR SecondBat =
-            CALCULATE (
-                VALUES ( fact_innings[batting_team_id] ),
-                fact_innings[innings_number] = 2,
-                fact_innings[super_over] = FALSE
-            )
-        RETURN fact_match[winner_id] IN SecondBat
-    )
-)
-
-Chase Win % = DIVIDE ( [Chase Wins], [Completed] )
-
-Bat First Win % = 1 - [Chase Win %]
-```
-
-### Margins
-
-```dax
-Avg Runs Margin =
-AVERAGEX ( FILTER ( fact_match, fact_match[win_by_runs] > 0 ), fact_match[win_by_runs] )
-
-Avg Wickets Margin =
-AVERAGEX ( FILTER ( fact_match, fact_match[win_by_wickets] > 0 ), fact_match[win_by_wickets] )
-
-Close Matches =
-COUNTROWS (
-    FILTER (
-        fact_match,
-        ( fact_match[win_by_runs] > 0 && fact_match[win_by_runs] <= 10 )
-            || ( fact_match[win_by_wickets] >= 7 )
-    )
-)
-```
-
-### Venue and team
-
-```dax
-Matches Hosted = COUNTROWS ( fact_match )
-
-Venue Avg 1st Innings =
-CALCULATE ( [Avg 1st Innings], ALLEXCEPT ( dim_venue, dim_venue[venue_id] ) )
-
-Venue Chase Win % =
-CALCULATE ( [Chase Win %], ALLEXCEPT ( dim_venue, dim_venue[venue_id] ) )
-
-Team Runs Scored =
-CALCULATE ( SUM ( fact_innings[runs] ), USERELATIONSHIP ( dim_team[team_id], fact_innings[batting_team_id] ) )
-
-Team Runs Conceded =
-CALCULATE ( SUM ( fact_innings[runs] ), USERELATIONSHIP ( dim_team[team_id], fact_innings[bowling_team_id] ) )
-
-NRR Proxy = DIVIDE ( [Team Runs Scored] - [Team Runs Conceded], [Innings] )
-```
-
-### Player
-
-```dax
-POTM Awards =
-CALCULATE (
-    COUNTROWS ( fact_match ),
-    USERELATIONSHIP ( dim_player[player_id], fact_match[player_of_match_id] )
-)
-
-Top Score = MAX ( fact_batting_innings[runs] )
-
-Best Bowling =
-MINX (
-    FILTER ( fact_bowling_innings, fact_bowling_innings[wickets] > 0 ),
-    fact_bowling_innings[economy]
-)
-```
-
-## Report pages
-
-1. **Tournament Overview** — match count, wins, win %, average first-innings score,
-   chase win %, toss impact, highest total, phase run rates, top run scorers and
-   wicket takers.
-2. **Team Analysis** — standings table, win % bars, runs scored/conceded, recent
-   results.
-3. **Venue Analysis** — average first-innings score by venue, chase win %, matches
-   hosted.
-4. **Match Explorer** — date/team/venue slicers, scoreline, result, margin,
-   player of the match, fall of wickets.
-
-The Streamlit `Tournament Report` tab implements all four views for nine presets.
-If a published Power BI report is available, set `PBI_EMBED_URL` and the tab will
-render it instead of the native fallback.
+The report uses the `CricScopeDark` theme
+(`CricScope.Report/StaticResources/SharedResources/BaseThemes/CricScopeDark.json`).
+Publishing to the Power BI Service and enabling **Publish to web** is still
+pending; once published, set `PBI_EMBED_URL` and `app/views/6_Tournament.py`
+renders the report in an iframe.
