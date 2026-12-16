@@ -45,9 +45,9 @@ Reconciliation compares, for every match:
 
 ## Unit tests
 
-`python -m pytest -q` → **21 passed** across `test_parse.py`,
-`test_scoring_rules.py`, `test_reconciliation.py`, `test_views.py` and
-`test_app_data.py`.
+`python -m pytest -q` → **25 passed** across `test_parse.py`,
+`test_scoring_rules.py`, `test_reconciliation.py`, `test_views.py`,
+`test_app_data.py` and `test_bootstrap.py`.
 
 Covered:
 
@@ -78,6 +78,9 @@ Covered:
   results, Super Over scorecard includes wickets and partnerships, D/L tie
   outcomes surface, tournament match/standings totals include Super Over
   matches, and career defaults exclude Super Overs
+- deployment snapshot bootstrap: gzip download with SHA-256 verification,
+  checksum-mismatch rejection, no-op without a URL and short-circuit when the
+  database is present
 
 Data-quality invariants (orphans, duplicates, canonical names) remain runtime
 validators in `pipeline.validate` and `pipeline.validate_aggregate`.

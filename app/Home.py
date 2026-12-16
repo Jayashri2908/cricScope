@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import streamlit as st
 from components.layout import footer, sidebar_brand
+from utils.data import ensure_database
 from utils.theme import inject_theme
 
 st.set_page_config(
@@ -18,6 +19,10 @@ st.set_page_config(
 )
 
 inject_theme()
+
+_, database_error = ensure_database()
+if database_error:
+    st.error(database_error)
 
 with st.sidebar:
     sidebar_brand()

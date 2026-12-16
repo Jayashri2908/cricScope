@@ -19,7 +19,7 @@ pytest -q
 
 ## Current coverage
 
-21 pytest tests across five files, all passing alongside the two validator
+25 pytest tests across six files, all passing alongside the two validator
 modules (`pipeline.validate`, 19 checks; `pipeline.validate_aggregate`, 48
 checks):
 
@@ -45,6 +45,10 @@ checks):
   `v_team_summary`, Super Over wickets and partnerships in the scorecard query,
   D/L tie outcomes, tournament match-level totals including Super Overs, and
   career default vs `include_super_over` totals.
+- `tests/test_bootstrap.py` (4 tests, no database required): deployment snapshot
+  download from a gzipped URL with SHA-256 verification, checksum-mismatch
+  rejection and temp-file cleanup, no-op without a URL, and short-circuit when
+  the database already exists.
 
 Data-quality checks (orphans, duplicates, canonical names) remain runtime
 validators in `pipeline.validate` and `pipeline.validate_aggregate`; manual

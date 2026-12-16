@@ -7,6 +7,11 @@ still renders during a fresh checkout.
 
 from __future__ import annotations
 
+import gzip
+import hashlib
+import os
+import shutil
+import urllib.request
 from pathlib import Path
 
 import duckdb
@@ -294,6 +299,66 @@ PLAYER_NAMES = {
 
 def is_demo() -> bool:
     return not DB_PATH.exists()
+
+
+def _config_value(key: str) -> str:
+    """Read a deployment setting from Streamlit secrets, then the environment."""
+    try:
+        value = st.secrets.get(key)
+        if value:
+            return str(value).strip()
+    except Exception:
+        pass
+    return os.environ.get(key, "").strip()
+
+
+@st.cache_resource(show_spinner="Loading database snapshot...")
+def ensure_database() -> tuple[bool, str]:
+    """Download the read-only DuckDB snapshot when DB_PATH is absent.
+
+    Local runs already have ``data/processed/t20.duckdb`` and return immediately.
+    On Streamlit Community Cloud the snapshot is fetched from ``CRICSCOPE_DB_URL``
+    (optionally gzip-compressed, with ``CRICSCOPE_DB_TOKEN`` for a private repo
+    asset and ``CRICSCOPE_DB_SHA256`` to verify the decompressed database).
+    """
+    if DB_PATH.exists():
+        return True, ""
+    url = _config_value("CRICSCOPE_DB_URL")
+    if not url:
+        return False, ""
+    token = _config_value("CRICSCOPE_DB_TOKEN")
+    expected = _config_value("CRICSCOPE_DB_SHA256").lower()
+    temp_download = DB_PATH.parent / "t20.duckdb.download"
+    temp_db = DB_PATH.parent / "t20.duckdb.tmp"
+    try:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        request = urllib.request.Request(url, headers={"User-Agent": "cricscope-app"})
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+            request.add_header("Accept", "application/octet-stream")
+        with urllib.request.urlopen(request, timeout=180) as response, temp_download.open("wb") as out:
+            shutil.copyfileobj(response, out, length=1024 * 1024)
+        with temp_download.open("rb") as raw:
+            magic = raw.read(2)
+        if magic == b"\x1f\x8b":
+            with gzip.open(temp_download, "rb") as src, temp_db.open("wb") as dst:
+                shutil.copyfileobj(src, dst, length=1024 * 1024)
+            temp_download.unlink(missing_ok=True)
+        else:
+            os.replace(temp_download, temp_db)
+        if expected:
+            digest = hashlib.sha256()
+            with temp_db.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise ValueError("database snapshot checksum mismatch")
+        os.replace(temp_db, DB_PATH)
+        return True, ""
+    except Exception as exc:
+        for path in (temp_download, temp_db):
+            path.unlink(missing_ok=True)
+        return False, f"Could not load the database snapshot: {exc}"
 
 
 @st.cache_resource(show_spinner=False)

@@ -747,7 +747,7 @@ def get_player_career(player_id: str, league_id: str | None):
 
 ### Automated tests
 
-> `pytest -q` runs 21 tests: `tests/test_parse.py` (3), `test_scoring_rules.py` (7), `test_reconciliation.py` (2), `test_views.py` (3) and `test_app_data.py` (6). Tests needing `data/processed/t20.duckdb` skip when it is absent; runtime validators remain the primary DB-level checks.
+> `pytest -q` runs 25 tests: `tests/test_parse.py` (3), `test_scoring_rules.py` (7), `test_reconciliation.py` (2), `test_views.py` (3), `test_app_data.py` (6) and `test_bootstrap.py` (4). Tests needing `data/processed/t20.duckdb` skip when it is absent; runtime validators remain the primary DB-level checks.
 
 - [x] `test_scoring_rules.py`:
   - [x] Wide: no ball faced, 1 run extra, no legal ball. (in `test_parse.py`)

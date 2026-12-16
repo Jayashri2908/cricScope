@@ -86,6 +86,12 @@ streamlit run app/Home.py
 
 The app opens at <http://localhost:8501>. It reads the live DuckDB analytics layer built by the pipeline; if `data/processed/t20.duckdb` is missing it falls back to a labelled demo dataset.
 
+## Deployment
+
+The app is deployed on Streamlit Community Cloud from `main` with entry point `app/Home.py`. Because the DuckDB database is gitignored, the app downloads a gzipped snapshot from this repository's GitHub Release (`data-snapshot-2026-12-16`) on first start, verifies its SHA-256 and caches the connection for the process. Configure the snapshot URL (and read-only token for this private repo) in app secrets; see [`docs/deployment.md`](docs/deployment.md) for the exact settings, secrets and snapshot refresh steps.
+
+To verify deployment behaviour locally, remove or rename `data/processed/t20.duckdb`, set `CRICSCOPE_DB_URL`/`CRICSCOPE_DB_TOKEN`/`CRICSCOPE_DB_SHA256`, and run the app; without a URL the app falls back to the labelled demo fixtures.
+
 ## Roadmap
 
 | Phase | Deliverable |
@@ -99,7 +105,7 @@ The app opens at <http://localhost:8501>. It reads the live DuckDB analytics lay
 | 6 | Power BI companion report + embedding — 4-page PBIP report and semantic model built ✅; publish-to-web embed pending |
 | 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) ✅ |
 | 8 | Advanced analytics (optional) |
-| 9 | Deployment and portfolio packaging |
+| 9 | Deployment and portfolio packaging — Streamlit Community Cloud deployment with snapshot bootstrap built; publish step pending |
 
 The full phase plan is in [`docs/plan.md`](docs/plan.md).
 
