@@ -1145,7 +1145,7 @@ def get_tournament(key: str) -> dict | None:
                count(*) FILTER (WHERE fm.winner = fm.toss_winner) AS toss_wins
         FROM fact_match fm
         LEFT JOIN second s USING (match_id)
-        WHERE {clause} AND fm.super_over = false
+        WHERE {clause}
         """,
         params,
     ) or {}
@@ -1155,11 +1155,11 @@ def get_tournament(key: str) -> dict | None:
         WITH sides AS (
             SELECT team1 AS team, winner, outcome_type
             FROM fact_match fm
-            WHERE {clause} AND fm.super_over = false
+            WHERE {clause}
             UNION ALL
             SELECT team2 AS team, winner, outcome_type
             FROM fact_match fm
-            WHERE {clause} AND fm.super_over = false
+            WHERE {clause}
         )
         SELECT team,
                count(*) AS matches,
@@ -1236,7 +1236,7 @@ def get_tournament(key: str) -> dict | None:
             SELECT fm.venue, fm.match_id, fm.winner, s.batting_team
             FROM fact_match fm
             LEFT JOIN second s USING (match_id)
-            WHERE {clause} AND fm.super_over = false
+            WHERE {clause}
               AND fm.venue IS NOT NULL AND fm.venue <> ''
         ),
         scores AS (
