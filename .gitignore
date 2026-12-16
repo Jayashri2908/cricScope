@@ -46,6 +46,14 @@ data/enrichment/*
 *.pbit
 *.pbi/
 powerbi/**/*.pbix
+powerbi/csv/
+powerbi/Test*/
+# The CricScope PBIP entry point is source and must be versioned
+!powerbi/CricScope.pbip
+
+# Local tooling and scratch captures
+.tools/
+/pbi-*.png
 
 # Legacy reference files are intentionally versioned
 !legacy/2024/*.pbix
