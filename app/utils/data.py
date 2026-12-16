@@ -971,7 +971,7 @@ def get_match(match_id: str) -> dict | None:
                d.innings_runs_after, d.innings_wickets_after
         FROM fact_wicket w
         JOIN fact_delivery d ON d.delivery_id = w.delivery_id
-        WHERE w.match_id = ? AND w.team_wicket = true AND w.super_over = false
+        WHERE w.match_id = ? AND w.team_wicket = true
         ORDER BY w.innings_number, w.over_number, w.ball_in_over, w.delivery_id
         """,
         [match_id],
@@ -988,7 +988,7 @@ def get_match(match_id: str) -> dict | None:
                        ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
                    ), 0) AS wicket_before
             FROM fact_delivery
-            WHERE match_id = ? AND super_over = false
+            WHERE match_id = ?
         ),
         pairs AS (
             SELECT *,

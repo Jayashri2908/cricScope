@@ -278,8 +278,8 @@ kpi_grid(
     [
         {"label": "POTM", "value": match.get("player_of_match") or "—", "sub": "player of the match", "small": True},
         {"label": "Innings", "value": fmt_int(len(match["innings"])), "sub": "including Super Over" if match.get("super_over") else "regulation"},
-        {"label": "Wickets", "value": fmt_int(len(match["wickets"])), "sub": "team wickets"},
-        {"label": "Partnerships", "value": fmt_int(len(match["partnerships"])), "sub": "pairs used"},
+        {"label": "Wickets", "value": fmt_int(len(match["wickets"])), "sub": "team wickets, incl. SO" if match.get("super_over") else "team wickets"},
+        {"label": "Partnerships", "value": fmt_int(len(match["partnerships"])), "sub": "pairs used" if not match.get("super_over") else "incl. Super Over"},
     ]
 )
 
