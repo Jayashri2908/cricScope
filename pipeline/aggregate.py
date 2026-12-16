@@ -477,6 +477,7 @@ def build_bowling_fact(con: duckdb.DuckDBPyConnection) -> None:
                 sum(bowler_runs) AS runs,
                 sum(cast(is_legal_ball AS INTEGER)) AS legal_balls
             FROM fact_delivery
+            WHERE NOT super_over
             GROUP BY match_id, innings_number, bowler_id, over_number
         ),
         maidens AS (

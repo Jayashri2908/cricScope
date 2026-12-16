@@ -330,6 +330,28 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
         f"{wkts_for:,} wk / {innings_wkts_nso:,}, {balls_for:,} b / {innings_balls_nso:,}",
     )
 
+    maiden_stats = _one(
+        con,
+        """
+        SELECT
+          (SELECT sum(maidens) FROM fact_bowling_innings),
+          (SELECT count(*) FROM (
+              SELECT match_id, innings_number, bowler_id, over_number
+              FROM fact_delivery
+              WHERE NOT super_over
+              GROUP BY ALL
+              HAVING sum(bowler_runs) = 0 AND sum(cast(is_legal_ball AS INTEGER)) = 6
+          )),
+          (SELECT count(*) FROM fact_bowling_innings WHERE super_over AND maidens > 0)
+        """,
+    )
+    maiden_total, maiden_expected, so_maidens = maiden_stats
+    check(
+        "maidens exclude super overs (byes/leg-byes do not break a maiden)",
+        maiden_total == maiden_expected and so_maidens == 0,
+        f"{maiden_total:,} / {maiden_expected:,}, {so_maidens} in super overs",
+    )
+
     super_over_matches = _one(con, "SELECT count(*) FROM fact_match WHERE super_over")[0]
     check("super-over matches detected", super_over_matches > 0, f"{super_over_matches}")
 
