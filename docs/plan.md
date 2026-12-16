@@ -747,24 +747,24 @@ def get_player_career(player_id: str, league_id: str | None):
 
 ### Automated tests
 
-> Only `tests/test_parse.py` exists today (3 tests: scoring/wicket credit, Super Over separation, no-result/awarded). The files below are still to be written; the runtime validators cover reconciliation at DB level.
+> `pytest -q` runs 15 tests in `tests/test_parse.py` (3), `test_scoring_rules.py` (7), `test_reconciliation.py` (2) and `test_views.py` (3). The built-database integration test in `test_views.py` skips when `data/processed/t20.duckdb` is absent; runtime validators remain the primary DB-level checks.
 
-- [ ] `test_scoring_rules.py`:
-  - [ ] Wide: no ball faced, 1 run extra, no legal ball.
-  - [ ] No-ball: ball faced, run extra, no legal ball.
-  - [ ] Bye/leg-bye: team run, not bowler run.
-  - [ ] Bowled/caught/lbw/stumped → bowler wicket.
-  - [ ] Run out → no bowler wicket.
-  - [ ] Caught-and-bowled → bowler wicket + catch.
-- [ ] `test_reconciliation.py`:
-  - [ ] Innings total = sum of deliveries.
-  - [ ] Wickets ≤ 10.
-  - [ ] Extras total = sum of extras.
-  - [ ] No duplicate delivery IDs.
-- [ ] `test_views.py`:
-  - [ ] Career runs = sum of innings runs.
-  - [ ] Strike rate formula.
-  - [ ] Bowling economy formula.
+- [x] `test_scoring_rules.py`:
+  - [x] Wide: no ball faced, 1 run extra, no legal ball. (in `test_parse.py`)
+  - [x] No-ball: ball faced, run extra, no legal ball. (in `test_parse.py`)
+  - [x] Bye/leg-bye: team run, not bowler run.
+  - [x] Bowled/caught/lbw/stumped → bowler wicket. (bowled in `test_parse.py`; caught-and-bowled in `test_scoring_rules.py`)
+  - [x] Run out → no bowler wicket.
+  - [x] Caught-and-bowled → bowler wicket + catch.
+- [x] `test_reconciliation.py`:
+  - [x] Innings total = sum of deliveries.
+  - [x] Wickets ≤ 10. (team wickets reconcile to delivery-level team wickets)
+  - [x] Extras total = sum of extras.
+  - [x] No duplicate delivery IDs.
+- [x] `test_views.py`:
+  - [x] Career runs = sum of innings runs.
+  - [x] Strike rate formula.
+  - [x] Bowling economy formula.
 
 ### Manual spot checks
 

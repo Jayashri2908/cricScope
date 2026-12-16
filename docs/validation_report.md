@@ -45,21 +45,36 @@ Reconciliation compares, for every match:
 
 ## Unit tests
 
-`python -m pytest -q` → **3 passed**
+`python -m pytest -q` → **15 passed** across `test_parse.py`,
+`test_scoring_rules.py`, `test_reconciliation.py` and `test_views.py`.
 
-Covered (all in `tests/test_parse.py`):
+Covered:
 
-- wide vs no-ball legality, ball faced, extras and bowler runs
-- byes not charged to the bowler
-- boundary detection (`is_boundary`, `is_four`, `is_six`)
-- bowler wicket credit (`bowled`), `team_wicket`, dismissed player ID
-- innings and match totals, overs display, phase (`Powerplay`), chase target, `stage` and player-of-match ID
-- Super Over flagging, `decided_by = super_over`, `Super Over` phase, regulation vs Super Over innings separation
+- wide vs no-ball legality, ball faced, extras and bowler runs; byes/leg-byes
+  not charged to the bowler
+- boundary detection (`is_boundary`, `is_four`, `is_six`) and `non_boundary`
+  overthrows (runs count, not a four)
+- bowler wicket credit (`bowled`, caught-and-bowled with fielder credited to
+  the bowler), `team_wicket`, dismissed player ID
+- retired hurt not counted as a team or bowler wicket; run-out not a bowler
+  wicket and fielder IDs recorded
+- phase boundaries (Powerplay overs 1–6, Middle 7–15, Death 16–20)
+- innings, match and delivery totals reconcile; unique delivery IDs; running
+  innings totals match the running sum of deliveries
+- Super Over flagging, `decided_by = super_over`, `Super Over` phase, and
+  regulation vs Super Over innings reconciling separately
+- DLS method (`win_by_runs`, `method`) and tie outcomes
 - no-result and awarded matches
+- aggregate SQL in an in-memory DuckDB: maiden rule (0 bowler runs, 6 legal
+  balls, byes/leg-byes OK, incomplete overs and Super Overs excluded); career
+  and by-league views exclude Super Overs by default with opt-in
+  `*_with_super_over` variants
+- integration check against the built database: all 48 aggregate validators
+  pass, `fact_team_match` has two rows per match, career view totals reconcile
+  to the underlying innings facts, no Super Over maidens
 
-Not yet unit-tested: retired hurt / retired not out exclusion, run-out
-assists, `non_boundary` overthrows, DLS/tie outcomes, maiden rule, and the
-aggregate SQL (covered only by the runtime checks below).
+Data-quality invariants (orphans, duplicates, canonical names) remain runtime
+validators in `pipeline.validate` and `pipeline.validate_aggregate`.
 
 ## Phase 3 analytics checks
 

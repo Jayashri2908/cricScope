@@ -19,9 +19,28 @@ pytest -q
 
 ## Current coverage
 
-`tests/test_parse.py` has 3 unit tests covering scoring rules, Super Over
-separation, and no-result/awarded matches. Reconciliation, view, aggregate
-SQL and data-quality checks currently run as the two validator modules
-(`pipeline.validate`, `pipeline.validate_aggregate`) rather than pytest tests.
-Additional pytest coverage (`test_scoring_rules.py`, `test_reconciliation.py`,
-`test_views.py`) is planned in `docs/plan.md`.
+15 pytest tests across four files, all passing alongside the two validator
+modules (`pipeline.validate`, 19 checks; `pipeline.validate_aggregate`, 48
+checks):
+
+- `tests/test_parse.py` (3 tests): wide/no-ball legality, extras and bowler
+  runs, byes/leg-byes, boundary flags, bowler wicket credit, innings/match
+  totals, overs display, phase, target, stage, player-of-match, Super Over
+  flagging and separation, no-result and awarded matches.
+- `tests/test_scoring_rules.py` (7 tests): retired hurt is not a team or
+  bowler wicket, run-out fielder IDs, caught-and-bowled bowler wicket and
+  catch, `non_boundary` overthrows, leg-byes legal but not bowler runs, phase
+  boundaries, DLS method and tie outcomes.
+- `tests/test_reconciliation.py` (2 tests): match/innings/delivery totals
+  (runs, wickets, legal balls, extras, boundaries, dot balls, running totals)
+  and unique delivery IDs; Super Over innings reconcile separately.
+- `tests/test_views.py` (3 tests): in-memory DuckDB tests of the aggregate SQL
+  (maiden rule excludes Super Overs and incomplete overs, byes/leg-byes do
+  not break a maiden; career views exclude Super Overs by default with
+  opt-in `_with_super_over` variants) plus a built-database integration test
+  running the aggregate validators and team-match invariants (skipped if
+  `data/processed/t20.duckdb` is absent).
+
+Data-quality checks (orphans, duplicates, canonical names) remain runtime
+validators in `pipeline.validate` and `pipeline.validate_aggregate`; manual
+spot checks live in `docs/validation_report.md`.
