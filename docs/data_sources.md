@@ -69,7 +69,7 @@ These gaps are a property of the source, not a parsing error. The app and docume
 
 - Wides and no-balls are illegal deliveries; byes and leg-byes are not charged to the bowler.
 - Penalty runs are kept separate from bowler runs.
-- Super-over innings are flagged (`super_over`) on every fact; career views in the current build still aggregate `fact_player_match`, which includes Super Over participation, so regulation-only career aggregates are a planned change.
+- Super-over innings are flagged (`super_over`) on every fact; career views exclude them by default (regulation-only, aggregated from per-innings facts), with opt-in `*_with_super_over` views and a Player Profile toggle.
 - `outcome.eliminator` identifies a Super Over winner; `outcome.bowl_out` identifies a bowl-out.
 - Three matches were awarded (`method = "Awarded"`) with no runs/wickets margin.
 - 116 matches are no-results and 3 are ties (two of the ties ended via Duckworth-Lewis with no winner recorded).

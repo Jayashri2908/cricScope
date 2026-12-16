@@ -374,7 +374,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 ### Match rules
 
-- **Super Over:** store separately (`is_super_over = true`); exclude from career stats by default; expose a toggle. *(Not yet implemented: current career views include Super Over participation — see Phase 8.)*
+- **Super Over:** store separately (`is_super_over = true`); exclude from career stats by default; expose a toggle. *(Implemented: regulation-only career views; opt-in `*_with_super_over` views and a Player Profile toggle; maidens also ignore Super Over overs.)*
 - **DLS:** include player stats; flag the result method.
 - **Retired hurt:** not out; no dismissal.
 - **Absent hurt:** no innings.
@@ -488,7 +488,7 @@ These must be implemented once, tested, and documented. Wrong cricket logic is t
 
 **Acceptance:** queries return correct career stats for the 5 players; validation report has zero unresolved errors.
 
-**Status 2026-12-16:** core aggregation, DuckDB and 29 Power BI marts complete (including validated `fact_team_match`); 45/45 aggregate checks pass. Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. The Phase 4 Streamlit adapter now reads DuckDB directly.
+**Status 2026-12-16:** core aggregation, DuckDB and 29 Power BI marts complete (including validated `fact_team_match`); 48/48 aggregate checks pass. Career views exclude Super Over innings by default (opt-in toggle on Player Profile). Career totals are Cricsheet-covered totals, not full official careers; enrichment remains pending. The Phase 4 Streamlit adapter now reads DuckDB directly.
 
 ---
 
@@ -597,7 +597,7 @@ PBIP is built and versioned; publish-to-web remains pending tenant access.
 - [x] Update filters: All T20s / Internationals / each league.
 - [x] Re-run validation; update counts and docs.
 
-**Result:** 6,293 matches, 12,623 innings, 1,440,885 deliveries, 78,998 wickets; 19/19 parser checks and 45/45 aggregate checks pass.
+**Result:** 6,293 matches, 12,623 innings, 1,440,885 deliveries, 78,998 wickets; 19/19 parser checks and 48/48 aggregate checks pass.
 
 **Acceptance:** league filter works; counts documented; no team-name duplicates.
 

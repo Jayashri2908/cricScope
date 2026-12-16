@@ -2,7 +2,7 @@
 
 **Snapshot:** Cricsheet data downloaded 2026-12-07 (six competitions).  
 **Commands:** `python -m pipeline.parse`, `python -m pipeline.validate`, `python -m pipeline.aggregate`, `python -m pipeline.validate_aggregate`  
-**Result:** 19/19 parser checks and 45/45 aggregate checks passed.
+**Result:** 19/19 parser checks and 48/48 aggregate checks passed.
 
 ## Structural checks
 
@@ -63,7 +63,7 @@ aggregate SQL (covered only by the runtime checks below).
 
 ## Phase 3 analytics checks
 
-`python -m pipeline.validate_aggregate` → **45/45 checks passed**.
+`python -m pipeline.validate_aggregate` → **48/48 checks passed**.
 
 | Check | Result |
 |---|---|
@@ -83,22 +83,27 @@ aggregate SQL (covered only by the runtime checks below).
 | Known finals | 2024, 2026 and IPL 2025 exact |
 | 2026 World Cup leaders | Farhan 383; Bumrah and Varun 14 each |
 | Super Over matches | 58 |
+| Maiden overs | 2,807 (0 in Super Overs; byes/leg-byes do not break a maiden) |
+| Career views (default) | Super Over innings excluded: 1,705,449 runs vs 1,706,644 with `*_with_super_over` |
 | Team-match rows | 12,586 (two per match; results, opponents, runs, wickets and balls reconcile) |
 
 Power BI marts: **29 Parquet files** in `powerbi/marts/`.
 
 ### Career spot checks
 
-These are totals over the Cricsheet-covered matches, not official career
-totals. Cricsheet withholds some matches, so the app labels them accordingly.
+Regulation-only totals from `v_player_career` (Super Over innings excluded;
+the `*_with_super_over` views include them, e.g. Virat Kohli becomes 13,315
+runs at 42.54 / 135.22). These are totals over the Cricsheet-covered matches,
+not official career totals. Cricsheet withholds some matches, so the app
+labels them accordingly.
 
 | Player | Matches | Runs | Average | SR | Wickets | Economy |
 |---|---:|---:|---:|---:|---:|---:|
-| Virat Kohli | 393 | 13,315 | 42.54 | 135.22 | 8 | 8.52 |
-| Rohit Sharma | 428 | 11,373 | 30.49 | 135.54 | 16 | — |
-| Babar Azam | 136 | 4,545 | 39.18 | 128.32 | — | — |
-| Jasprit Bumrah | 250 | 87 | 6.21 | 83.65 | 310 | 7.09 |
-| Rashid Khan | 154 | 644 | 13.70 | 155.93 | 181 | 7.31 |
+| Virat Kohli | 393 | 13,299 | 42.49 | 135.14 | 8 | 8.52 |
+| RG Sharma | 428 | 11,356 | 30.45 | 135.45 | 16 | 8.32 |
+| Babar Azam | 158 | 5,016 | 36.88 | 126.13 | — | — |
+| Jasprit Bumrah | 250 | 87 | 6.21 | 83.65 | 306 | 7.07 |
+| Rashid Khan | 291 | 1,289 | 12.16 | 146.15 | 354 | 6.95 |
 
 ## Data-quality observations
 

@@ -352,6 +352,43 @@ def validate(db_path: Path = DB_PATH) -> list[Check]:
         f"{maiden_total:,} / {maiden_expected:,}, {so_maidens} in super overs",
     )
 
+    career_stats = _one(
+        con,
+        """
+        SELECT
+          (SELECT sum(runs) FROM v_player_career),
+          (SELECT sum(runs) FROM fact_batting_innings WHERE NOT super_over),
+          (SELECT sum(runs) FROM v_player_career_with_super_over),
+          (SELECT sum(runs) FROM fact_batting_innings),
+          (SELECT sum(wickets) FROM v_player_career),
+          (SELECT sum(wickets) FROM fact_bowling_innings WHERE NOT super_over),
+          (SELECT sum(maidens) FROM v_player_career),
+          (SELECT sum(maidens) FROM fact_bowling_innings WHERE NOT super_over)
+        """,
+    )
+    (
+        career_runs,
+        regulation_runs,
+        career_runs_all,
+        all_runs,
+        career_wkts,
+        regulation_wkts,
+        career_maidens,
+        regulation_maidens,
+    ) = career_stats
+    check(
+        "career views exclude super overs by default",
+        career_runs == regulation_runs
+        and career_wkts == regulation_wkts
+        and career_maidens == regulation_maidens,
+        f"{career_runs:,} runs / {regulation_runs:,}, {career_wkts:,} wk / {regulation_wkts:,}",
+    )
+    check(
+        "opt-in super-over career view reconciles with facts",
+        career_runs_all == all_runs and career_runs_all > career_runs,
+        f"{career_runs_all:,} runs",
+    )
+
     super_over_matches = _one(con, "SELECT count(*) FROM fact_match WHERE super_over")[0]
     check("super-over matches detected", super_over_matches > 0, f"{super_over_matches}")
 

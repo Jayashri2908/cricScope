@@ -56,7 +56,17 @@ format_name = st.segmented_control(
 if _first(st.query_params.get("player")) != selected_id:
     st.query_params["player"] = selected_id
 
-player = get_player(selected_id)
+include_super_over = st.checkbox(
+    "Include Super Over stats",
+    key="profile-include-super-over",
+    disabled=is_demo(),
+    help=(
+        "Super Over innings are excluded from career stats by default. "
+        "Tick to include them in this profile."
+        + (" Demo data has no Super Over records." if is_demo() else "")
+    ),
+)
+player = get_player(selected_id, include_super_over=include_super_over)
 split = get_player_split(player, format_name)
 player_hero(player, split, format_name)
 

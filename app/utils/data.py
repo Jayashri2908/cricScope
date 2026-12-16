@@ -427,15 +427,17 @@ def _summary_for_id(player_id: str) -> dict | None:
     return _summary(rows[0]) if rows else None
 
 
-def _league_row(player_id: str, league_id: str) -> dict | None:
+def _league_row(player_id: str, league_id: str, include_super_over: bool = False) -> dict | None:
+    view = "v_player_career_by_league_with_super_over" if include_super_over else "v_player_career_by_league"
     return _one(
-        "SELECT * FROM v_player_career_by_league WHERE player_id = ? AND league_id = ?",
+        f"SELECT * FROM {view} WHERE player_id = ? AND league_id = ?",
         [player_id, league_id],
     )
 
 
-def _career_row(player_id: str) -> dict | None:
-    return _one("SELECT * FROM v_player_career WHERE player_id = ?", [player_id])
+def _career_row(player_id: str, include_super_over: bool = False) -> dict | None:
+    view = "v_player_career_with_super_over" if include_super_over else "v_player_career"
+    return _one(f"SELECT * FROM {view} WHERE player_id = ?", [player_id])
 
 
 def _league_filter(column: str, league_id: str | None) -> tuple[str, list]:
@@ -444,14 +446,20 @@ def _league_filter(column: str, league_id: str | None) -> tuple[str, list]:
     return "", []
 
 
-def _season_batting(player_id: str, league_id: str | None) -> list[dict]:
+def _so_filter(column: str, include_super_over: bool) -> str:
+    return "" if include_super_over else f" AND {column}.super_over = false"
+
+
+def _season_batting(
+    player_id: str, league_id: str | None, include_super_over: bool = False
+) -> list[dict]:
     extra, params = _league_filter("b.league_id", league_id)
     rows = _rows(
         f"""
         SELECT ds.start_year AS season, sum(b.runs) AS runs
         FROM v_batting_innings b
         JOIN dim_season ds ON b.season_id = ds.season_id
-        WHERE b.player_id = ? AND b.super_over = false{extra}
+        WHERE b.player_id = ?{_so_filter("b", include_super_over)}{extra}
         GROUP BY ds.start_year
         ORDER BY ds.start_year
         """,
@@ -460,14 +468,16 @@ def _season_batting(player_id: str, league_id: str | None) -> list[dict]:
     return [{"season": str(_int(row["season"])), "runs": _int(row["runs"])} for row in rows]
 
 
-def _season_bowling(player_id: str, league_id: str | None) -> list[dict]:
+def _season_bowling(
+    player_id: str, league_id: str | None, include_super_over: bool = False
+) -> list[dict]:
     extra, params = _league_filter("b.league_id", league_id)
     rows = _rows(
         f"""
         SELECT ds.start_year AS season, sum(b.wickets) AS wickets
         FROM v_bowling_innings b
         JOIN dim_season ds ON b.season_id = ds.season_id
-        WHERE b.player_id = ? AND b.super_over = false{extra}
+        WHERE b.player_id = ?{_so_filter("b", include_super_over)}{extra}
         GROUP BY ds.start_year
         ORDER BY ds.start_year
         """,
@@ -476,14 +486,15 @@ def _season_bowling(player_id: str, league_id: str | None) -> list[dict]:
     return [{"season": str(_int(row["season"])), "wickets": _int(row["wickets"])} for row in rows]
 
 
-def _phase_batting(player_id: str, league_id: str | None) -> dict:
+def _phase_batting(player_id: str, league_id: str | None, include_super_over: bool = False) -> dict:
     extra, params = _league_filter("league_id", league_id)
+    so = "" if include_super_over else " AND super_over = false"
     rows = _rows(
         f"""
         SELECT phase,
                sum(runs) * 100.0 / nullif(sum(balls_faced), 0) AS strike_rate
         FROM fact_phase_batting
-        WHERE player_id = ? AND super_over = false
+        WHERE player_id = ?{so}
           AND phase IN ('Powerplay', 'Middle', 'Death'){extra}
         GROUP BY phase
         """,
@@ -493,14 +504,15 @@ def _phase_batting(player_id: str, league_id: str | None) -> dict:
     return {phase: values.get(phase, 0.0) for phase in ("Powerplay", "Middle", "Death")}
 
 
-def _phase_bowling(player_id: str, league_id: str | None) -> dict:
+def _phase_bowling(player_id: str, league_id: str | None, include_super_over: bool = False) -> dict:
     extra, params = _league_filter("league_id", league_id)
+    so = "" if include_super_over else " AND super_over = false"
     rows = _rows(
         f"""
         SELECT phase,
                sum(runs_conceded) * 6.0 / nullif(sum(legal_balls), 0) AS economy
         FROM fact_phase_bowling
-        WHERE player_id = ? AND super_over = false
+        WHERE player_id = ?{so}
           AND phase IN ('Powerplay', 'Middle', 'Death'){extra}
         GROUP BY phase
         """,
@@ -523,14 +535,14 @@ DISMISSAL_LABELS = {
 }
 
 
-def _dismissals(player_id: str, league_id: str | None) -> dict:
-    extra, params = _league_filter("league_id", league_id)
+def _dismissals(player_id: str, league_id: str | None, include_super_over: bool = False) -> dict:
+    extra, params = _league_filter("b.league_id", league_id)
     rows = _rows(
         f"""
-        SELECT dismissal_kind, count(*) AS n
-        FROM v_batting_innings
-        WHERE player_id = ? AND is_out = true AND dismissal_kind IS NOT NULL{extra}
-        GROUP BY dismissal_kind
+        SELECT b.dismissal_kind, count(*) AS n
+        FROM v_batting_innings b
+        WHERE b.player_id = ? AND b.is_out = true AND b.dismissal_kind IS NOT NULL{_so_filter("b", include_super_over)}{extra}
+        GROUP BY b.dismissal_kind
         ORDER BY n DESC
         """,
         [player_id, *params],
@@ -538,14 +550,14 @@ def _dismissals(player_id: str, league_id: str | None) -> dict:
     return {DISMISSAL_LABELS.get(row["dismissal_kind"], str(row["dismissal_kind"]).title()): _int(row["n"]) for row in rows}
 
 
-def _wicket_types(player_id: str, league_id: str | None) -> dict:
-    extra, params = _league_filter("league_id", league_id)
+def _wicket_types(player_id: str, league_id: str | None, include_super_over: bool = False) -> dict:
+    extra, params = _league_filter("w.league_id", league_id)
     rows = _rows(
         f"""
-        SELECT wicket_kind, count(*) AS n
-        FROM fact_wicket
-        WHERE bowler_id = ? AND is_bowler_wicket = true AND super_over = false{extra}
-        GROUP BY wicket_kind
+        SELECT w.wicket_kind, count(*) AS n
+        FROM fact_wicket w
+        WHERE w.bowler_id = ? AND w.is_bowler_wicket = true{_so_filter("w", include_super_over)}{extra}
+        GROUP BY w.wicket_kind
         ORDER BY n DESC
         """,
         [player_id, *params],
@@ -553,17 +565,19 @@ def _wicket_types(player_id: str, league_id: str | None) -> dict:
     return {DISMISSAL_LABELS.get(row["wicket_kind"], str(row["wicket_kind"]).title()): _int(row["n"]) for row in rows}
 
 
-def _recent_batting(player_id: str, league_id: str | None) -> list[dict]:
-    extra, params = _league_filter("league_id", league_id)
+def _recent_batting(
+    player_id: str, league_id: str | None, include_super_over: bool = False
+) -> list[dict]:
+    extra, params = _league_filter("b.league_id", league_id)
     rows = _rows(
         f"""
-        SELECT opponent, runs, balls_faced, not_out, strike_rate,
-               CASE WHEN winner IS NULL THEN 'NR'
-                    WHEN winner = team THEN 'W' ELSE 'L' END AS result,
-               venue, strftime(match_date, '%d %b %Y') AS date
-        FROM v_batting_innings
-        WHERE player_id = ? AND super_over = false{extra}
-        ORDER BY match_date DESC, match_id DESC
+        SELECT b.opponent, b.runs, b.balls_faced, b.not_out, b.strike_rate,
+               CASE WHEN b.winner IS NULL THEN 'NR'
+                    WHEN b.winner = b.team THEN 'W' ELSE 'L' END AS result,
+               b.venue, strftime(b.match_date, '%d %b %Y') AS date
+        FROM v_batting_innings b
+        WHERE b.player_id = ?{_so_filter("b", include_super_over)}{extra}
+        ORDER BY b.match_date DESC, b.match_id DESC
         LIMIT 5
         """,
         [player_id, *params],
@@ -583,17 +597,19 @@ def _recent_batting(player_id: str, league_id: str | None) -> list[dict]:
     ]
 
 
-def _recent_bowling(player_id: str, league_id: str | None) -> list[dict]:
-    extra, params = _league_filter("league_id", league_id)
+def _recent_bowling(
+    player_id: str, league_id: str | None, include_super_over: bool = False
+) -> list[dict]:
+    extra, params = _league_filter("b.league_id", league_id)
     rows = _rows(
         f"""
-        SELECT opponent, overs, runs_conceded, wickets, economy,
-               CASE WHEN winner IS NULL THEN 'NR'
-                    WHEN winner = team THEN 'W' ELSE 'L' END AS result,
-               venue, strftime(match_date, '%d %b %Y') AS date
-        FROM v_bowling_innings
-        WHERE player_id = ? AND super_over = false{extra}
-        ORDER BY match_date DESC, match_id DESC
+        SELECT b.opponent, b.overs, b.runs_conceded, b.wickets, b.economy,
+               CASE WHEN b.winner IS NULL THEN 'NR'
+                    WHEN b.winner = b.team THEN 'W' ELSE 'L' END AS result,
+               b.venue, strftime(b.match_date, '%d %b %Y') AS date
+        FROM v_bowling_innings b
+        WHERE b.player_id = ?{_so_filter("b", include_super_over)}{extra}
+        ORDER BY b.match_date DESC, b.match_id DESC
         LIMIT 5
         """,
         [player_id, *params],
@@ -613,9 +629,14 @@ def _recent_bowling(player_id: str, league_id: str | None) -> list[dict]:
     ]
 
 
-def _format_profile(player_id: str, format_name: str, summary: dict) -> dict:
+def _format_profile(
+    player_id: str, format_name: str, summary: dict, include_super_over: bool = False
+) -> dict:
     league_id = LEAGUE_FILTER[format_name]
-    row = _career_row(player_id) if league_id is None else _league_row(player_id, league_id)
+    if league_id is None:
+        row = _career_row(player_id, include_super_over)
+    else:
+        row = _league_row(player_id, league_id, include_super_over)
     row = row or {}
     high_score = _score_text(row.get("high_score"))
     return {
@@ -639,19 +660,19 @@ def _format_profile(player_id: str, format_name: str, summary: dict) -> dict:
         "catches": _int(row.get("catches")),
         "stumpings": _int(row.get("stumpings")),
         "run_outs": _int(row.get("run_outs")),
-        "season_runs": _season_batting(player_id, league_id),
-        "season_wickets": _season_bowling(player_id, league_id),
-        "phase_sr": _phase_batting(player_id, league_id),
-        "phase_econ": _phase_bowling(player_id, league_id),
-        "dismissals": _dismissals(player_id, league_id),
-        "wicket_types": _wicket_types(player_id, league_id),
-        "recent": _recent_batting(player_id, league_id),
-        "recent_bowling": _recent_bowling(player_id, league_id),
+        "season_runs": _season_batting(player_id, league_id, include_super_over),
+        "season_wickets": _season_bowling(player_id, league_id, include_super_over),
+        "phase_sr": _phase_batting(player_id, league_id, include_super_over),
+        "phase_econ": _phase_bowling(player_id, league_id, include_super_over),
+        "dismissals": _dismissals(player_id, league_id, include_super_over),
+        "wicket_types": _wicket_types(player_id, league_id, include_super_over),
+        "recent": _recent_batting(player_id, league_id, include_super_over),
+        "recent_bowling": _recent_bowling(player_id, league_id, include_super_over),
     }
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def get_player(player_id: str | None) -> dict | None:
+def get_player(player_id: str | None, include_super_over: bool = False) -> dict | None:
     if not player_id:
         return None
     if is_demo():
@@ -659,7 +680,10 @@ def get_player(player_id: str | None) -> dict | None:
     summary = _summary_for_id(player_id)
     if not summary:
         return None
-    splits = {format_name: _format_profile(player_id, format_name, summary) for format_name in FORMATS}
+    splits = {
+        format_name: _format_profile(player_id, format_name, summary, include_super_over)
+        for format_name in FORMATS
+    }
     base = splits["All T20s"]
     return {**summary, **base, "format_splits": splits}
 

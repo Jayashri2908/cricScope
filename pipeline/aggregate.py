@@ -1004,16 +1004,25 @@ def build_phase_facts(con: duckdb.DuckDBPyConnection) -> None:
     log("built phase facts")
 
 
-def build_views(con: duckdb.DuckDBPyConnection) -> None:
-    con.execute(
-        """
-        CREATE OR REPLACE VIEW v_player_career AS
-        WITH base AS (
+def _career_view_sql(view_name: str, include_super_over: bool) -> str:
+    where_so = "" if include_super_over else "WHERE NOT super_over"
+    and_so = "" if include_super_over else "AND NOT super_over"
+    return f"""
+        CREATE OR REPLACE VIEW {view_name} AS
+        WITH matches AS (
             SELECT
                 player_id,
                 any_value(player_name) AS player_name,
                 count(*) AS matches,
-                count(*) FILTER (WHERE batting_innings > 0) AS batting_innings,
+                sum(cast(is_player_of_match AS INTEGER)) AS player_of_match_awards,
+                sum(cast(won_match AS INTEGER)) AS wins
+            FROM fact_player_match
+            GROUP BY player_id
+        ),
+        batting AS (
+            SELECT
+                player_id,
+                count(*) AS batting_innings,
                 sum(runs) AS runs,
                 sum(balls_faced) AS balls_faced,
                 sum(cast(is_out AS INTEGER)) AS dismissals,
@@ -1021,20 +1030,63 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 count(*) FILTER (WHERE runs >= 100) AS hundreds,
                 max(runs) AS high_score,
                 sum(fours) AS fours,
-                sum(sixes) AS sixes,
-                count(*) FILTER (WHERE bowling_innings > 0) AS bowling_innings,
+                sum(sixes) AS sixes
+            FROM fact_batting_innings
+            {where_so}
+            GROUP BY player_id
+        ),
+        bowling AS (
+            SELECT
+                player_id,
+                count(*) AS bowling_innings,
                 sum(wickets) AS wickets,
                 sum(runs_conceded) AS runs_conceded,
                 sum(legal_balls) AS legal_balls,
-                sum(maidens) AS maidens,
+                sum(maidens) AS maidens
+            FROM fact_bowling_innings
+            {where_so}
+            GROUP BY player_id
+        ),
+        fielding AS (
+            SELECT
+                player_id,
                 sum(catches) AS catches,
                 sum(stumpings) AS stumpings,
                 sum(run_outs) AS run_outs,
-                sum(run_out_assists) AS run_out_assists,
-                sum(cast(is_player_of_match AS INTEGER)) AS player_of_match_awards,
-                sum(cast(won_match AS INTEGER)) AS wins
-            FROM fact_player_match
+                sum(run_out_assists) AS run_out_assists
+            FROM fact_fielding_innings
+            {where_so}
             GROUP BY player_id
+        ),
+        base AS (
+            SELECT
+                m.player_id,
+                m.player_name,
+                m.matches,
+                coalesce(b.batting_innings, 0) AS batting_innings,
+                coalesce(b.runs, 0) AS runs,
+                coalesce(b.balls_faced, 0) AS balls_faced,
+                coalesce(b.dismissals, 0) AS dismissals,
+                coalesce(b.fifties, 0) AS fifties,
+                coalesce(b.hundreds, 0) AS hundreds,
+                coalesce(b.high_score, 0) AS high_score,
+                coalesce(b.fours, 0) AS fours,
+                coalesce(b.sixes, 0) AS sixes,
+                coalesce(bo.bowling_innings, 0) AS bowling_innings,
+                coalesce(bo.wickets, 0) AS wickets,
+                coalesce(bo.runs_conceded, 0) AS runs_conceded,
+                coalesce(bo.legal_balls, 0) AS legal_balls,
+                coalesce(bo.maidens, 0) AS maidens,
+                coalesce(f.catches, 0) AS catches,
+                coalesce(f.stumpings, 0) AS stumpings,
+                coalesce(f.run_outs, 0) AS run_outs,
+                coalesce(f.run_out_assists, 0) AS run_out_assists,
+                m.player_of_match_awards,
+                m.wins
+            FROM matches m
+            LEFT JOIN batting b ON b.player_id = m.player_id
+            LEFT JOIN bowling bo ON bo.player_id = m.player_id
+            LEFT JOIN fielding f ON f.player_id = m.player_id
         ),
         best AS (
             SELECT
@@ -1043,6 +1095,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 arg_max(runs_conceded, wickets * 1000 - runs_conceded) AS best_runs
             FROM fact_bowling_innings
             WHERE wickets > 0
+            {and_so}
             GROUP BY player_id
         )
         SELECT
@@ -1059,18 +1112,29 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
         FROM base b
         LEFT JOIN best USING (player_id)
         """
-    )
 
-    con.execute(
-        """
-        CREATE OR REPLACE VIEW v_player_career_by_league AS
-        WITH base AS (
+
+def _career_by_league_view_sql(view_name: str, include_super_over: bool) -> str:
+    where_so = "" if include_super_over else "WHERE NOT super_over"
+    and_so = "" if include_super_over else "AND NOT super_over"
+    return f"""
+        CREATE OR REPLACE VIEW {view_name} AS
+        WITH matches AS (
             SELECT
                 player_id,
                 any_value(player_name) AS player_name,
                 league_id,
                 count(*) AS matches,
-                count(*) FILTER (WHERE batting_innings > 0) AS batting_innings,
+                sum(cast(is_player_of_match AS INTEGER)) AS player_of_match_awards,
+                sum(cast(won_match AS INTEGER)) AS wins
+            FROM fact_player_match
+            GROUP BY player_id, league_id
+        ),
+        batting AS (
+            SELECT
+                player_id,
+                league_id,
+                count(*) AS batting_innings,
                 sum(runs) AS runs,
                 sum(balls_faced) AS balls_faced,
                 sum(cast(is_out AS INTEGER)) AS dismissals,
@@ -1078,20 +1142,69 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 count(*) FILTER (WHERE runs >= 100) AS hundreds,
                 max(runs) AS high_score,
                 sum(fours) AS fours,
-                sum(sixes) AS sixes,
-                count(*) FILTER (WHERE bowling_innings > 0) AS bowling_innings,
+                sum(sixes) AS sixes
+            FROM fact_batting_innings
+            {where_so}
+            GROUP BY player_id, league_id
+        ),
+        bowling AS (
+            SELECT
+                player_id,
+                league_id,
+                count(*) AS bowling_innings,
                 sum(wickets) AS wickets,
                 sum(runs_conceded) AS runs_conceded,
                 sum(legal_balls) AS legal_balls,
-                sum(maidens) AS maidens,
+                sum(maidens) AS maidens
+            FROM fact_bowling_innings
+            {where_so}
+            GROUP BY player_id, league_id
+        ),
+        fielding AS (
+            SELECT
+                player_id,
+                league_id,
                 sum(catches) AS catches,
                 sum(stumpings) AS stumpings,
                 sum(run_outs) AS run_outs,
-                sum(run_out_assists) AS run_out_assists,
-                sum(cast(is_player_of_match AS INTEGER)) AS player_of_match_awards,
-                sum(cast(won_match AS INTEGER)) AS wins
-            FROM fact_player_match
+                sum(run_out_assists) AS run_out_assists
+            FROM fact_fielding_innings
+            {where_so}
             GROUP BY player_id, league_id
+        ),
+        base AS (
+            SELECT
+                m.player_id,
+                m.player_name,
+                m.league_id,
+                m.matches,
+                coalesce(b.batting_innings, 0) AS batting_innings,
+                coalesce(b.runs, 0) AS runs,
+                coalesce(b.balls_faced, 0) AS balls_faced,
+                coalesce(b.dismissals, 0) AS dismissals,
+                coalesce(b.fifties, 0) AS fifties,
+                coalesce(b.hundreds, 0) AS hundreds,
+                coalesce(b.high_score, 0) AS high_score,
+                coalesce(b.fours, 0) AS fours,
+                coalesce(b.sixes, 0) AS sixes,
+                coalesce(bo.bowling_innings, 0) AS bowling_innings,
+                coalesce(bo.wickets, 0) AS wickets,
+                coalesce(bo.runs_conceded, 0) AS runs_conceded,
+                coalesce(bo.legal_balls, 0) AS legal_balls,
+                coalesce(bo.maidens, 0) AS maidens,
+                coalesce(f.catches, 0) AS catches,
+                coalesce(f.stumpings, 0) AS stumpings,
+                coalesce(f.run_outs, 0) AS run_outs,
+                coalesce(f.run_out_assists, 0) AS run_out_assists,
+                m.player_of_match_awards,
+                m.wins
+            FROM matches m
+            LEFT JOIN batting b
+                ON b.player_id = m.player_id AND b.league_id = m.league_id
+            LEFT JOIN bowling bo
+                ON bo.player_id = m.player_id AND bo.league_id = m.league_id
+            LEFT JOIN fielding f
+                ON f.player_id = m.player_id AND f.league_id = m.league_id
         ),
         best AS (
             SELECT
@@ -1101,6 +1214,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 arg_max(runs_conceded, wickets * 1000 - runs_conceded) AS best_runs
             FROM fact_bowling_innings
             WHERE wickets > 0
+            {and_so}
             GROUP BY player_id, league_id
         )
         SELECT
@@ -1116,107 +1230,262 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
                 WHEN best.best_wickets IS NOT NULL THEN best.best_wickets || '/' || best.best_runs
             END AS best_bowling
         FROM base b
-        LEFT JOIN best ON b.player_id = best.player_id AND b.league_id = best.league_id
+        LEFT JOIN best
+            ON b.player_id = best.player_id AND b.league_id = best.league_id
         LEFT JOIN dim_league dl ON dl.league_id = b.league_id
         """
-    )
+
+
+def build_views(con: duckdb.DuckDBPyConnection) -> None:
+    for view_name, include_super_over in (
+        ("v_player_career", False),
+        ("v_player_career_with_super_over", True),
+    ):
+        con.execute(_career_view_sql(view_name, include_super_over))
+
+    for view_name, include_super_over in (
+        ("v_player_career_by_league", False),
+        ("v_player_career_by_league_with_super_over", True),
+    ):
+        con.execute(_career_by_league_view_sql(view_name, include_super_over))
 
     con.execute(
         """
         CREATE OR REPLACE VIEW v_player_career_by_season AS
+        WITH matches AS (
+            SELECT
+                pm.player_id,
+                any_value(pm.player_name) AS player_name,
+                pm.season_id,
+                any_value(ds.season_label) AS season_label,
+                any_value(ds.start_year) AS start_year,
+                any_value(ds.end_year) AS end_year,
+                count(*) AS matches
+            FROM fact_player_match pm
+            JOIN dim_season ds ON ds.season_id = pm.season_id
+            GROUP BY pm.player_id, pm.season_id
+        ),
+        batting AS (
+            SELECT
+                player_id,
+                season_id,
+                count(*) AS batting_innings,
+                sum(runs) AS runs,
+                sum(balls_faced) AS balls_faced,
+                sum(cast(is_out AS INTEGER)) AS dismissals,
+                count(*) FILTER (WHERE runs >= 50 AND runs < 100) AS fifties,
+                count(*) FILTER (WHERE runs >= 100) AS hundreds,
+                max(runs) AS high_score,
+                sum(fours) AS fours,
+                sum(sixes) AS sixes
+            FROM fact_batting_innings
+            WHERE NOT super_over
+            GROUP BY player_id, season_id
+        ),
+        bowling AS (
+            SELECT
+                player_id,
+                season_id,
+                count(*) AS bowling_innings,
+                sum(wickets) AS wickets,
+                sum(runs_conceded) AS runs_conceded,
+                sum(legal_balls) AS legal_balls,
+                sum(maidens) AS maidens
+            FROM fact_bowling_innings
+            WHERE NOT super_over
+            GROUP BY player_id, season_id
+        ),
+        fielding AS (
+            SELECT
+                player_id,
+                season_id,
+                sum(catches) AS catches,
+                sum(stumpings) AS stumpings,
+                sum(run_outs) AS run_outs
+            FROM fact_fielding_innings
+            WHERE NOT super_over
+            GROUP BY player_id, season_id
+        )
         SELECT
-            player_id,
-            any_value(player_name) AS player_name,
-            pm.season_id,
-            any_value(ds.season_label) AS season_label,
-            any_value(ds.start_year) AS start_year,
-            any_value(ds.end_year) AS end_year,
-            count(*) AS matches,
-            count(*) FILTER (WHERE batting_innings > 0) AS batting_innings,
-            sum(runs) AS runs,
-            sum(balls_faced) AS balls_faced,
-            sum(cast(is_out AS INTEGER)) AS dismissals,
-            count(*) FILTER (WHERE runs >= 50 AND runs < 100) AS fifties,
-            count(*) FILTER (WHERE runs >= 100) AS hundreds,
-            max(runs) AS high_score,
-            sum(fours) AS fours,
-            sum(sixes) AS sixes,
-            count(*) FILTER (WHERE bowling_innings > 0) AS bowling_innings,
-            sum(wickets) AS wickets,
-            sum(runs_conceded) AS runs_conceded,
-            sum(legal_balls) AS legal_balls,
-            sum(maidens) AS maidens,
-            sum(catches) AS catches,
-            sum(stumpings) AS stumpings,
-            sum(run_outs) AS run_outs,
-            CASE WHEN sum(cast(is_out AS INTEGER)) > 0
-                THEN sum(runs) * 1.0 / sum(cast(is_out AS INTEGER)) END AS average,
-            CASE WHEN sum(balls_faced) > 0
-                THEN sum(runs) * 100.0 / sum(balls_faced) END AS strike_rate,
-            CASE WHEN sum(legal_balls) > 0
-                THEN sum(runs_conceded) * 6.0 / sum(legal_balls) END AS economy,
-            CASE WHEN sum(wickets) > 0
-                THEN sum(runs_conceded) * 1.0 / sum(wickets) END AS bowling_average
-        FROM fact_player_match pm
-        JOIN dim_season ds ON ds.season_id = pm.season_id
-        GROUP BY player_id, pm.season_id
+            m.player_id,
+            m.player_name,
+            m.season_id,
+            m.season_label,
+            m.start_year,
+            m.end_year,
+            m.matches,
+            coalesce(b.batting_innings, 0) AS batting_innings,
+            coalesce(b.runs, 0) AS runs,
+            coalesce(b.balls_faced, 0) AS balls_faced,
+            coalesce(b.dismissals, 0) AS dismissals,
+            coalesce(b.fifties, 0) AS fifties,
+            coalesce(b.hundreds, 0) AS hundreds,
+            coalesce(b.high_score, 0) AS high_score,
+            coalesce(b.fours, 0) AS fours,
+            coalesce(b.sixes, 0) AS sixes,
+            coalesce(bo.bowling_innings, 0) AS bowling_innings,
+            coalesce(bo.wickets, 0) AS wickets,
+            coalesce(bo.runs_conceded, 0) AS runs_conceded,
+            coalesce(bo.legal_balls, 0) AS legal_balls,
+            coalesce(bo.maidens, 0) AS maidens,
+            coalesce(f.catches, 0) AS catches,
+            coalesce(f.stumpings, 0) AS stumpings,
+            coalesce(f.run_outs, 0) AS run_outs,
+            CASE WHEN coalesce(b.dismissals, 0) > 0
+                THEN coalesce(b.runs, 0) * 1.0 / coalesce(b.dismissals, 0) END AS average,
+            CASE WHEN coalesce(b.balls_faced, 0) > 0
+                THEN coalesce(b.runs, 0) * 100.0 / coalesce(b.balls_faced, 0) END AS strike_rate,
+            CASE WHEN coalesce(bo.legal_balls, 0) > 0
+                THEN coalesce(bo.runs_conceded, 0) * 6.0 / coalesce(bo.legal_balls, 0) END AS economy,
+            CASE WHEN coalesce(bo.wickets, 0) > 0
+                THEN coalesce(bo.runs_conceded, 0) * 1.0 / coalesce(bo.wickets, 0) END AS bowling_average
+        FROM matches m
+        LEFT JOIN batting b
+            ON b.player_id = m.player_id AND b.season_id = m.season_id
+        LEFT JOIN bowling bo
+            ON bo.player_id = m.player_id AND bo.season_id = m.season_id
+        LEFT JOIN fielding f
+            ON f.player_id = m.player_id AND f.season_id = m.season_id
         """
     )
 
     con.execute(
         """
         CREATE OR REPLACE VIEW v_player_career_by_opponent AS
+        WITH matches AS (
+            SELECT
+                player_id,
+                any_value(player_name) AS player_name,
+                opponent,
+                count(*) AS matches
+            FROM fact_player_match
+            GROUP BY player_id, opponent
+        ),
+        batting AS (
+            SELECT
+                pm.player_id,
+                pm.opponent,
+                count(*) AS batting_innings,
+                sum(b.runs) AS runs,
+                sum(b.balls_faced) AS balls_faced,
+                sum(cast(b.is_out AS INTEGER)) AS dismissals,
+                max(b.runs) AS high_score,
+                count(*) FILTER (WHERE b.runs >= 50 AND b.runs < 100) AS fifties,
+                count(*) FILTER (WHERE b.runs >= 100) AS hundreds
+            FROM fact_batting_innings b
+            JOIN fact_player_match pm
+                ON pm.match_id = b.match_id AND pm.player_id = b.player_id
+            WHERE NOT b.super_over
+            GROUP BY pm.player_id, pm.opponent
+        ),
+        bowling AS (
+            SELECT
+                pm.player_id,
+                pm.opponent,
+                sum(b.wickets) AS wickets,
+                sum(b.runs_conceded) AS runs_conceded,
+                sum(b.legal_balls) AS legal_balls
+            FROM fact_bowling_innings b
+            JOIN fact_player_match pm
+                ON pm.match_id = b.match_id AND pm.player_id = b.player_id
+            WHERE NOT b.super_over
+            GROUP BY pm.player_id, pm.opponent
+        )
         SELECT
-            player_id,
-            any_value(player_name) AS player_name,
-            opponent,
-            count(*) AS matches,
-            count(*) FILTER (WHERE batting_innings > 0) AS batting_innings,
-            sum(runs) AS runs,
-            sum(balls_faced) AS balls_faced,
-            sum(cast(is_out AS INTEGER)) AS dismissals,
-            max(runs) AS high_score,
-            count(*) FILTER (WHERE runs >= 50 AND runs < 100) AS fifties,
-            count(*) FILTER (WHERE runs >= 100) AS hundreds,
-            sum(wickets) AS wickets,
-            sum(runs_conceded) AS runs_conceded,
-            sum(legal_balls) AS legal_balls,
-            CASE WHEN sum(cast(is_out AS INTEGER)) > 0
-                THEN sum(runs) * 1.0 / sum(cast(is_out AS INTEGER)) END AS average,
-            CASE WHEN sum(balls_faced) > 0
-                THEN sum(runs) * 100.0 / sum(balls_faced) END AS strike_rate,
-            CASE WHEN sum(legal_balls) > 0
-                THEN sum(runs_conceded) * 6.0 / sum(legal_balls) END AS economy
-        FROM fact_player_match
-        GROUP BY player_id, opponent
+            m.player_id,
+            m.player_name,
+            m.opponent,
+            m.matches,
+            coalesce(b.batting_innings, 0) AS batting_innings,
+            coalesce(b.runs, 0) AS runs,
+            coalesce(b.balls_faced, 0) AS balls_faced,
+            coalesce(b.dismissals, 0) AS dismissals,
+            coalesce(b.high_score, 0) AS high_score,
+            coalesce(b.fifties, 0) AS fifties,
+            coalesce(b.hundreds, 0) AS hundreds,
+            coalesce(bo.wickets, 0) AS wickets,
+            coalesce(bo.runs_conceded, 0) AS runs_conceded,
+            coalesce(bo.legal_balls, 0) AS legal_balls,
+            CASE WHEN coalesce(b.dismissals, 0) > 0
+                THEN coalesce(b.runs, 0) * 1.0 / coalesce(b.dismissals, 0) END AS average,
+            CASE WHEN coalesce(b.balls_faced, 0) > 0
+                THEN coalesce(b.runs, 0) * 100.0 / coalesce(b.balls_faced, 0) END AS strike_rate,
+            CASE WHEN coalesce(bo.legal_balls, 0) > 0
+                THEN coalesce(bo.runs_conceded, 0) * 6.0 / coalesce(bo.legal_balls, 0) END AS economy
+        FROM matches m
+        LEFT JOIN batting b
+            ON b.player_id = m.player_id AND b.opponent = m.opponent
+        LEFT JOIN bowling bo
+            ON bo.player_id = m.player_id AND bo.opponent = m.opponent
         """
     )
 
     con.execute(
         """
         CREATE OR REPLACE VIEW v_player_career_by_venue AS
+        WITH matches AS (
+            SELECT
+                player_id,
+                any_value(player_name) AS player_name,
+                venue_id,
+                any_value(venue) AS venue_name,
+                any_value(city) AS city,
+                count(*) AS matches
+            FROM fact_player_match
+            GROUP BY player_id, venue_id
+        ),
+        batting AS (
+            SELECT
+                pm.player_id,
+                pm.venue_id,
+                sum(b.runs) AS runs,
+                sum(b.balls_faced) AS balls_faced,
+                sum(cast(b.is_out AS INTEGER)) AS dismissals,
+                max(b.runs) AS high_score
+            FROM fact_batting_innings b
+            JOIN fact_player_match pm
+                ON pm.match_id = b.match_id AND pm.player_id = b.player_id
+            WHERE NOT b.super_over
+            GROUP BY pm.player_id, pm.venue_id
+        ),
+        bowling AS (
+            SELECT
+                pm.player_id,
+                pm.venue_id,
+                sum(b.wickets) AS wickets,
+                sum(b.runs_conceded) AS runs_conceded,
+                sum(b.legal_balls) AS legal_balls
+            FROM fact_bowling_innings b
+            JOIN fact_player_match pm
+                ON pm.match_id = b.match_id AND pm.player_id = b.player_id
+            WHERE NOT b.super_over
+            GROUP BY pm.player_id, pm.venue_id
+        )
         SELECT
-            pm.player_id,
-            any_value(pm.player_name) AS player_name,
-            pm.venue_id,
-            any_value(pm.venue) AS venue_name,
-            any_value(pm.city) AS city,
-            count(*) AS matches,
-            sum(pm.runs) AS runs,
-            sum(pm.balls_faced) AS balls_faced,
-            sum(cast(pm.is_out AS INTEGER)) AS dismissals,
-            max(pm.runs) AS high_score,
-            sum(pm.wickets) AS wickets,
-            sum(pm.runs_conceded) AS runs_conceded,
-            sum(pm.legal_balls) AS legal_balls,
-            CASE WHEN sum(cast(pm.is_out AS INTEGER)) > 0
-                THEN sum(pm.runs) * 1.0 / sum(cast(pm.is_out AS INTEGER)) END AS average,
-            CASE WHEN sum(pm.balls_faced) > 0
-                THEN sum(pm.runs) * 100.0 / sum(pm.balls_faced) END AS strike_rate,
-            CASE WHEN sum(pm.legal_balls) > 0
-                THEN sum(pm.runs_conceded) * 6.0 / sum(pm.legal_balls) END AS economy
-        FROM fact_player_match pm
-        GROUP BY pm.player_id, pm.venue_id
+            m.player_id,
+            m.player_name,
+            m.venue_id,
+            m.venue_name,
+            m.city,
+            m.matches,
+            coalesce(b.runs, 0) AS runs,
+            coalesce(b.balls_faced, 0) AS balls_faced,
+            coalesce(b.dismissals, 0) AS dismissals,
+            coalesce(b.high_score, 0) AS high_score,
+            coalesce(bo.wickets, 0) AS wickets,
+            coalesce(bo.runs_conceded, 0) AS runs_conceded,
+            coalesce(bo.legal_balls, 0) AS legal_balls,
+            CASE WHEN coalesce(b.dismissals, 0) > 0
+                THEN coalesce(b.runs, 0) * 1.0 / coalesce(b.dismissals, 0) END AS average,
+            CASE WHEN coalesce(b.balls_faced, 0) > 0
+                THEN coalesce(b.runs, 0) * 100.0 / coalesce(b.balls_faced, 0) END AS strike_rate,
+            CASE WHEN coalesce(bo.legal_balls, 0) > 0
+                THEN coalesce(bo.runs_conceded, 0) * 6.0 / coalesce(bo.legal_balls, 0) END AS economy
+        FROM matches m
+        LEFT JOIN batting b
+            ON b.player_id = m.player_id AND b.venue_id = m.venue_id
+        LEFT JOIN bowling bo
+            ON bo.player_id = m.player_id AND bo.venue_id = m.venue_id
         """
     )
 
@@ -1229,7 +1498,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
             dismissal_kind,
             count(*) AS dismissals
         FROM fact_batting_innings
-        WHERE is_out
+        WHERE is_out AND NOT super_over
         GROUP BY player_id, dismissal_kind
         """
     )
@@ -1250,6 +1519,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
             CASE WHEN sum(balls_faced) > 0
                 THEN sum(runs) * 100.0 / sum(balls_faced) END AS strike_rate
         FROM fact_phase_batting
+        WHERE NOT super_over
         GROUP BY player_id, phase
         """
     )
@@ -1269,6 +1539,7 @@ def build_views(con: duckdb.DuckDBPyConnection) -> None:
             CASE WHEN sum(legal_balls) > 0
                 THEN sum(runs_conceded) * 6.0 / sum(legal_balls) END AS economy
         FROM fact_phase_bowling
+        WHERE NOT super_over
         GROUP BY player_id, phase
         """
     )

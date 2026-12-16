@@ -198,18 +198,22 @@ innings only; the side that did not bat has NULL `runs_for`, `wickets_for` and
 
 - career: `v_player_career`, `v_player_career_by_league`,
   `v_player_career_by_season`, `v_player_career_by_opponent`,
-  `v_player_career_by_venue`
+  `v_player_career_by_venue`; opt-in Super Over variants
+  `v_player_career_with_super_over` and
+  `v_player_career_by_league_with_super_over`
 - profile: `v_player_dismissals`, `v_player_phase_batting`,
-  `v_player_phase_bowling`
+  `v_player_phase_bowling` (regulation only, `NOT super_over`)
 - match and team: `v_match_summary`, `v_team_summary`
 - leaderboards: `v_leaderboard_batting`, `v_leaderboard_bowling`
 - innings detail: `v_batting_innings`, `v_bowling_innings`
 
-Career views aggregate `fact_player_match`, which includes Super Over
-participation, so Super Over runs and wickets are currently included in career
-totals. Excluding them from career views by default is a planned change (see
-`docs/plan.md`); use the `super_over` flag on `fact_batting_innings` /
-`fact_bowling_innings` when a regulation-only view is needed.
+Career views exclude Super Over innings by default: match counts, wins and
+player-of-the-match awards come from `fact_player_match`, while batting,
+bowling and fielding totals are aggregated from the per-innings facts with
+`NOT super_over` (so a player's regulation innings in a Super Over match still
+count). The `*_with_super_over` views include every innings and power the
+"Include Super Over stats" toggle on the Player Profile page. Leaderboards and the
+per-season, per-opponent and per-venue splits are regulation-only.
 
 ## Core scoring rules
 
@@ -220,5 +224,5 @@ totals. Excluding them from career views by default is a planned change (see
 - **Not a bowler wicket:** run-out, retired, obstruction, hit-the-ball-twice.
 - **Team wicket:** all dismissals except retired hurt and retired not out.
 - **Boundary:** batter runs 4/6, excluding `non_boundary` overthrows.
-- **Super Over:** flagged in every fact; exclude with `WHERE NOT super_over` for regulation career stats.
+- **Super Over:** flagged in every fact; excluded from career views by default (`WHERE NOT super_over`); opt-in via the `*_with_super_over` views and the Player Profile toggle.
 - **DLS:** `method` is preserved; no automatic adjustment is applied to totals.
