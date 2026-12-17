@@ -1,6 +1,6 @@
 # CricScope web app (Next.js on Vercel)
 
-The Vercel-native edition of CricScope. It is a statically exported Next.js App Router app that runs the full T20 analytics workload in the browser with DuckDB-WASM over Parquet snapshots.
+The Vercel-native edition of CricScope, live at <https://cricscope.vercel.app>. It is a statically exported Next.js App Router app that runs the full T20 analytics workload in the browser with DuckDB-WASM over Parquet snapshots.
 
 - **Framework:** Next.js 16 (App Router, `output: "export"`), React 19, TypeScript
 - **Analytics engine:** `@duckdb/duckdb-wasm` 1.32.0, loaded from local static assets (no CDN)

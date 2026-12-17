@@ -1,6 +1,6 @@
 # Deployment
 
-The primary deployment is the Next.js app in `web/` on Vercel. The original
+The primary deployment is the Next.js app in `web/` on Vercel at <https://cricscope.vercel.app>. The original
 Streamlit app on Streamlit Community Cloud is kept as a legacy reference and
 still works with the snapshot bootstrap described below.
 
