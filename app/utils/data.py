@@ -484,7 +484,7 @@ GROUP BY c.player_id, c.player_name, c.matches, c.runs, c.wickets, c.stumpings,
 def list_players() -> list[dict]:
     if is_demo():
         return ALL_PLAYERS
-    rows = _rows(f"{_CONTEXT_SQL} ORDER BY c.matches DESC LIMIT 250")
+    rows = _rows(f"{_CONTEXT_SQL} ORDER BY c.matches DESC, c.player_id ASC LIMIT 250")
     return [_summary(row) for row in rows]
 
 
@@ -874,7 +874,7 @@ def get_leaderboard(metric: str = "Runs", limit: int = 10) -> list[dict]:
 def list_teams() -> list[dict]:
     if is_demo():
         return demo_fixtures.list_teams()
-    return _rows("SELECT * FROM v_team_summary ORDER BY matches DESC")
+    return _rows("SELECT * FROM v_team_summary ORDER BY matches DESC, team_id ASC")
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
