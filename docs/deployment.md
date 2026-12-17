@@ -1,4 +1,52 @@
-# Deployment (Streamlit Community Cloud)
+# Deployment
+
+The primary deployment is the Next.js app in `web/` on Vercel. The original
+Streamlit app on Streamlit Community Cloud is kept as a legacy reference and
+still works with the snapshot bootstrap described below.
+
+## Vercel (Next.js, primary)
+
+`web/` is a statically exported Next.js App Router app (`output: "export"`).
+It runs the analytics workload in the browser through DuckDB-WASM over
+Parquet snapshots, so there is no server, no database token and the repository
+can stay private.
+
+| Setting | Value |
+|---|---|
+| Root directory | `web` |
+| Framework preset | Next.js |
+| Build command | `npm run build` |
+| Output directory | `out` |
+| Install command | `npm install` |
+
+Generated assets (`web/public/data/*.parquet`, `web/public/data/meta.json`,
+`web/public/duckdb/*`) are gitignored and must be produced locally before
+deploying. Static Git-based Vercel builds do not have the DuckDB database and
+will ship an empty dataset unless those files are present.
+
+```powershell
+# From the repository root, with the Python venv and the database available.
+.\.venv\Scripts\python.exe web\scripts\export_web_data.py
+.\.venv\Scripts\python.exe web\scripts\verify_parity.py
+
+cd web
+npm install
+npm run typecheck
+vercel --prod --yes
+```
+
+- The Vercel CLI uploads the generated files in `web/public/` along with the
+  static build; they are not committed to Git.
+- Optional environment variable: `NEXT_PUBLIC_PBI_EMBED_URL` — published Power
+  BI report embed URL for the Tournament Report Power BI tab. When unset, the
+  tab shows the documented native fallback.
+- After a data rebuild, rerun `export_web_data.py` and redeploy.
+- No database secrets are needed on Vercel.
+
+See [`web/README.md`](../web/README.md) for the data flow, routes and local
+development commands.
+
+## Streamlit Community Cloud (legacy)
 
 The app reads `data/processed/t20.duckdb`, which is gitignored. On Streamlit
 Community Cloud the app downloads the built DuckDB snapshot on first start from
