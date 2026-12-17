@@ -1,0 +1,56 @@
+.rankArea :global(.rank-row) {
+  /* Wider value column so averages, percentages and four digit runs never clip. */
+  grid-template-columns: 28px 72px minmax(0, 1fr);
+}
+
+.tipDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.chartBox {
+  height: 320px;
+}
+
+.matchPicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.pbiFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pbiFrame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 960px) {
+  .chartBox {
+    height: 280px;
+  }
+}
+
+@media (max-width: 720px) {
+  .chartBox {
+    height: 240px;
+  }
+
+  .matchPicker {
+    grid-template-columns: 1fr;
+  }
+}

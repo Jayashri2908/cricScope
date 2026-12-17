@@ -1,0 +1,38 @@
+/* Leaderboards page-local styles. */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.playerLink {
+  color: var(--text-1);
+  font-weight: 500;
+  border-radius: 4px;
+  transition: color var(--dur-color) ease;
+}
+
+.playerLink:hover {
+  color: var(--cyan);
+}
+
+.openRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.openRow > :first-child {
+  min-width: 240px;
+  flex: 1 1 240px;
+  max-width: 360px;
+}

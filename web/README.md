@@ -1,0 +1,127 @@
+# CricScope web app (Next.js on Vercel)
+
+The Vercel-native edition of CricScope. It is a statically exported Next.js App Router app that runs the full T20 analytics workload in the browser with DuckDB-WASM over Parquet snapshots.
+
+- **Framework:** Next.js 16 (App Router, `output: "export"`), React 19, TypeScript
+- **Analytics engine:** `@duckdb/duckdb-wasm` 1.32.0, loaded from local static assets (no CDN)
+- **Charts and icons:** Recharts, Phosphor Icons
+- **Data source:** [Cricsheet](https://cricsheet.org/) ball-by-ball T20 data, prepared by `pipeline/` into `data/processed/t20.duckdb`
+
+## How it works
+
+1. `web/scripts/export_web_data.py` reads `data/processed/t20.duckdb` and writes Parquet snapshots to `web/public/data/`. It also copies the DuckDB-WASM engine files to `web/public/duckdb/`.
+2. `web/lib/db.ts` boots DuckDB-WASM in the browser and registers each Parquet file as a view with the same name as the Python data layer's tables and views.
+3. `web/lib/data.ts` is a TypeScript port of `app/utils/data.py`. It mirrors the SQL, returned keys (snake_case) and rounding behavior of the Streamlit app.
+4. Pages are statically exported HTML that load data in the browser. No server or runtime database is required.
+
+Generated assets are not committed:
+
+- `web/public/data/*`
+- `web/public/duckdb/*`
+- `web/node_modules/`, `web/.next/`, `web/out/`
+
+`.gitignore` inside `web/` already excludes them. Never commit Parquet files, the DuckDB database, or engine binaries.
+
+## Routes
+
+| Route | Page |
+| --- | --- |
+| `/` | Home: live status, player search, spotlight, featured players, run leaders |
+| `/player?player=<id>` | Player profile: format splits, Super Over toggle, season and phase charts, recent form |
+| `/leaderboards?metric=<metric>` | Leaderboards: Runs, Average, Strike rate, Wickets |
+| `/compare?players=<id,id,id>` | Compare players: indexed radar and head to head table |
+| `/scorecard?match=<match_id>` | Match scorecard: innings, batting, bowling, fall of wickets, partnerships |
+| `/teams?team=<team_id>` | Team profile: top batters, top wicket takers, recent results |
+| `/tournament?tournament=<key>` | Tournament report: overview, teams, venues, matches, Power BI tab |
+| `/about` | About and data: coverage, metric definitions, caveats |
+
+## Setup
+
+Prerequisites:
+
+- Python environment at the repo root with dependencies installed (`.venv`)
+- Node.js 20 or newer
+- A built database at `data/processed/t20.duckdb` (run the `pipeline/` commands in the root README if missing)
+
+Run from the repository root unless noted.
+
+```powershell
+# 1. Install web dependencies
+cd web
+npm install
+cd ..
+
+# 2. Export Parquet snapshots and DuckDB-WASM assets
+.\.venv\Scripts\python.exe web\scripts\export_web_data.py
+
+# 3. Optional: verify the snapshots match the Python data layer
+.\.venv\Scripts\python.exe web\scripts\verify_parity.py
+```
+
+The export produces 19 Parquet files plus `meta.json` in `web/public/data/` and copies `duckdb-eh.wasm` and `duckdb-browser-eh.worker.js` into `web/public/duckdb/`.
+
+## Local development
+
+```powershell
+cd web
+npm run typecheck
+npm run dev
+```
+
+Open `http://localhost:3000`. The first page load downloads the DuckDB-WASM runtime and Parquet snapshots, then queries run in the browser.
+
+To test the static export exactly as deployed:
+
+```powershell
+cd web
+npm run build
+npx serve out
+```
+
+`npm run build` writes the static site to `web/out/`.
+
+## Deployment on Vercel
+
+Static assets in `web/public/data/` and `web/public/duckdb/` are generated locally, so deploy from a machine that has run the export step. Git-based Vercel builds do not have the DuckDB database and will ship an empty dataset.
+
+```powershell
+cd web
+vercel --prod --yes
+```
+
+Recommended project settings if linking manually:
+
+- Root directory: `web`
+- Framework preset: Next.js
+- Build command: `npm run build`
+- Output directory: `out`
+
+Optional environment variable:
+
+- `NEXT_PUBLIC_PBI_EMBED_URL`: published Power BI report embed URL for the Tournament Report Power BI tab. When unset, the tab shows the documented native fallback.
+
+Because the export runs client-side, there is no database token or secret on Vercel. The repository can stay private.
+
+## Updating data
+
+When `data/processed/t20.duckdb` is rebuilt, rerun the export and deploy again:
+
+```powershell
+.\.venv\Scripts\python.exe web\scripts\export_web_data.py
+cd web
+vercel --prod --yes
+```
+
+The `meta.json` counts shown on the Home and About pages come from this export.
+
+## Verification
+
+- `web/scripts/verify_parity.py` compares every data function in `app/utils/data.py` against the Parquet-backed snapshots and checks the three precomputed tables (`fact_wicket`, `v_match_partnerships`, `agg_match_phase`).
+- `npm run typecheck` checks the TypeScript data layer and pages.
+- `npm run build` verifies the static export.
+
+## Notes
+
+- Career views are regulation-only by default. The player profile can include Super Over stats with the on-page toggle, matching the `*_with_super_over` views.
+- Ties (`outcome_type = 'tie'`) are counted as decided results, separate from no results.
+- The legacy Streamlit app remains in `app/` for reference and local use.

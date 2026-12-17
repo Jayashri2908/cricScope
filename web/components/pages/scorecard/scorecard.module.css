@@ -1,0 +1,40 @@
+.filters {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.heroScore {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.inningsScore {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .heroStat {
+    padding: 16px;
+  }
+}

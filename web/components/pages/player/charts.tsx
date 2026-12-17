@@ -1,0 +1,467 @@
+"use client";
+
+/**
+ * Page-local recharts kit for the player profile — mirrors the Plotly charts
+ * of app/views/1_Player_Profile.py (Option C dark palette, value labels,
+ * lime average line, lime/pink result coloring).
+ */
+
+import { useReducedMotion } from "@/components/hooks";
+import {
+  Bar,
+  BarChart,
+  Cell,
+  LabelList,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { PhaseRates, RecentBatting, RecentBowling, SeasonValue } from "@/lib/types";
+
+const CYAN = "#22d3ee";
+const LIME = "#a3e635";
+const PINK = "#f472b6";
+const AMBER = "#fbbf24";
+const ROSE = "#fb7185";
+const SLATE = "#64748b";
+const GRID = "#272727";
+const AXIS_LINE = "#313131";
+const TEXT2 = "#a6a6a6";
+const TEXT3 = "#737373";
+
+const DONUT_COLORS = [CYAN, LIME, PINK, AMBER, ROSE, SLATE];
+
+function lerpHex(a: string, b: string, t: number): string {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  const mix = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+  return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Three stop colorscale, like the Plotly [[blue],[cyan],[lime]] ramps. */
+function ramp(value: number, max: number, stops: [string, string, string]): string {
+  const t = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
+  return t < 0.5 ? lerpHex(stops[0], stops[1], t * 2) : lerpHex(stops[1], stops[2], (t - 0.5) * 2);
+}
+
+/** Short team label for chart axes (mirrors charts.py TEAM_SHORT). */
+const TEAM_SHORT: Record<string, string> = {
+  Afghanistan: "AFG", Australia: "AUS", Bangladesh: "BAN", England: "ENG",
+  India: "IND", Ireland: "IRE", Namibia: "NAM", Nepal: "NEP", Netherlands: "NED",
+  "New Zealand": "NZ", Oman: "OMA", Pakistan: "PAK", Scotland: "SCO",
+  "South Africa": "SA", "Sri Lanka": "SL", "United States": "USA",
+  "United States of America": "USA", "United Arab Emirates": "UAE",
+  "Papua New Guinea": "PNG", "Hong Kong": "HK", "West Indies": "WI",
+};
+
+export function shortTeam(name: string | null | undefined): string {
+  const text = (name ?? "").trim();
+  if (!text) return "—";
+  return TEAM_SHORT[text] ?? text.slice(0, 3).toUpperCase();
+}
+
+type TipEntry = {
+  name?: string | number;
+  value?: string | number | Array<string | number>;
+  color?: string;
+  payload?: { label?: string | number; fill?: string };
+};
+
+function ChartTip({
+  active,
+  payload,
+  label,
+  suffix,
+}: {
+  active?: boolean;
+  payload?: TipEntry[];
+  label?: string | number;
+  suffix?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const first = payload[0];
+  const value = Array.isArray(first.value) ? first.value[0] : first.value;
+  return (
+    <div className="chart-tip">
+      <div className="chart-tip-label">{label}</div>
+      <div className="chart-tip-value">
+        {value}
+        {suffix ? ` ${suffix}` : ""}
+      </div>
+    </div>
+  );
+}
+
+const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
+
+/* ------------------------------------------------------------------ */
+/* Season bars — runs (cyan→lime ramp) or wickets (pink→cyan→lime)     */
+/* ------------------------------------------------------------------ */
+
+function SeasonBars({
+  data,
+  dataKey,
+  rampStops,
+  suffix,
+  averageLine,
+  reduced,
+}: {
+  data: SeasonValue[];
+  dataKey: "runs" | "wickets";
+  rampStops: [string, string, string];
+  suffix?: string;
+  averageLine?: boolean;
+  reduced: boolean;
+}) {
+  const values = data.map((d) => d[dataKey] ?? 0);
+  const max = Math.max(...values, 0);
+  const avg = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+  const showLabels = data.length <= 14;
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: -16 }} barGap={0}>
+        <XAxis
+          dataKey="season"
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={{ stroke: AXIS_LINE }}
+          interval={data.length > 18 ? 2 : 0}
+        />
+        <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <Tooltip
+          content={<ChartTip suffix={suffix} />}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+        />
+        <Bar dataKey={dataKey} radius={[3, 3, 0, 0]} isAnimationActive={!reduced}>
+          {data.map((entry, i) => (
+            <Cell key={entry.season} fill={ramp(entry[dataKey] ?? 0, max, rampStops)} />
+          ))}
+          {showLabels ? (
+            <LabelList
+              dataKey={dataKey}
+              position="top"
+              fill={TEXT3}
+              fontSize={10}
+              formatter={(value: unknown) => (typeof value === "number" ? String(value) : "")}
+            />
+          ) : null}
+        </Bar>
+        {averageLine && values.length > 1 ? (
+          <ReferenceLine
+            y={avg}
+            stroke={LIME}
+            strokeDasharray="4 4"
+            label={{
+              value: `avg ${Math.round(avg).toLocaleString("en-US")}`,
+              fill: LIME,
+              fontSize: 10,
+              position: "insideTopRight",
+            }}
+          />
+        ) : null}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function RunsBySeasonChart({ data }: { data: SeasonValue[] }) {
+  const reduced = useReducedMotion();
+  return <SeasonBars data={data} dataKey="runs" rampStops={["#155e75", CYAN, LIME]} averageLine reduced={reduced} />;
+}
+
+export function WicketsBySeasonChart({ data }: { data: SeasonValue[] }) {
+  const reduced = useReducedMotion();
+  return <SeasonBars data={data} dataKey="wickets" rampStops={["#9d174d", PINK, LIME]} reduced={reduced} />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase bars — horizontal, value labels outside                       */
+/* ------------------------------------------------------------------ */
+
+export function PhaseBarsChart({
+  values,
+  label,
+}: {
+  values: PhaseRates;
+  label: "Strike rate" | "Economy";
+}) {
+  const reduced = useReducedMotion();
+  const data = [
+    { phase: "Powerplay", value: values.Powerplay },
+    { phase: "Middle", value: values.Middle },
+    { phase: "Death", value: values.Death },
+  ];
+  const max = Math.max(...data.map((d) => d.value), 0);
+  return (
+    <ResponsiveContainer width="100%" height={230}>
+      <BarChart
+        data={data}
+        layout="vertical"
+        margin={{ top: 8, right: 56, bottom: 0, left: -8 }}
+        barCategoryGap="38%"
+      >
+        <XAxis type="number" hide domain={[0, Math.ceil(max * 1.25) || 10]} />
+        <YAxis
+          type="category"
+          dataKey="phase"
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={{ stroke: AXIS_LINE }}
+          width={86}
+        />
+        <Tooltip
+          content={<ChartTip suffix={label === "Economy" ? "runs per over" : "runs per 100 balls"} />}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+        />
+        <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={!reduced}>
+          {data.map((entry) => (
+            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, LIME])} />
+          ))}
+          <LabelList
+            dataKey="value"
+            position="right"
+            fill={TEXT2}
+            fontSize={11}
+            formatter={(value: unknown) => (typeof value === "number" ? value.toFixed(2) : "")}
+          />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase radar — value vs benchmark (lime dotted)                      */
+/* ------------------------------------------------------------------ */
+
+export type PhaseBenchmark = { Powerplay: number; Middle: number; Death: number };
+
+export function PhaseRadarChart({
+  values,
+  label,
+  benchmark,
+}: {
+  values: PhaseRates;
+  label: "Strike rate" | "Economy";
+  benchmark: PhaseBenchmark;
+}) {
+  const reduced = useReducedMotion();
+  const data = [
+    { phase: "Powerplay", value: values.Powerplay, bench: benchmark.Powerplay },
+    { phase: "Middle", value: values.Middle, bench: benchmark.Middle },
+    { phase: "Death", value: values.Death, bench: benchmark.Death },
+  ];
+  return (
+    <ResponsiveContainer width="100%" height={320}>
+      <RadarChart data={data} outerRadius="72%" margin={{ top: 12, right: 24, bottom: 0, left: 24 }}>
+        <PolarGrid stroke={GRID} />
+        <PolarAngleAxis dataKey="phase" tick={{ fill: TEXT2, fontSize: 12 }} />
+        <PolarRadiusAxis tick={{ fill: TEXT3, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <Tooltip content={<ChartTip />} />
+        <Radar
+          name={label}
+          dataKey="value"
+          stroke={CYAN}
+          strokeWidth={2}
+          fill={CYAN}
+          fillOpacity={0.16}
+          isAnimationActive={!reduced}
+        />
+        <Radar
+          name="Benchmark"
+          dataKey="bench"
+          stroke={LIME}
+          strokeWidth={1.4}
+          strokeDasharray="4 4"
+          fill="transparent"
+          isAnimationActive={!reduced}
+        />
+      </RadarChart>
+    </ResponsiveContainer>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Dismissal / wicket type donut with center total + legend rows       */
+/* ------------------------------------------------------------------ */
+
+export type DonutSlice = { name: string; value: number; fill: string };
+
+export function toDonutSlices(source: Record<string, number>): DonutSlice[] {
+  return Object.entries(source).map(([name, value], i) => ({
+    name,
+    value,
+    fill: DONUT_COLORS[i % DONUT_COLORS.length],
+  }));
+}
+
+export function DonutChart({ slices }: { slices: DonutSlice[] }) {
+  const reduced = useReducedMotion();
+  const total = slices.reduce((a, s) => a + s.value, 0);
+  return (
+    <div style={{ position: "relative" }}>
+      <ResponsiveContainer width="100%" height={252}>
+        <PieChart>
+          <Tooltip content={<ChartTip />} />
+          <Pie
+            data={slices}
+            dataKey="value"
+            nameKey="name"
+            innerRadius="62%"
+            outerRadius="88%"
+            stroke="#181818"
+            strokeWidth={2}
+            isAnimationActive={!reduced}
+          >
+            {slices.map((slice) => (
+              <Cell key={slice.name} fill={slice.fill} />
+            ))}
+          </Pie>
+        </PieChart>
+      </ResponsiveContainer>
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+        }}
+      >
+        <span className="num" style={{ fontSize: 22, lineHeight: "26px", fontWeight: 600, color: CYAN }}>
+          {total.toLocaleString("en-US")}
+        </span>
+        <span className="caption-4 faint">total</span>
+      </div>
+    </div>
+  );
+}
+
+/** Legend rows with counts and share of total, mirroring the Plotly legend. */
+export function DonutLegend({ slices }: { slices: DonutSlice[] }) {
+  const total = slices.reduce((a, s) => a + s.value, 0) || 1;
+  return (
+    <ul className="row-wrap" style={{ justifyContent: "center", gap: "8px 16px", marginTop: 4 }}>
+      {slices.map((slice) => (
+        <li key={slice.name} className="row-8" style={{ gap: 6 }}>
+          <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: slice.fill, flexShrink: 0 }} />
+          <span className="caption-3" style={{ color: "var(--text-1)" }}>{slice.name}</span>
+          <span className="caption-4 faint num">
+            {slice.value} · {Math.round((100 * slice.value) / total)}%
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Recent form — last 5, lime win / pink loss / cyan tie / gray NR     */
+/* ------------------------------------------------------------------ */
+
+export type FormRow = {
+  opponent: string | null;
+  value: number;
+  result: string;
+  detail: string;
+};
+
+function resultFill(result: string): string {
+  const r = result.toUpperCase();
+  if (r === "W") return LIME;
+  if (r === "T") return CYAN;
+  if (r === "L") return PINK;
+  return "#4b5563";
+}
+
+export function RecentFormChart({
+  rows,
+  mode,
+}: {
+  rows: FormRow[];
+  mode: "batting" | "bowling";
+}) {
+  const anim = useReducedMotion();
+  const data = rows.map((row) => ({
+    opp: shortTeam(row.opponent),
+    value: row.value,
+    fill: resultFill(row.result),
+    detail: row.detail,
+  }));
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: -24 }} barCategoryGap="42%">
+        <XAxis dataKey="opp" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval={0} />
+        <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <Tooltip
+          content={<RecentTip suffix={mode === "batting" ? "runs" : "wkts"} />}
+          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+        />
+        <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={!anim}>
+          {data.map((entry, i) => (
+            <Cell key={`${entry.opp}-${i}`} fill={entry.fill} />
+          ))}
+          <LabelList
+            dataKey="value"
+            position="top"
+            fill="var(--text-1)"
+            fontSize={11}
+            formatter={(value: unknown) => (typeof value === "number" ? String(value) : "")}
+          />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+function RecentTip({
+  active,
+  payload,
+  suffix,
+}: {
+  active?: boolean;
+  payload?: Array<TipEntry & { payload?: { detail?: string } }>;
+  suffix?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const first = payload[0];
+  const value = Array.isArray(first.value) ? first.value[0] : first.value;
+  return (
+    <div className="chart-tip">
+      <div className="chart-tip-label">{first.payload?.detail}</div>
+      <div className="chart-tip-value">
+        {value} {suffix}
+      </div>
+    </div>
+  );
+}
+
+export function battingFormRows(rows: RecentBatting[]): FormRow[] {
+  return rows.map((row) => ({
+    opponent: row.opponent,
+    value: row.runs,
+    result: row.result,
+    detail: `${row.opponent ?? "Unknown"} · ${row.balls} balls · SR ${row.sr.toFixed(1)}`,
+  }));
+}
+
+export function bowlingFormRows(rows: RecentBowling[]): FormRow[] {
+  return rows.map((row) => ({
+    opponent: row.opponent,
+    value: row.wickets,
+    result: row.result,
+    detail: `${row.opponent ?? "Unknown"} · ${row.overs ?? 0} ov · ${row.economy.toFixed(2)} econ`,
+  }));
+}

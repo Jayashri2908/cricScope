@@ -1,0 +1,212 @@
+/* Player profile page-local styles. Design tokens come from globals.css. */
+
+/* Hero */
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: start;
+}
+
+.heroStats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-end;
+  text-align: right;
+  min-width: 168px;
+}
+
+.careerTrio {
+  display: flex;
+  gap: 16px;
+}
+
+.trioItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+/* Controls row */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+}
+
+.controlBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pickerBlock {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+
+.searchBlock {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.segWrap {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* Super Over toggle */
+.soToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  transition: color var(--dur-color) ease, border-color var(--dur-color) ease,
+    background-color var(--dur-color) ease;
+}
+
+.soToggle:hover {
+  color: var(--text-1);
+  border-color: #3d3d3d;
+}
+
+.soBox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color var(--dur-color) ease, border-color var(--dur-color) ease,
+    color var(--dur-color) ease;
+}
+
+.soToggleOn {
+  border-color: rgba(163, 230, 53, 0.4);
+  background: var(--lime-dim);
+  color: var(--lime);
+}
+
+.soToggleOn .soBox {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+}
+
+.soHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Search dropdown */
+.searchPop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.searchOption {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--text-1);
+  transition: background-color var(--dur-color) ease;
+}
+
+.searchOption:hover,
+.searchOptionActive {
+  background: var(--surface-3);
+}
+
+.searchMsg {
+  padding: 10px 12px;
+}
+
+/* Tab panels and charts */
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.miniInfo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Share footer */
+.shareCode {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroStats {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .trioItem {
+    align-items: flex-start;
+  }
+
+  .chartGrid {
+    grid-template-columns: 1fr;
+  }
+}
