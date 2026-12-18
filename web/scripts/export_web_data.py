@@ -8,7 +8,7 @@ Reads ``data/processed/t20.duckdb`` read-only and writes:
 
   * ``web/public/data/*.parquet``  - one file per table/view the browser layer
     queries (plus precomputed replacements for the three ``fact_delivery``
-    dependencies of ``app/utils/data.py``).
+    dependencies used by the web data layer).
   * ``web/public/data/meta.json``  - web-safe data status (no local paths).
   * ``web/public/duckdb/*``        - local DuckDB-WASM bundles (no CDN).
 
@@ -34,7 +34,7 @@ WASM_DIST = REPO_ROOT / "web" / "node_modules" / "@duckdb" / "duckdb-wasm" / "di
 # no MVP fallback (EH covers every browser we target).
 WASM_ASSETS = ["duckdb-eh.wasm", "duckdb-browser-eh.worker.js"]
 
-# Tables/views queried verbatim by app/utils/data.py.
+# Tables/views queried by the web data layer.
 PLAIN_EXPORTS = [
     "fact_match",
     "fact_innings",

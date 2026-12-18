@@ -8,7 +8,7 @@ export function str(value: unknown): string {
   return typeof value === "string" ? value : String(value);
 }
 
-/** Truthiness that matches the Streamlit view (booleans or 0/1). */
+/** Truthiness helper for booleans or 0/1 values. */
 export function isTrue(value: unknown): boolean {
   return value === true || value === 1 || value === "true";
 }
@@ -18,7 +18,7 @@ export function date10(value: unknown): string {
   return str(value).slice(0, 10);
 }
 
-/** Select label, identical to the Streamlit _label. */
+/** Select label for a match row. */
 export function matchLabel(row: MatchListRow): string {
   return `${date10(row.match_date)} · ${row.team1} vs ${row.team2} · ${row.competition || "T20"}`;
 }
@@ -33,7 +33,7 @@ export function scoreline(
   return `${fmtInt(runs)}/${fmtInt(wickets ?? 0)} (${overs ?? 0})`;
 }
 
-/** Result chip text, identical to the Streamlit view. */
+/** Result chip text. */
 export function resultText(
   row: Pick<MatchListRow, "winner" | "outcome_type" | "win_by_runs" | "win_by_wickets">,
 ): string {
@@ -52,7 +52,7 @@ export function titleCase(value: string): string {
   return value.replace(/\w\S*/g, (word) => word.charAt(0).toUpperCase() + word.slice(1));
 }
 
-/** Dismissal text, ported line for line from the Streamlit _dismissal_text. */
+/** Human-readable dismissal text. */
 export function dismissalText(row: BattingRow): string {
   if (isTrue(row.retired_hurt)) return "retired hurt";
   if (isTrue(row.retired_not_out)) return "retired not out";

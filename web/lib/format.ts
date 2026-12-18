@@ -1,6 +1,6 @@
 /**
  * CricScope — shared UI formatting helpers.
- * Mirrors the Python formatters in app/utils/format.py.
+ * Formatting rules for numbers, scores and dates.
  * UI formatting only; data-shaping belongs to web/lib/data.ts.
  */
 

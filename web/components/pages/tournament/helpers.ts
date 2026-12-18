@@ -24,7 +24,7 @@ export function shortDate(value: unknown): string {
   return `${match[3]} ${MONTHS[month - 1]} ${match[1]}`;
 }
 
-/** Result text for tournament match tables, ported from the Streamlit _result_text. */
+/** Result text for tournament match tables. */
 export function tournamentResultText(row: {
   winner: string | null;
   outcome_type: string | null;

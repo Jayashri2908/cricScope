@@ -98,7 +98,7 @@ const metricColumns = [
   { key: "definition", header: "Definition" },
 ];
 
-/** About / Data — faithful port of app/views/7_About.py. */
+/** About / Data page. */
 export function AboutView() {
   return (
     <DataGate>

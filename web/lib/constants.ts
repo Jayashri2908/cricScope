@@ -1,4 +1,4 @@
-/** Constants ported verbatim from app/utils/data.py (values + order preserved). */
+/** Shared constants for competitions, leagues, metrics and tournament presets. */
 
 export const FORMATS = [
   "All T20s",
@@ -309,7 +309,7 @@ export const PLAYER_NAMES: Record<string, string> = {
   db584dad: "Chris Gayle",
 };
 
-/** Dismissal/bowling wicket labels (data.py DISMISSAL_LABELS). */
+/** Dismissal and bowling wicket labels. */
 export const DISMISSAL_LABELS: Record<string, string> = {
   caught: "Caught",
   bowled: "Bowled",

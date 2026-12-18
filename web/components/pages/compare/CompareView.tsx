@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Compare players — parity with app/views/3_Compare.py.
+ * Compare players page.
  * URL state: optional ?players=<id1,id2,id3> and ?format=<FormatName>.
  * Up to three players, group-indexed radar, head to head table, cards.
  */
@@ -40,7 +40,7 @@ function isFormatName(value: string | null): value is FormatName {
   return value !== null && (FORMATS as readonly string[]).includes(value);
 }
 
-/** "Virat Kohli" → "Kohli" (mirrors _surname in the Streamlit view). */
+/** "Virat Kohli" → "Kohli" (surname only). */
 function surname(name: string): string {
   const parts = String(name).trim().split(/\s+/);
   return parts.length > 0 ? parts[parts.length - 1] : String(name);

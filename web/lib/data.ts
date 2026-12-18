@@ -1,10 +1,10 @@
 /**
- * Data API — faithful port of app/utils/data.py to TypeScript.
+ * Data API for the CricScope web app.
  *
- * Every function mirrors the Python implementation: same SQL (adapted only
- * where the export script pre-materialized fact_delivery dependencies), same
- * returned keys (snake_case), same rounding/null behavior. All data comes from
- * the DuckDB-WASM engine in ./db.ts (never demo data).
+ * Every function runs SQL against DuckDB-WASM (adapted only where the export
+ * script pre-materializes fact_delivery dependencies), returns snake_case
+ * keys and applies consistent rounding/null behavior. All data comes from
+ * the engine in ./db.ts (never demo data).
  */
 
 import { query, queryOne } from "./db";
@@ -41,10 +41,10 @@ import type {
 } from "./types";
 
 /* ------------------------------------------------------------------ */
-/* Python helper equivalents                                          */
+/* Value coercion helpers                                             */
 /* ------------------------------------------------------------------ */
 
-/** data.py _int(): int(value or 0) with TypeError/ValueError → 0. */
+/** Coerce a value to an integer; invalid or missing values become 0. */
 export function toInt(value: unknown): number {
   if (value === null || value === undefined || value === false) return 0;
   const n = typeof value === "number" ? value : Number(value);
@@ -52,8 +52,7 @@ export function toInt(value: unknown): number {
   return Math.trunc(n);
 }
 
-/** data.py _float(): float(value or 0.0); NaN/None → 0.0 (deviation: Python
- * keeps pandas NaN truthy and can return NaN — the web layer returns 0.0). */
+/** Coerce a value to a finite float; invalid or missing values become 0. */
 export function toFloat(value: unknown): number {
   if (value === null || value === undefined || value === false) return 0;
   const n = typeof value === "number" ? value : Number(value);
@@ -97,7 +96,7 @@ export function pyRound(value: number, digits: number): number {
   return negative ? -result : result;
 }
 
-/** data.py _score_text(): None/0 → "—", else str(int(value)). */
+/** Return "—" for null or zero, else the integer as text. */
 function scoreText(value: unknown): string {
   if (value === null || value === undefined) return "—";
   const score = toInt(value);
@@ -113,7 +112,7 @@ function pyTitle(text: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3600s memoization (mirrors @st.cache_data; outputs are JSON-safe)  */
+/* 3600s memoization (query outputs are JSON-safe)                     */
 /* ------------------------------------------------------------------ */
 
 const CACHE_TTL_MS = 3600_000;
@@ -132,7 +131,7 @@ async function memo<T>(key: string, fn: () => Promise<T>): Promise<T> {
 }
 
 /* ------------------------------------------------------------------ */
-/* _summary() and friends                                             */
+/* Summary helpers                                                     */
 /* ------------------------------------------------------------------ */
 
 function inferKind(row: Row): string {
@@ -252,7 +251,7 @@ function soFilter(column: string, includeSuperOver: boolean): string {
 /* Public player APIs                                                 */
 /* ------------------------------------------------------------------ */
 
-/** Top 250 players by matches (data.py list_players). */
+/** Top 250 players by matches. */
 export async function listPlayers(): Promise<PlayerSummary[]> {
   return memo("list_players", async () => {
     const rows = await query<Row>(
@@ -262,7 +261,7 @@ export async function listPlayers(): Promise<PlayerSummary[]> {
   });
 }
 
-/** data.py search_players(): LIKE on dim_player name/unique_name, limit 20.
+/** Search dim_player name and unique_name, limit 20.
  * Empty query → first 20 of list_players(). */
 export async function searchPlayers(queryText: string): Promise<PlayerSummary[]> {
   const q = (queryText || "").trim();
@@ -526,7 +525,7 @@ async function recentBowling(
   }));
 }
 
-/** data.py _format_profile(): one format slice of a player's career. */
+/** One format slice of a player's career. */
 async function formatProfile(
   playerId: string,
   formatName: string,
@@ -569,7 +568,7 @@ async function formatProfile(
   };
 }
 
-/** data.py get_player(): summary + All-T20s base split + all format splits. */
+/** Player summary + All-T20s base split + all format splits. */
 export async function getPlayer(
   playerId: string | null,
   includeSuperOver = false
@@ -591,7 +590,7 @@ export async function getPlayer(
   });
 }
 
-/** data.py get_player_split(): profile merged with one format split. */
+/** Profile merged with one format split. */
 export function getPlayerSplit(
   player: PlayerProfile,
   formatName = "All T20s"
@@ -608,7 +607,7 @@ export const getPlayerSplitFromProfile = getPlayerSplit;
 /* Leaderboard                                                        */
 /* ------------------------------------------------------------------ */
 
-/** data.py get_leaderboard(): metric ∈ Runs|Average|Strike rate|Wickets.
+/** Leaderboard for Runs, Average, Strike rate or Wickets.
  * Unknown metric falls back to the Runs ordering (Python raises KeyError). */
 export async function getLeaderboard(
   metric = "Runs",
@@ -666,7 +665,7 @@ export async function getLeaderboard(
 /* Teams                                                              */
 /* ------------------------------------------------------------------ */
 
-/** data.py list_teams(). */
+/** All teams ordered by matches. */
 export async function listTeams(): Promise<TeamRow[]> {
   return memo("teams", () =>
     query<TeamRow>("SELECT * FROM v_team_summary ORDER BY matches DESC, team_id ASC")
@@ -688,7 +687,7 @@ async function teamAliases(teamId: string): Promise<string[]> {
   return rows.map((row) => row.team);
 }
 
-/** data.py get_team(): summary + top batters/bowlers + recent matches. */
+/** Team summary + top batters/bowlers + recent matches. */
 export async function getTeam(teamId: string): Promise<TeamDetail | null> {
   return memo(`team:${teamId}`, async () => {
     const teamSummary = await queryOne<Row>(
@@ -754,7 +753,7 @@ export async function getTeam(teamId: string): Promise<TeamDetail | null> {
 /* Matches                                                            */
 /* ------------------------------------------------------------------ */
 
-/** data.py list_matches(): league filter + ILIKE search, newest first. */
+/** Matches with league filter + ILIKE search, newest first. */
 export async function listMatches(
   league: string | null = null,
   queryText = "",
@@ -789,8 +788,8 @@ export async function listMatches(
   });
 }
 
-/** data.py get_match(): scorecard with wickets (pre-joined in fact_wicket
- * parquet) and partnerships (precomputed v_match_partnerships). */
+/** Scorecard with wickets (pre-joined in fact_wicket parquet) and
+ * partnerships (precomputed v_match_partnerships). */
 export async function getMatch(matchId: string): Promise<MatchDetail | null> {
   return memo(`match:${matchId}`, async () => {
     const matchSummary = await queryOne<Row>(
@@ -881,7 +880,7 @@ function tournamentWhere(
   ];
 }
 
-/** data.py list_tournaments(): curated presets that actually have matches. */
+/** Curated tournament presets that actually have matches. */
 export async function listTournaments(): Promise<TournamentSummary[]> {
   return memo("tournaments", async () => {
     const available: TournamentSummary[] = [];
@@ -909,9 +908,8 @@ export async function listTournaments(): Promise<TournamentSummary[]> {
   });
 }
 
-/** data.py get_tournament(): scoring, outcomes, standings, venues, phases,
- * matches. Phases come from the pre-aggregated agg_match_phase snapshot
- * (original SQL grouped fact_delivery directly). */
+/** Tournament scoring, outcomes, standings, venues, phases and matches.
+ * Phases come from the pre-aggregated agg_match_phase snapshot. */
 export async function getTournament(
   key: string
 ): Promise<TournamentDetail | null> {
@@ -1120,9 +1118,8 @@ export async function getTournament(
       [...params, ...params]
     );
 
-    // Adapted from data.py: original grouped fact_delivery directly; the web
-    // layer reads the pre-aggregated agg_match_phase snapshot (super_over =
-    // false baked in at export time).
+    // Read the pre-aggregated agg_match_phase snapshot (super_over = false
+    // baked in at export time).
     const phases = await query<PhaseRow>(
       `
         SELECT phase,
@@ -1202,7 +1199,7 @@ export async function getTournament(
 /* Status                                                             */
 /* ------------------------------------------------------------------ */
 
-/** data.py data_status() minus the local filesystem db_path (web-safe). */
+/** Data status without any local filesystem path (web-safe). */
 export async function dataStatus(): Promise<DataStatus> {
   return memo("status", async () => {
     let meta: Partial<DataStatus> & Record<string, unknown>;

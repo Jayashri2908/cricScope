@@ -1,9 +1,8 @@
 "use client";
 
 /**
- * Page-local recharts kit for the player profile — mirrors the Plotly charts
- * of app/views/1_Player_Profile.py (Option C dark palette, value labels,
- * lime average line, lime/pink result coloring).
+ * Page-local recharts kit for the player profile (Option C dark palette,
+ * value labels, lime average line, lime/pink result coloring).
  */
 
 import { useReducedMotion } from "@/components/hooks";
@@ -47,7 +46,7 @@ function lerpHex(a: string, b: string, t: number): string {
   return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Three stop colorscale, like the Plotly [[blue],[cyan],[lime]] ramps. */
+/** Three stop colorscale (blue, cyan, lime). */
 function ramp(value: number, max: number, stops: [string, string, string]): string {
   const t = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   return t < 0.5 ? lerpHex(stops[0], stops[1], t * 2) : lerpHex(stops[1], stops[2], (t - 0.5) * 2);
@@ -349,7 +348,7 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
   );
 }
 
-/** Legend rows with counts and share of total, mirroring the Plotly legend. */
+/** Legend rows with counts and share of total. */
 export function DonutLegend({ slices }: { slices: DonutSlice[] }) {
   const total = slices.reduce((a, s) => a + s.value, 0) || 1;
   return (

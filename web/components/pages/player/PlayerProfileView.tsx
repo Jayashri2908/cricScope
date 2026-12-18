@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Player profile — full parity with app/views/1_Player_Profile.py.
+ * Player profile page.
  * URL state: ?player=<id> (default ba607b88), optional ?format=<FormatName>
  * and ?so=1. All control changes rewrite the query with router.replace.
  */
@@ -91,7 +91,7 @@ function InfoNote({ children }: { children: React.ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* KPI definitions — identical to the Streamlit view, per kind         */
+/* KPI definitions per player kind                                      */
 /* ------------------------------------------------------------------ */
 
 function battingKpis(split: PlayerSplit): { primary: StatCardProps[]; secondary: StatCardProps[] } {

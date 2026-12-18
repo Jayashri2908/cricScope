@@ -9,7 +9,7 @@ import { PlayerAvatar } from "../PlayerAvatar";
 import { EmptyState, ErrorState, Skeleton, SkeletonLines } from "../States";
 import { useData } from "../hooks";
 
-/** Spotlight card for the hero — Virat Kohli, faithful to the Streamlit view. */
+/** Spotlight card for the hero featuring Virat Kohli. */
 export function SpotlightCard() {
   const { data, loading, error, reload } = useData(() => getPlayer("ba607b88"), []);
 

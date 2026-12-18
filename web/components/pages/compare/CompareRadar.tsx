@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Group-indexed radar for the compare page, mirroring _indexed() in
- * app/views/3_Compare.py: each metric is scaled to the selected group (100 =
- * group best) and economy is inverted because lower is better.
+ * Group-indexed radar for the compare page: each metric is scaled to the
+ * selected group (100 = group best) and economy is inverted because lower is
+ * better.
  */
 
 import { useReducedMotion } from "@/components/hooks";

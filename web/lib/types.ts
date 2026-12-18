@@ -1,9 +1,8 @@
-/** Response types for the data API. Keys are snake_case, identical to the
- * Python dicts produced by app/utils/data.py. */
+/** Response types for the data API. All keys are snake_case. */
 
 export type Row = Record<string, unknown>;
 
-/** Player card produced by data.py _summary(). */
+/** Player summary card. */
 export interface PlayerSummary {
   id: string;
   name: string;
@@ -56,7 +55,7 @@ export interface RecentBowling {
   date: string;
 }
 
-/** data.py _format_profile() row (one per format). */
+/** Per-format career split. */
 export interface FormatSplit {
   id: string;
   format: string;

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Leaderboards — parity with app/views/2_Leaderboards.py.
+ * Leaderboards page.
  * URL state: optional ?metric=<Runs|Average|Strike rate|Wickets>.
  */
 

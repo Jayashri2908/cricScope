@@ -172,7 +172,7 @@ async function createConnection(): Promise<AsyncDuckDBConnectionLike> {
       }
     }
 
-    // Views with the exact Python table names so SQL ported from data.py runs
+    // Views with the exact table names used by the data layer SQL
     // verbatim.
     for (const name of PARQUET_FILES) {
       try {

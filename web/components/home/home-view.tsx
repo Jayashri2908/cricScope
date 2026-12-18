@@ -10,7 +10,7 @@ import { FeatureGrid } from "./feature-grid";
 import { Closing } from "./closing";
 
 /**
- * Home — faithful port of app/views/0_Home.py.
+ * Home page.
  * DataGate initialises the DuckDB-WASM runtime once; each section below
  * fetches its own slice with its own skeleton and error state.
  */
