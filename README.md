@@ -1,4 +1,4 @@
-# CricScope — T20 Player Intelligence
+# CricScope - T20 Player Intelligence
 
 A ball-by-ball analytics app for men's T20 internationals and five franchise leagues: the IPL, BBL, CPL, SA20 and ILT20.
 
@@ -12,7 +12,7 @@ The app answers questions like:
 
 ## Status
 
-**Phases 0-7 built; Phase 6 publish-to-web still pending.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 48/48 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 29 Power BI Parquet marts (including the team-level `fact_team_match` mart) are built. The primary app is a statically exported Next.js app in `web/` deployed on Vercel at <https://cricscope.vercel.app> with all eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - reading Parquet snapshots exported from `data/processed/t20.duckdb` through DuckDB-WASM in the browser. The original Option C Streamlit app in `app/` remains available for local use and Streamlit Community Cloud, with a clearly labelled demo fallback if the database is absent. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `NEXT_PUBLIC_PBI_EMBED_URL` (web) or `PBI_EMBED_URL` (Streamlit). The Power BI companion (4-page `CricScope.pbip` report and 10-table semantic model with 36 DAX measures) is versioned in `powerbi/`; publishing it to the web is the remaining Phase 6 step.
+**Phases 0-7 built; Phase 6 publish-to-web embed pending.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 48/48 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 29 Power BI Parquet marts (including the team-level `fact_team_match` mart) are built. The app is a statically exported Next.js app in `web/`, live on Vercel at <https://cricscope.vercel.app>, with all eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - reading Parquet snapshots exported from `data/processed/t20.duckdb` through DuckDB-WASM in the browser. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `NEXT_PUBLIC_PBI_EMBED_URL`. The Power BI companion (4-page `CricScope.pbip` report and 10-table semantic model with 36 DAX measures) is versioned in `powerbi/`; publishing it to the web is the remaining Phase 6 step.
 
 ## Data source
 
@@ -28,26 +28,20 @@ The app answers questions like:
 |---|---|
 | Pipeline | Python 3.13, requests, pandas, PyArrow, DuckDB |
 | Storage | DuckDB + Parquet |
-| App (web) | Next.js 16 (static export), React 19, TypeScript, DuckDB-WASM, Recharts |
-| App (legacy) | Streamlit + Plotly |
+| App | Next.js 16 (static export), React 19, TypeScript, DuckDB-WASM, Recharts |
 | BI companion | Power BI model documented in `powerbi/`, native Tournament Report in the app |
-| Tests | pytest, TypeScript parity check |
-| Deployment | Vercel (Next.js static export in `web/`); Streamlit Community Cloud legacy |
+| Tests | pytest, TypeScript typecheck, Next.js static build |
+| Deployment | Vercel (Next.js static export in `web/`) |
 
 ## Repository layout
 
 ```
 t20-player-intelligence/
-├── app/                  # Streamlit app (legacy Option C shell)
-│   ├── Home.py
-│   ├── views/            # page scripts used by st.navigation
-│   ├── components/
-│   └── utils/
 ├── web/                  # Next.js app deployed on Vercel (App Router, static export)
 │   ├── app/              # routes: /, /player, /leaderboards, /compare, /scorecard, /teams, /tournament, /about
 │   ├── components/       # shared UI and page components
-│   ├── lib/              # DuckDB-WASM engine, TypeScript port of app/utils/data.py, constants, types
-│   ├── scripts/          # export_web_data.py, verify_parity.py
+│   ├── lib/              # DuckDB-WASM engine, TypeScript data layer, constants, types
+│   ├── scripts/          # export_web_data.py
 │   └── public/           # generated Parquet snapshots + WASM assets (gitignored)
 ├── pipeline/             # download, parse, aggregate, validate
 ├── data/
@@ -85,15 +79,14 @@ python -m pipeline.validate_aggregate
 
 See [`docs/data_sources.md`](docs/data_sources.md), [`docs/data_dictionary.md`](docs/data_dictionary.md), and [`docs/validation_report.md`](docs/validation_report.md).
 
-Run the app:
+Run the tests:
 
 ```powershell
-streamlit run app/Home.py
+python -m pytest -q
+python -m ruff check pipeline tests web/scripts
 ```
 
-The app opens at <http://localhost:8501>. It reads the live DuckDB analytics layer built by the pipeline; if `data/processed/t20.duckdb` is missing it falls back to a labelled demo dataset.
-
-Run the Next.js web app (primary):
+Run the web app:
 
 ```powershell
 .\.venv\Scripts\python.exe web\scripts\export_web_data.py
@@ -102,13 +95,11 @@ npm install
 npm run dev
 ```
 
-The web app opens at <http://localhost:3000>. The export script writes Parquet snapshots and DuckDB-WASM assets into `web/public/` from `data/processed/t20.duckdb`; those generated files are gitignored. See [`web/README.md`](web/README.md) for routes, architecture and the parity check.
+The app opens at <http://localhost:3000>. The export script writes Parquet snapshots and DuckDB-WASM assets into `web/public/` from `data/processed/t20.duckdb`; those generated files are gitignored. See [`web/README.md`](web/README.md) for routes, architecture and local development.
 
 ## Deployment
 
-The primary deployment is the Next.js app in `web/` on Vercel at <https://cricscope.vercel.app>. It is a statically exported site; the browser runs DuckDB-WASM over the generated Parquet snapshots, so no server database or token is needed and the repository can stay private. Because the snapshots and WASM assets are gitignored, run `web/scripts/export_web_data.py` and deploy with `vercel --prod --yes` from `web/`; see [`web/README.md`](web/README.md) and [`docs/deployment.md`](docs/deployment.md) for the exact steps.
-
-The Streamlit app remains deployable on Streamlit Community Cloud from `main` with entry point `app/Home.py`. Because the DuckDB database is gitignored, it downloads a gzipped snapshot from this repository's GitHub Release (`data-snapshot-2026-12-16`) on first start, verifies its SHA-256 and caches the connection for the process. Configure the snapshot URL (and read-only token for this private repo) in app secrets; see [`docs/deployment.md`](docs/deployment.md) for the legacy settings, secrets and snapshot refresh steps.
+The app is deployed on Vercel at <https://cricscope.vercel.app>. It is a statically exported Next.js site; the browser runs DuckDB-WASM over the generated Parquet snapshots, so no server database or token is needed and the repository can stay private. Because the snapshots and WASM assets are gitignored, run `web/scripts/export_web_data.py` locally and deploy with `vercel --prod --yes` from `web/`; see [`web/README.md`](web/README.md) and [`docs/deployment.md`](docs/deployment.md) for the exact steps and environment variables.
 
 ## Roadmap
 
@@ -118,18 +109,18 @@ The Streamlit app remains deployable on Streamlit Community Cloud from `main` wi
 | 1 | Cricsheet download pipeline ✅ |
 | 2 | Ball-by-ball parser + scoring tests ✅ |
 | 3 | Aggregations, dimensions, DuckDB + Power BI marts ✅ |
-| 4 | Streamlit MVP: home, player profile, leaderboards ✅ |
+| 4 | Web app MVP: home, player profile, leaderboards ✅ |
 | 5 | Compare players, scorecards, teams, polish ✅ |
-| 6 | Power BI companion report + embedding — 4-page PBIP report and semantic model built ✅; publish-to-web embed pending |
+| 6 | Power BI companion report + embedding - 4-page PBIP report and semantic model built ✅; publish-to-web embed pending |
 | 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) ✅ |
 | 8 | Advanced analytics (optional) |
-| 9 | Deployment and portfolio packaging - Vercel Next.js deployment built; Streamlit Community Cloud snapshot bootstrap legacy |
+| 9 | Deployment and portfolio packaging - Vercel Next.js deployment live ✅ |
 
 The full phase plan is in [`docs/plan.md`](docs/plan.md).
 
 ## Design direction
 
-**Option C — Modern Sports Analytics** (selected 2026-12-04): dark canvas, glass surfaces, cyan/lime accents, Space Grotesk headings, phase radar and percentile visuals. The five options and interactive previews are in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/). The choice applies to both Streamlit and the Power BI companion.
+**Option C - Modern Sports Analytics** (selected 2026-12-04): dark canvas, glass surfaces, cyan/lime accents, Geist type with Geist Mono numerals, phase radar and percentile visuals. The five options and interactive previews are in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/). The choice applies to both the Next.js app and the Power BI companion.
 
 ## Legacy files
 

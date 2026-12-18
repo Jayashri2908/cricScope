@@ -1,6 +1,6 @@
 # UI Design Options
 
-> **Selected:** **Option C — Modern Sports Analytics** (2026-12-04). The Streamlit app and the Power BI companion use this direction. B + A remains the fallback if dense tables need a lighter treatment.
+> **Selected:** **Option C — Modern Sports Analytics** (2026-12-04). The Next.js web app and the Power BI companion use this direction. B + A remains the fallback if dense tables need a lighter treatment.
 
 The app is a cricket analytics product, not a generic dashboard. The design must make dense stats easy to scan, work on mobile, and still look distinctive enough for a portfolio.
 
@@ -41,7 +41,7 @@ These are static design mockups, not the final app. Sample numbers are illustrat
 
 **Signature components:** scorecard cards, team-vs-team header, gold divider, "Player of the Match" ribbon, large result typography.
 
-**Streamlit theme sketch:**
+**App theme sketch:**
 
 ```toml
 [theme]
@@ -77,7 +77,7 @@ font = "sans serif"
 
 **Signature components:** sticky search, compact stat tables, red active tab, form chips (W / L / NR), recent-innings table.
 
-**Streamlit theme sketch:**
+**App theme sketch:**
 
 ```toml
 [theme]
@@ -126,7 +126,7 @@ font = "sans serif"
 
 ## Option C — Modern Sports Analytics
 
-**Status: Selected.** The app uses this direction: dark canvas, glass cards, cyan/lime accents, Space Grotesk headings, radar and phase visuals, and a dark Plotly theme.
+**Status: Selected.** The app uses this direction: dark canvas, glass cards, cyan/lime accents, Space Grotesk headings, radar and phase visuals, and a dark chart theme.
 
 **Mood:** Data product, dark, high-performance.
 
@@ -142,9 +142,9 @@ font = "sans serif"
 
 **Layout:** Dark canvas, glass cards, gradient hero, sticky filter rail. Uses radar charts, heatmaps, phase bars, and comparison overlays. The player profile feels like a scouting product.
 
-**Signature components:** radar comparison, phase heatmap, percentile bars, gradient KPI cards, dark Plotly theme.
+**Signature components:** radar comparison, phase heatmap, percentile bars, gradient KPI cards, dark chart theme.
 
-**Streamlit theme sketch:**
+**App theme sketch:**
 
 ```toml
 [theme]
@@ -181,7 +181,7 @@ font = "sans serif"
 
 **Signature components:** serif headlines, drop caps, "story of the season" cards, large numbers with short captions.
 
-**Streamlit theme sketch:**
+**App theme sketch:**
 
 ```toml
 [theme]
@@ -215,7 +215,7 @@ font = "serif"
 
 **Selected: Option C — Modern Sports Analytics.**
 
-The user selected C for maximum portfolio impact and a distinctive scouting-product feel. The app therefore leads with dark glass surfaces, cyan/lime accents, phase radars, percentile bars, and a dark Plotly theme. The main trade-off is readability and more CSS work; tables will stay high-contrast and the dense leaderboard views will borrow B's compact spacing.
+The user selected C for maximum portfolio impact and a distinctive scouting-product feel. The app therefore leads with dark glass surfaces, cyan/lime accents, phase radars, percentile bars, and a dark chart theme. The main trade-off is readability and more CSS work; tables will stay high-contrast and the dense leaderboard views will borrow B's compact spacing.
 
 **Fallback:** B + A remains the recommended lighter alternative if the dark treatment proves hard to read on projectors, mobile, or inside the embedded Power BI tab. The visual comparison is in `docs/mockups/index.html`; C is previewed at `docs/mockups/preview.html?theme=c`.
 
@@ -233,6 +233,6 @@ Reply with one of:
 Once you choose, I will:
 
 1. Record the decision in `docs/plan.md`.
-2. Add the Streamlit theme and shared layout components.
+2. Add the dark analytics theme and shared layout components.
 3. Build the Home and Player Profile pages first.
 4. Keep the Power BI report visually aligned in Phase 6.

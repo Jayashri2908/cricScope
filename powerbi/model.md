@@ -31,9 +31,9 @@ another machine requires editing `MartFolder` (or the local CSV location).
 Replacing the absolute `MartFolder` with a relative/parameterised path remains
 a Phase 6/9 follow-up.
 
-> The Streamlit **Tournament Report** tab is built natively from DuckDB and is
-> the fallback when no report is published to the web; the PBIP is for the
-> companion Power BI experience.
+> The web app's **Tournament Report** Power BI tab is built natively from
+> DuckDB and is the fallback when no report is published to the web; the PBIP
+> is for the companion Power BI experience.
 
 ## Star schema (as built)
 
@@ -120,5 +120,5 @@ via `fact_innings`), `Dot %` (`dot_balls / legal_balls`).
 The report uses the `CricScopeDark` theme
 (`CricScope.Report/StaticResources/SharedResources/BaseThemes/CricScopeDark.json`).
 Publishing to the Power BI Service and enabling **Publish to web** is still
-pending; once published, set `PBI_EMBED_URL` and `app/views/6_Tournament.py`
-renders the report in an iframe.
+pending; once published, set `NEXT_PUBLIC_PBI_EMBED_URL` and the Tournament
+Report Power BI tab renders the report in an iframe.

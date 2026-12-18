@@ -10,8 +10,8 @@ The Vercel-native edition of CricScope, live at <https://cricscope.vercel.app>. 
 ## How it works
 
 1. `web/scripts/export_web_data.py` reads `data/processed/t20.duckdb` and writes Parquet snapshots to `web/public/data/`. It also copies the DuckDB-WASM engine files to `web/public/duckdb/`.
-2. `web/lib/db.ts` boots DuckDB-WASM in the browser and registers each Parquet file as a view with the same name as the Python data layer's tables and views.
-3. `web/lib/data.ts` is a TypeScript port of `app/utils/data.py`. It mirrors the SQL, returned keys (snake_case) and rounding behavior of the Streamlit app.
+2. `web/lib/db.ts` boots DuckDB-WASM in the browser and registers each Parquet file as a view with the same name as the exported table.
+3. `web/lib/data.ts` holds the typed data API. It queries those views and returns snake_case keys with consistent rounding and null handling.
 4. Pages are statically exported HTML that load data in the browser. No server or runtime database is required.
 
 Generated assets are not committed:
@@ -53,9 +53,6 @@ cd ..
 
 # 2. Export Parquet snapshots and DuckDB-WASM assets
 .\.venv\Scripts\python.exe web\scripts\export_web_data.py
-
-# 3. Optional: verify the snapshots match the Python data layer
-.\.venv\Scripts\python.exe web\scripts\verify_parity.py
 ```
 
 The export produces 19 Parquet files plus `meta.json` in `web/public/data/` and copies `duckdb-eh.wasm` and `duckdb-browser-eh.worker.js` into `web/public/duckdb/`.
@@ -116,7 +113,6 @@ The `meta.json` counts shown on the Home and About pages come from this export.
 
 ## Verification
 
-- `web/scripts/verify_parity.py` compares every data function in `app/utils/data.py` against the Parquet-backed snapshots and checks the three precomputed tables (`fact_wicket`, `v_match_partnerships`, `agg_match_phase`).
 - `npm run typecheck` checks the TypeScript data layer and pages.
 - `npm run build` verifies the static export.
 
@@ -124,4 +120,3 @@ The `meta.json` counts shown on the Home and About pages come from this export.
 
 - Career views are regulation-only by default. The player profile can include Super Over stats with the on-page toggle, matching the `*_with_super_over` views.
 - Ties (`outcome_type = 'tie'`) are counted as decided results, separate from no results.
-- The legacy Streamlit app remains in `app/` for reference and local use.

@@ -29,7 +29,7 @@ python -m pipeline.aggregate
 python -m pipeline.validate_aggregate
 ```
 
-The final database is `data/processed/t20.duckdb`; `pipeline.aggregate` also exports pre-aggregated Parquet marts (no ball-by-ball delivery fact by default) to `powerbi/marts/`. Deployment will use a pre-aggregated copy so raw ball-by-ball data is not shipped to Streamlit Community Cloud.
+The final database is `data/processed/t20.duckdb`; `pipeline.aggregate` also exports pre-aggregated Parquet marts (no ball-by-ball delivery fact by default) to `powerbi/marts/`. The web app ships Parquet snapshots generated from this database by `web/scripts/export_web_data.py` into `web/public/data/`.
 
 ## Rules
 

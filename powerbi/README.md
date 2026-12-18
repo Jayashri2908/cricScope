@@ -43,15 +43,16 @@ Power BI Desktop. To rebuild from scratch:
 
 ## Embedding
 
-Set the environment variable before starting Streamlit:
+Set the environment variable before starting or building the web app:
 
 ```powershell
-$env:PBI_EMBED_URL = "https://app.powerbi.com/view?r=..."
-.\.venv\Scripts\streamlit.exe run app\Home.py
+$env:NEXT_PUBLIC_PBI_EMBED_URL = "https://app.powerbi.com/view?r=..."
+cd web
+npm run dev
 ```
 
-`app/views/6_Tournament.py` renders the report in a 900px iframe. If the variable is
-unset, the tab shows the native fallback and a download link for the legacy PBIX.
+The Tournament Report Power BI tab renders the report in a responsive iframe. If the variable is
+unset, the tab shows the native fallback.
 
 ## Files
 
