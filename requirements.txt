@@ -3,10 +3,6 @@ pandas>=2.2
 pyarrow>=18.0
 duckdb>=1.1
 
-# App
-streamlit>=1.49
-plotly>=5.24
-
 # Pipeline
 requests>=2.32
 
