@@ -803,6 +803,11 @@ a.feature-tile:hover,
   font-family: var(--font-mono);
 }
 
+.chart-tip-sub {
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Skeletons / loading — shaped like the real layout                   */
 /* ------------------------------------------------------------------ */

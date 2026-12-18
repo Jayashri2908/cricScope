@@ -20,6 +20,7 @@ import {
   toDonutSlices,
 } from "@/components/pages/player/charts";
 import { PlayerSkeleton } from "@/components/pages/player/PlayerSkeleton";
+import { FormTab, MatchupsTab, VenuesTab } from "@/components/pages/player/analysis-tabs";
 import styles from "@/components/pages/player/player.module.css";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
@@ -522,6 +523,9 @@ function PlayerProfileInner() {
         <Tabs
           tabs={[
             { id: "overview", label: "Overview" },
+            { id: "form", label: "Form" },
+            { id: "venues", label: "Venues" },
+            { id: "matchups", label: "Matchups" },
             { id: "batting", label: "Batting" },
             { id: "bowling", label: "Bowling" },
             { id: "fielding", label: "Fielding" },
@@ -534,6 +538,36 @@ function PlayerProfileInner() {
         <div className="stack-24" style={{ paddingTop: 24 }} role="tabpanel" aria-label={tab} tabIndex={0}>
           {tab === "overview" ? (
             <OverviewTab split={split} pureBowler={pureBowler} isBatting={isBatting} />
+          ) : null}
+          {tab === "form" ? (
+            <FormTab
+              playerId={profile.id}
+              playerName={profile.name}
+              formatName={format}
+              includeSuperOver={soParam}
+              isBatting={isBatting}
+              isBowling={isBowling}
+            />
+          ) : null}
+          {tab === "venues" ? (
+            <VenuesTab
+              playerId={profile.id}
+              playerName={profile.name}
+              formatName={format}
+              includeSuperOver={soParam}
+              isBatting={isBatting}
+              isBowling={isBowling}
+            />
+          ) : null}
+          {tab === "matchups" ? (
+            <MatchupsTab
+              playerId={profile.id}
+              playerName={profile.name}
+              formatName={format}
+              includeSuperOver={soParam}
+              isBatting={isBatting}
+              isBowling={isBowling}
+            />
           ) : null}
           {tab === "batting" ? <BattingTab split={split} enabled={isBatting} /> : null}
           {tab === "bowling" ? <BowlingTab split={split} enabled={isBowling} /> : null}

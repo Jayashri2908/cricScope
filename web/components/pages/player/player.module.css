@@ -165,6 +165,10 @@
   gap: 16px;
 }
 
+.chartGrid > * {
+  min-width: 0;
+}
+
 .miniInfo {
   display: flex;
   gap: 12px;
@@ -207,6 +211,6 @@
   }
 
   .chartGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
