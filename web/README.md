@@ -27,7 +27,7 @@ Generated assets are not committed:
 | Route | Page |
 | --- | --- |
 | `/` | Home: live status, player search, spotlight, featured players, run leaders |
-| `/player?player=<id>` | Player profile: format splits, Super Over toggle, season and phase charts, recent form |
+| `/player?player=<id>` | Player profile: format splits, Super Over toggle, season and phase charts, recent form, rolling form curves, venue splits and matchups |
 | `/leaderboards?metric=<metric>` | Leaderboards: Runs, Average, Strike rate, Wickets |
 | `/compare?players=<id,id,id>` | Compare players: indexed radar and head to head table |
 | `/scorecard?match=<match_id>` | Match scorecard: innings, batting, bowling, fall of wickets, partnerships |
@@ -55,7 +55,7 @@ cd ..
 .\.venv\Scripts\python.exe web\scripts\export_web_data.py
 ```
 
-The export produces 19 Parquet files plus `meta.json` in `web/public/data/` and copies `duckdb-eh.wasm` and `duckdb-browser-eh.worker.js` into `web/public/duckdb/`.
+The export produces 20 Parquet files plus `meta.json` in `web/public/data/` and copies `duckdb-eh.wasm` and `duckdb-browser-eh.worker.js` into `web/public/duckdb/`. The pre-aggregated snapshots `fact_wicket`, `v_match_partnerships`, `agg_match_phase` and `agg_matchup` keep scorecards, partnerships, tournament phases and batter-vs-bowler matchups fast without shipping the 1.44M-row delivery table.
 
 ## Local development
 

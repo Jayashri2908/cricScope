@@ -66,7 +66,7 @@ data/processed/t20.duckdb
 ### Performance strategy
 
 - Keep `fact_delivery` for validation and advanced analysis; profile pages query aggregates.
-- Pre-compute `fact_wicket`, `v_match_partnerships` and `agg_match_phase` in the web export.
+- Pre-compute `fact_wicket`, `v_match_partnerships`, `agg_match_phase` and `agg_matchup` in the web export.
 - Batch player summaries and cache lookups in the web data layer.
 - Export Parquet snapshots and DuckDB-WASM assets locally; the Vercel CLI uploads them with the static site.
 
@@ -90,7 +90,7 @@ data/processed/t20.duckdb
 - `v_match_summary`, `v_batting_innings`, `v_bowling_innings`, `v_team_summary`.
 - `v_player_career`, `v_player_career_with_super_over`.
 - `v_player_career_by_league`, `v_player_career_by_league_with_super_over`.
-- `v_match_partnerships`, `agg_match_phase`.
+- `v_match_partnerships`, `agg_match_phase`, `agg_matchup` (batter-vs-bowler head-to-head from `fact_delivery`).
 
 ## 4. Scoring rules and metric definitions
 
@@ -221,9 +221,11 @@ Tournament Report Power BI tab (iframe when `NEXT_PUBLIC_PBI_EMBED_URL` is set; 
 
 BBL, CPL, SA20 and ILT20 added; PSL excluded by request.
 
-### Phase 8 - Advanced analytics (optional)
+### Phase 8 - Advanced analytics ✅
 
-Future work: richer comparisons, projections and saved views.
+Player Profile analytics: rolling form curves (runs, strike rate, wickets, economy), venue
+splits with city-alias merging, and batter-vs-bowler plus by-opponent matchups. Future work:
+projections and saved views.
 
 ### Phase 9 - Deployment and portfolio packaging ✅
 
