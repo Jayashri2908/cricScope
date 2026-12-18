@@ -79,7 +79,7 @@ npx serve out
 
 ## Deployment on Vercel
 
-Static assets in `web/public/data/` and `web/public/duckdb/` are generated locally, so deploy from a machine that has run the export step. Git-based Vercel builds do not have the DuckDB database and will ship an empty dataset.
+Static assets in `web/public/data/` and `web/public/duckdb/` are generated locally, so deploy from a machine that has run the export step. Git-based Vercel builds do not have the DuckDB database and will ship an empty dataset, so the Vercel project's Ignore Command is set to `exit 0`: pushes to GitHub do not create deployments, and production updates always come from the CLI command below run in `web/`.
 
 ```powershell
 cd web

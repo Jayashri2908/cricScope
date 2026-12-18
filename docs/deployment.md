@@ -20,7 +20,9 @@ can stay private.
 Generated assets (`web/public/data/*.parquet`, `web/public/data/meta.json`,
 `web/public/duckdb/*`) are gitignored and must be produced locally before
 deploying. Git-based Vercel builds do not have the DuckDB database and will
-ship an empty dataset unless those files are present.
+ship an empty dataset unless those files are present, so the project's Vercel
+Ignore Command is set to `exit 0`: Git pushes do not create deployments and
+production is updated only with the CLI command below from `web/`.
 
 ```powershell
 # From the repository root, with the Python venv and the database available.

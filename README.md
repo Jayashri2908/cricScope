@@ -99,7 +99,7 @@ The app opens at <http://localhost:3000>. The export script writes Parquet snaps
 
 ## Deployment
 
-The app is deployed on Vercel at <https://cricscope.vercel.app>. It is a statically exported Next.js site; the browser runs DuckDB-WASM over the generated Parquet snapshots, so no server database or token is needed and the repository can stay private. Because the snapshots and WASM assets are gitignored, run `web/scripts/export_web_data.py` locally and deploy with `vercel --prod --yes` from `web/`; see [`web/README.md`](web/README.md) and [`docs/deployment.md`](docs/deployment.md) for the exact steps and environment variables.
+The app is deployed on Vercel at <https://cricscope.vercel.app>. It is a statically exported Next.js site; the browser runs DuckDB-WASM over the generated Parquet snapshots, so no server database or token is needed and the repository can stay private. Because the snapshots and WASM assets are gitignored, run `web/scripts/export_web_data.py` locally and deploy with `vercel --prod --yes` from `web/`; Git pushes are ignored by the Vercel project's Ignore Command so an empty-dataset build cannot replace production. See [`web/README.md`](web/README.md) and [`docs/deployment.md`](docs/deployment.md) for the exact steps and environment variables.
 
 ## Roadmap
 
