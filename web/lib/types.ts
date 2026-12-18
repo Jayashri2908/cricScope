@@ -87,6 +87,129 @@ export interface FormatSplit {
   recent_bowling: RecentBowling[];
 }
 
+/** Chronological innings / spells for the player form curves. */
+export interface FormBattingInnings {
+  match_id: string;
+  date: string;
+  opponent: string | null;
+  venue: string | null;
+  result: string;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  not_out: boolean;
+  strike_rate: number;
+}
+
+export interface FormBowlingSpell {
+  match_id: string;
+  date: string;
+  opponent: string | null;
+  venue: string | null;
+  result: string;
+  wickets: number;
+  runs_conceded: number;
+  legal_balls: number;
+  overs: string;
+  economy: number;
+}
+
+export interface PlayerForm {
+  format: string;
+  batting: FormBattingInnings[];
+  bowling: FormBowlingSpell[];
+}
+
+/** Batting / bowling splits at each venue. */
+export interface BattingVenueSplit {
+  venue: string;
+  city: string | null;
+  innings: number;
+  runs: number;
+  balls: number;
+  dismissals: number;
+  average: number | null;
+  strike_rate: number;
+  high_score: number;
+  fours: number;
+  sixes: number;
+}
+
+export interface BowlingVenueSplit {
+  venue: string;
+  city: string | null;
+  innings: number;
+  wickets: number;
+  runs_conceded: number;
+  balls: number;
+  overs: string;
+  economy: number;
+  average: number | null;
+  strike_rate: number | null;
+  dots: number;
+}
+
+export interface PlayerVenueSplits {
+  format: string;
+  batting: BattingVenueSplit[];
+  bowling: BowlingVenueSplit[];
+}
+
+/** Batter-vs-bowler head-to-head row. In the batting view `balls` are balls
+ * faced and `runs` are runs off the bat; in the bowling view `balls` are legal
+ * balls bowled, `runs` are runs conceded and `wickets` are bowler wickets.
+ * `strike_rate` is runs per 100 balls for batters, balls per wicket for bowlers. */
+export interface MatchupRow {
+  id: string;
+  name: string;
+  matches: number;
+  balls: number;
+  runs: number;
+  wickets: number;
+  average: number | null;
+  strike_rate: number | null;
+  economy: number;
+  dots: number;
+  fours: number;
+  sixes: number;
+}
+
+export interface OpponentBattingSplit {
+  opponent: string;
+  matches: number;
+  innings: number;
+  runs: number;
+  balls: number;
+  dismissals: number;
+  average: number | null;
+  strike_rate: number;
+  high_score: number;
+}
+
+export interface OpponentBowlingSplit {
+  opponent: string;
+  matches: number;
+  innings: number;
+  wickets: number;
+  runs_conceded: number;
+  balls: number;
+  overs: string;
+  economy: number;
+  average: number | null;
+  strike_rate: number | null;
+}
+
+export interface PlayerMatchups {
+  format: string;
+  /** Head-to-head against bowlers (when the player bats). */
+  batting: MatchupRow[];
+  /** Head-to-head against batters (when the player bowls). */
+  bowling: MatchupRow[];
+  batting_opponents: OpponentBattingSplit[];
+  bowling_opponents: OpponentBowlingSplit[];
+}
+
 /** get_player() = PlayerSummary + base FormatSplit + format_splits map. */
 export type PlayerProfile = PlayerSummary &
   FormatSplit & {

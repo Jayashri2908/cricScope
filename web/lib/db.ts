@@ -30,6 +30,7 @@ const PARQUET_FILES = [
   "fact_wicket",
   "v_match_partnerships",
   "agg_match_phase",
+  "agg_matchup",
 ] as const;
 
 /** DATE columns are normalized to Python-pandas style "YYYY-MM-DD 00:00:00". */

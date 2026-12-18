@@ -19,16 +19,26 @@ import {
   type TournamentPreset,
 } from "./constants";
 import type {
+  BattingVenueSplit,
+  BowlingVenueSplit,
   DataStatus,
   FormatSplit,
+  FormBattingInnings,
+  FormBowlingSpell,
   InningsRow,
   LeaderboardRow,
   MatchDetail,
   MatchListRow,
+  MatchupRow,
+  OpponentBattingSplit,
+  OpponentBowlingSplit,
   PhaseRow,
+  PlayerForm,
+  PlayerMatchups,
   PlayerProfile,
   PlayerSplit,
   PlayerSummary,
+  PlayerVenueSplits,
   RecentBatting,
   RecentBowling,
   Row,
@@ -602,6 +612,425 @@ export function getPlayerSplit(
 
 /** Alias kept for UI convenience. */
 export const getPlayerSplitFromProfile = getPlayerSplit;
+
+/* ------------------------------------------------------------------ */
+/* Player analytics: form curves, venue splits, matchups               */
+/* ------------------------------------------------------------------ */
+
+/** Cricket overs notation from legal balls (e.g. 15 balls → "2.3"). */
+export function formatOvers(legalBalls: number): string {
+  const balls = Math.max(0, Math.trunc(legalBalls));
+  return `${Math.floor(balls / 6)}.${balls % 6}`;
+}
+
+/** Rounded ratio, or null when the denominator is zero. */
+function ratioOrNull(numerator: number, denominator: number, digits = 2): number | null {
+  return denominator > 0 ? pyRound(numerator / denominator, digits) : null;
+}
+
+const RESULT_SQL = (alias: string) => `
+  CASE WHEN ${alias}.decided_by = 'tie' THEN 'T'
+       WHEN ${alias}.winner IS NULL THEN 'NR'
+       WHEN ${alias}.winner = ${alias}.team THEN 'W' ELSE 'L' END`;
+
+// Cricsheet venue names sometimes carry the city as a suffix ("..., Bengaluru"
+// vs "..., Bangalore"). Strip the suffix and fold common city aliases so a
+// player's venue splits are not split across alias spellings.
+const CITY_ALIASES: Record<string, string> = {
+  bangalore: "bengaluru",
+  bombay: "mumbai",
+  madras: "chennai",
+  calcutta: "kolkata",
+};
+
+function canonicalCity(city: string): string {
+  const key = city.trim().toLowerCase();
+  return CITY_ALIASES[key] ?? key;
+}
+
+function canonicalVenue(venue: string, city: string | null): string {
+  const parts = venue
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length > 1 && city) {
+    const last = canonicalCity(parts[parts.length - 1]);
+    if (last === canonicalCity(city)) return parts.slice(0, -1).join(", ");
+  }
+  return venue.trim();
+}
+
+/** Chronological batting innings and bowling spells for rolling form curves. */
+export async function getPlayerForm(
+  playerId: string,
+  formatName = "All T20s",
+  includeSuperOver = false
+): Promise<PlayerForm> {
+  return memo(`player_form:${playerId}:${formatName}:${includeSuperOver}`, async () => {
+    const leagueId = LEAGUE_FILTER[formatName] ?? null;
+    const [batExtra, batParams] = leagueExtra("b.league_id", leagueId);
+    const [bowlExtra, bowlParams] = leagueExtra("b.league_id", leagueId);
+
+    const batRows = await query<Row>(
+      `
+        SELECT b.match_id, strftime(b.match_date, '%d %b %Y') AS date,
+               b.opponent, b.venue, b.runs, b.balls_faced, b.fours, b.sixes,
+               b.not_out, b.strike_rate,
+               ${RESULT_SQL("b")} AS result
+        FROM v_batting_innings b
+        WHERE b.player_id = ?${soFilter("b", includeSuperOver)}${batExtra}
+        ORDER BY b.match_date, b.match_id, b.innings_number
+      `,
+      [playerId, ...batParams]
+    );
+    const batting: FormBattingInnings[] = batRows.map((row) => ({
+      match_id: String(row.match_id),
+      date: String(row.date),
+      opponent: row.opponent as string | null,
+      venue: row.venue as string | null,
+      result: String(row.result),
+      runs: toInt(row.runs),
+      balls: toInt(row.balls_faced),
+      fours: toInt(row.fours),
+      sixes: toInt(row.sixes),
+      not_out: Boolean(row.not_out),
+      strike_rate: pyRound(toFloat(row.strike_rate), 1),
+    }));
+
+    const bowlRows = await query<Row>(
+      `
+        SELECT b.match_id, strftime(b.match_date, '%d %b %Y') AS date,
+               b.opponent, b.venue, b.wickets, b.runs_conceded, b.legal_balls,
+               b.overs, b.economy,
+               ${RESULT_SQL("b")} AS result
+        FROM v_bowling_innings b
+        WHERE b.player_id = ?${soFilter("b", includeSuperOver)}${bowlExtra}
+        ORDER BY b.match_date, b.match_id, b.innings_number
+      `,
+      [playerId, ...bowlParams]
+    );
+    const bowling: FormBowlingSpell[] = bowlRows.map((row) => ({
+      match_id: String(row.match_id),
+      date: String(row.date),
+      opponent: row.opponent as string | null,
+      venue: row.venue as string | null,
+      result: String(row.result),
+      wickets: toInt(row.wickets),
+      runs_conceded: toInt(row.runs_conceded),
+      legal_balls: toInt(row.legal_balls),
+      overs: String(row.overs ?? "0"),
+      economy: pyRound(toFloat(row.economy), 2),
+    }));
+
+    return { format: formatName, batting, bowling };
+  });
+}
+
+/** Batting and bowling splits at each venue for one format slice. */
+export async function getPlayerVenueSplits(
+  playerId: string,
+  formatName = "All T20s",
+  includeSuperOver = false
+): Promise<PlayerVenueSplits> {
+  return memo(`player_venues:${playerId}:${formatName}:${includeSuperOver}`, async () => {
+    const leagueId = LEAGUE_FILTER[formatName] ?? null;
+    const [batExtra, batParams] = leagueExtra("b.league_id", leagueId);
+    const [bowlExtra, bowlParams] = leagueExtra("b.league_id", leagueId);
+
+    const batRows = await query<Row>(
+      `
+        SELECT b.venue, max(b.city) AS city,
+               count(*) AS innings, sum(b.runs) AS runs,
+               sum(b.balls_faced) AS balls,
+               count(*) FILTER (WHERE b.is_out) AS dismissals,
+               max(b.runs) AS high_score,
+               sum(b.fours) AS fours, sum(b.sixes) AS sixes
+        FROM v_batting_innings b
+        WHERE b.player_id = ? AND b.venue IS NOT NULL AND b.venue <> ''${soFilter(
+          "b",
+          includeSuperOver
+        )}${batExtra}
+        GROUP BY b.venue
+        ORDER BY innings DESC, runs DESC, b.venue
+      `,
+      [playerId, ...batParams]
+    );
+    const battingByVenue = new Map<string, BattingVenueSplit>();
+    for (const row of batRows) {
+      const runs = toInt(row.runs);
+      const balls = toInt(row.balls);
+      const dismissals = toInt(row.dismissals);
+      const venue = canonicalVenue(
+        String(row.venue),
+        (row.city as string | null) ?? null
+      );
+      const parts = {
+        venue,
+        city: (row.city as string | null) ?? null,
+        innings: toInt(row.innings),
+        runs,
+        balls,
+        dismissals,
+        high_score: toInt(row.high_score),
+        fours: toInt(row.fours),
+        sixes: toInt(row.sixes),
+      };
+      const prev = battingByVenue.get(venue);
+      if (!prev) {
+        battingByVenue.set(venue, {
+          ...parts,
+          average: ratioOrNull(runs, dismissals),
+          strike_rate: ratioOrNull(100 * runs, balls, 2) ?? 0,
+        });
+        continue;
+      }
+      const mergedRuns = prev.runs + runs;
+      const mergedBalls = prev.balls + balls;
+      const mergedDismissals = prev.dismissals + dismissals;
+      battingByVenue.set(venue, {
+        ...prev,
+        city: prev.city ?? parts.city,
+        innings: prev.innings + parts.innings,
+        runs: mergedRuns,
+        balls: mergedBalls,
+        dismissals: mergedDismissals,
+        average: ratioOrNull(mergedRuns, mergedDismissals),
+        strike_rate: ratioOrNull(100 * mergedRuns, mergedBalls, 2) ?? 0,
+        high_score: Math.max(prev.high_score, parts.high_score),
+        fours: prev.fours + parts.fours,
+        sixes: prev.sixes + parts.sixes,
+      });
+    }
+    const batting = Array.from(battingByVenue.values()).sort(
+      (a, b) =>
+        b.innings - a.innings || b.runs - a.runs || a.venue.localeCompare(b.venue)
+    );
+
+    const bowlRows = await query<Row>(
+      `
+        SELECT b.venue, max(b.city) AS city,
+               count(*) AS innings, sum(b.wickets) AS wickets,
+               sum(b.runs_conceded) AS runs_conceded,
+               sum(b.legal_balls) AS balls,
+               sum(b.dot_balls) AS dots
+        FROM v_bowling_innings b
+        WHERE b.player_id = ? AND b.venue IS NOT NULL AND b.venue <> ''${soFilter(
+          "b",
+          includeSuperOver
+        )}${bowlExtra}
+        GROUP BY b.venue
+        ORDER BY innings DESC, wickets DESC, b.venue
+      `,
+      [playerId, ...bowlParams]
+    );
+    const bowlingByVenue = new Map<string, BowlingVenueSplit>();
+    for (const row of bowlRows) {
+      const venue = canonicalVenue(
+        String(row.venue),
+        (row.city as string | null) ?? null
+      );
+      const parts = {
+        venue,
+        city: (row.city as string | null) ?? null,
+        innings: toInt(row.innings),
+        wickets: toInt(row.wickets),
+        runs_conceded: toInt(row.runs_conceded),
+        balls: toInt(row.balls),
+        dots: toInt(row.dots),
+      };
+      const prev = bowlingByVenue.get(venue);
+      if (!prev) {
+        bowlingByVenue.set(venue, {
+          ...parts,
+          overs: formatOvers(parts.balls),
+          economy: ratioOrNull(6 * parts.runs_conceded, parts.balls, 2) ?? 0,
+          average: ratioOrNull(parts.runs_conceded, parts.wickets),
+          strike_rate: ratioOrNull(parts.balls, parts.wickets),
+        });
+        continue;
+      }
+      const mergedWickets = prev.wickets + parts.wickets;
+      const mergedRuns = prev.runs_conceded + parts.runs_conceded;
+      const mergedBalls = prev.balls + parts.balls;
+      bowlingByVenue.set(venue, {
+        ...prev,
+        city: prev.city ?? parts.city,
+        innings: prev.innings + parts.innings,
+        wickets: mergedWickets,
+        runs_conceded: mergedRuns,
+        balls: mergedBalls,
+        dots: prev.dots + parts.dots,
+        overs: formatOvers(mergedBalls),
+        economy: ratioOrNull(6 * mergedRuns, mergedBalls, 2) ?? 0,
+        average: ratioOrNull(mergedRuns, mergedWickets),
+        strike_rate: ratioOrNull(mergedBalls, mergedWickets),
+      });
+    }
+    const bowling = Array.from(bowlingByVenue.values()).sort(
+      (a, b) =>
+        b.innings - a.innings || b.wickets - a.wickets || a.venue.localeCompare(b.venue)
+    );
+
+    return { format: formatName, batting, bowling };
+  });
+}
+
+function matchupRow(row: Row): MatchupRow {
+  const balls = toInt(row.balls);
+  const runs = toInt(row.runs);
+  const wickets = toInt(row.wickets);
+  return {
+    id: String(row.id),
+    name: String(row.name ?? "Unknown"),
+    matches: toInt(row.matches),
+    balls,
+    runs,
+    wickets,
+    average: ratioOrNull(runs, wickets),
+    strike_rate: ratioOrNull(100 * runs, balls),
+    economy: ratioOrNull(6 * runs, balls, 2) ?? 0,
+    dots: toInt(row.dots),
+    fours: toInt(row.fours),
+    sixes: toInt(row.sixes),
+  };
+}
+
+/** Head-to-head batter-vs-bowler records plus splits by opponent team. */
+export async function getPlayerMatchups(
+  playerId: string,
+  formatName = "All T20s",
+  includeSuperOver = false
+): Promise<PlayerMatchups> {
+  return memo(`player_matchups:${playerId}:${formatName}:${includeSuperOver}`, async () => {
+    const leagueId = LEAGUE_FILTER[formatName] ?? null;
+    const [batExtra, batParams] = leagueExtra("b.league_id", leagueId);
+    const [bowlExtra, bowlParams] = leagueExtra("b.league_id", leagueId);
+    const [matchupExtra, matchupParams] = leagueExtra("m.league_id", leagueId);
+    const matchupSo = includeSuperOver ? "" : " AND m.super_over = false";
+
+    // Bowlers this player has faced as a batter. `runs` is runs off the bat.
+    const vsBowlers = await query<Row>(
+      `
+        SELECT m.bowler_id AS id, any_value(m.bowler_name) AS name,
+               sum(m.matches) AS matches, sum(m.balls) AS balls,
+               sum(m.runs) AS runs, sum(m.wickets) AS wickets,
+               sum(m.dots) AS dots, sum(m.fours) AS fours, sum(m.sixes) AS sixes
+        FROM agg_matchup m
+        WHERE m.batter_id = ?${matchupSo}${matchupExtra}
+        GROUP BY m.bowler_id
+        HAVING sum(m.balls) > 0
+        ORDER BY balls DESC, runs DESC, id
+        LIMIT 40
+      `,
+      [playerId, ...matchupParams]
+    );
+
+    // Batters this player has bowled to. Use legal balls / runs conceded so
+    // economy, average and strike rate match official bowling figures.
+    const vsBatters = await query<Row>(
+      `
+        SELECT m.batter_id AS id, any_value(m.batter_name) AS name,
+               sum(m.matches) AS matches, sum(m.legal_balls) AS balls,
+               sum(m.runs_conceded) AS runs, sum(m.wickets) AS wickets,
+               sum(m.dots) AS dots, sum(m.fours) AS fours, sum(m.sixes) AS sixes
+        FROM agg_matchup m
+        WHERE m.bowler_id = ?${matchupSo}${matchupExtra}
+        GROUP BY m.batter_id
+        HAVING sum(m.legal_balls) > 0
+        ORDER BY balls DESC, runs DESC, id
+        LIMIT 40
+      `,
+      [playerId, ...matchupParams]
+    );
+
+    const oppBatRows = await query<Row>(
+      `
+        SELECT b.opponent, count(DISTINCT b.match_id) AS matches,
+               count(*) AS innings, sum(b.runs) AS runs,
+               sum(b.balls_faced) AS balls,
+               count(*) FILTER (WHERE b.is_out) AS dismissals,
+               max(b.runs) AS high_score
+        FROM v_batting_innings b
+        WHERE b.player_id = ? AND b.opponent IS NOT NULL${soFilter(
+          "b",
+          includeSuperOver
+        )}${batExtra}
+        GROUP BY b.opponent
+        ORDER BY runs DESC, b.opponent
+      `,
+      [playerId, ...batParams]
+    );
+    const battingOpponents: OpponentBattingSplit[] = oppBatRows.map((row) => {
+      const runs = toInt(row.runs);
+      const balls = toInt(row.balls);
+      const dismissals = toInt(row.dismissals);
+      return {
+        opponent: String(row.opponent),
+        matches: toInt(row.matches),
+        innings: toInt(row.innings),
+        runs,
+        balls,
+        dismissals,
+        average: ratioOrNull(runs, dismissals),
+        strike_rate: ratioOrNull(100 * runs, balls, 2) ?? 0,
+        high_score: toInt(row.high_score),
+      };
+    });
+
+    const oppBowlRows = await query<Row>(
+      `
+        SELECT b.opponent, count(DISTINCT b.match_id) AS matches,
+               count(*) AS innings, sum(b.wickets) AS wickets,
+               sum(b.runs_conceded) AS runs_conceded,
+               sum(b.legal_balls) AS balls
+        FROM v_bowling_innings b
+        WHERE b.player_id = ? AND b.opponent IS NOT NULL${soFilter(
+          "b",
+          includeSuperOver
+        )}${bowlExtra}
+        GROUP BY b.opponent
+        ORDER BY wickets DESC, runs_conceded ASC, b.opponent
+      `,
+      [playerId, ...bowlParams]
+    );
+    const bowlingOpponents: OpponentBowlingSplit[] = oppBowlRows.map((row) => {
+      const wickets = toInt(row.wickets);
+      const runsConceded = toInt(row.runs_conceded);
+      const balls = toInt(row.balls);
+      return {
+        opponent: String(row.opponent),
+        matches: toInt(row.matches),
+        innings: toInt(row.innings),
+        wickets,
+        runs_conceded: runsConceded,
+        balls,
+        overs: formatOvers(balls),
+        economy: ratioOrNull(6 * runsConceded, balls, 2) ?? 0,
+        average: ratioOrNull(runsConceded, wickets),
+        strike_rate: ratioOrNull(balls, wickets),
+      };
+    });
+
+    return {
+      format: formatName,
+      batting: vsBowlers.map((row) => {
+        const mapped = matchupRow(row);
+        // For batters, "economy" is not shown; keep SR based on balls faced.
+        return { ...mapped, average: ratioOrNull(mapped.runs, mapped.wickets) };
+      }),
+      bowling: vsBatters.map((row) => {
+        const mapped = matchupRow(row);
+        // Bowling strike rate is balls per wicket, not runs per 100 balls.
+        return {
+          ...mapped,
+          strike_rate: ratioOrNull(mapped.balls, mapped.wickets),
+        };
+      }),
+      batting_opponents: battingOpponents,
+      bowling_opponents: bowlingOpponents,
+    };
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* Leaderboard                                                        */

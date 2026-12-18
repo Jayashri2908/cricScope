@@ -67,6 +67,7 @@ ORDER_BY = {
     "fact_wicket": "match_id, innings_number, over_number, ball_in_over, delivery_id",
     "v_match_partnerships": "match_id, innings_number, wicket_no",
     "agg_match_phase": "match_id, phase",
+    "agg_matchup": "batter_id, bowler_id, league_id, super_over",
 }
 
 # get_match() wickets query: fact_wicket joined to fact_delivery on
@@ -107,6 +108,39 @@ SELECT match_id, innings_number, wicket_before + 1 AS wicket_no,
        sum(CASE WHEN is_ball_faced THEN 1 ELSE 0 END) AS balls
 FROM pairs
 GROUP BY match_id, innings_number, wicket_before, p1_id, p2_id
+"""
+
+# Batter-vs-bowler head-to-head aggregated from fact_delivery so the browser
+# can show matchups without shipping the 1.4M-row delivery table. ``balls``
+# counts balls faced (wides excluded, no-balls included), ``legal_balls``
+# drives bowling overs/economy, ``runs`` counts runs off the bat and
+# ``runs_conceded`` charges wides/no-balls to the bowler. ``wickets`` counts
+# bowler-credited dismissals via a DISTINCT delivery set (a delivery can carry
+# more than one wicket row, e.g. bowled + retired hurt).
+AGG_MATCHUP_SQL = """
+WITH bowler_wickets AS (
+    SELECT DISTINCT delivery_id
+    FROM fact_wicket
+    WHERE is_bowler_wicket = true
+)
+SELECT d.batter_id,
+       any_value(d.batter_name) AS batter_name,
+       d.bowler_id,
+       any_value(d.bowler_name) AS bowler_name,
+       d.league_id,
+       d.super_over,
+       count(DISTINCT d.match_id) AS matches,
+       count(*) FILTER (WHERE d.is_ball_faced) AS balls,
+       count(*) FILTER (WHERE d.is_legal_ball) AS legal_balls,
+       sum(d.runs_batter) AS runs,
+       sum(d.bowler_runs) AS runs_conceded,
+       count(w.delivery_id) AS wickets,
+       count(*) FILTER (WHERE d.is_dot_ball) AS dots,
+       count(*) FILTER (WHERE d.is_four) AS fours,
+       count(*) FILTER (WHERE d.is_six) AS sixes
+FROM fact_delivery d
+LEFT JOIN bowler_wickets w ON w.delivery_id = d.delivery_id
+GROUP BY d.batter_id, d.bowler_id, d.league_id, d.super_over
 """
 
 # get_tournament() phase query pre-aggregated per match (delivery-level phase
@@ -198,6 +232,7 @@ def main() -> int:
         written.append(_export(con, "fact_wicket", FACT_WICKET_SQL))
         written.append(_export(con, "v_match_partnerships", PARTNERSHIPS_SQL))
         written.append(_export(con, "agg_match_phase", AGG_MATCH_PHASE_SQL))
+        written.append(_export(con, "agg_matchup", AGG_MATCHUP_SQL))
         written.append(_write_meta(con))
     finally:
         con.close()
