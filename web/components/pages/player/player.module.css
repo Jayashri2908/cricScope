@@ -195,6 +195,18 @@
   white-space: nowrap;
 }
 
+/* Stale profile content while the next player loads */
+.updating {
+  opacity: 0.45;
+  transition: opacity 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .updating {
+    transition: none;
+  }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .heroGrid {

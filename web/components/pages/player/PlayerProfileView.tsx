@@ -256,32 +256,49 @@ function PlayerProfileInner() {
     reload: reloadTop,
   } = useData(loadTopPlayers, []);
 
-  // Profile fetch; unknown ids fall back to the default player.
+  // Profile fetch; unknown ids fall back to the default player. The resolved
+  // request id travels with the data so the URL-normalising effect below never
+  // mistakes a still-loading player for an unknown id and rewrites it back.
   const loadProfile = useCallback(async () => {
     const direct = await getPlayer(requestedId, soParam);
-    if (direct) return direct;
-    if (requestedId !== DEFAULT_PLAYER_ID) return getPlayer(DEFAULT_PLAYER_ID, soParam);
-    return null;
+    const profile =
+      direct ?? (requestedId !== DEFAULT_PLAYER_ID ? await getPlayer(DEFAULT_PLAYER_ID, soParam) : null);
+    return profile ? { profile, requestedId } : null;
   }, [requestedId, soParam]);
   const {
-    data: profile,
+    data: loadedProfile,
     loading: profileLoading,
     error: profileError,
     reload: reloadProfile,
   } = useData(loadProfile, [requestedId, soParam]);
+  const profile = loadedProfile?.profile ?? null;
 
-  // If the requested id was unknown, point the URL at the profile we show.
+  // Only normalise the URL after the request for the current id has finished.
   useEffect(() => {
-    if (profile && profile.id !== requestedId) {
-      setParams((params) => params.set("player", profile.id));
+    if (profileLoading || !loadedProfile) return;
+    if (loadedProfile.requestedId !== requestedId) return;
+    if (loadedProfile.profile.id !== requestedId) {
+      setParams((params) => params.set("player", loadedProfile.profile.id));
     }
-  }, [profile, requestedId, setParams]);
+  }, [loadedProfile, profileLoading, requestedId, setParams]);
 
   const [shownFormat, setShownFormat] = useOptimisticParam(format);
   const [shownSo, setShownSo] = useOptimisticParam(soParam ? "1" : "0");
 
+  // Remember the label of a newly picked player so the picker shows the
+  // selection immediately while the new profile loads.
+  const [pendingPlayer, setPendingPlayer] = useState<{ id: string; name?: string } | null>(null);
+  useEffect(() => {
+    if (pendingPlayer && !profileLoading && profile?.id === pendingPlayer.id) {
+      setPendingPlayer(null);
+    }
+  }, [pendingPlayer, profileLoading, profile]);
+
   const selectPlayer = useCallback(
-    (id: string) => setParams((params) => params.set("player", id)),
+    (id: string, name?: string) => {
+      setPendingPlayer({ id, name });
+      setParams((params) => params.set("player", id));
+    },
     [setParams]
   );
   const changeFormat = useCallback(
@@ -315,14 +332,15 @@ function PlayerProfileInner() {
     []
   );
   const copyLink = useCallback(() => {
-    const url = `${window.location.origin}/player?player=${profile?.id ?? requestedId}`;
+    const copyId = profileLoading && requestedId ? requestedId : (profile?.id ?? requestedId);
+    const url = `${window.location.origin}/player?player=${copyId}`;
     navigator.clipboard
       .writeText(url)
       .then(() => setCopyState("copied"))
       .catch(() => setCopyState("error"));
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
     copyTimer.current = window.setTimeout(() => setCopyState("idle"), 2400);
-  }, [profile, requestedId]);
+  }, [profile, profileLoading, requestedId]);
 
   const [tab, setTab] = useState("overview");
 
@@ -342,25 +360,38 @@ function PlayerProfileInner() {
     );
   }
 
-  if (profileLoading || !profile) {
-    if (!profileLoading && !profile) {
-      return (
-        <div className="container section-tight">
-          <EmptyState
-            title="Player not found"
-            message="We couldn't find this player in the database. Check the link, or search for another player from the list."
-            icon={<Cricket size={20} weight="duotone" aria-hidden />}
-            action={
-              <Button variant="secondary" size="sm" onClick={reloadProfile}>
-                Try again
-              </Button>
-            }
-          />
-        </div>
-      );
-    }
-    return <PlayerSkeleton />;
+  if (!profile) {
+    if (profileLoading) return <PlayerSkeleton />;
+    return (
+      <div className="container section-tight">
+        <EmptyState
+          title="Player not found"
+          message="We couldn't find this player in the database. Check the link, or search for another player from the list."
+          icon={<Cricket size={20} weight="duotone" aria-hidden />}
+          action={
+            <Button variant="secondary" size="sm" onClick={reloadProfile}>
+              Try again
+            </Button>
+          }
+        />
+      </div>
+    );
   }
+
+  // Keep the page mounted while the next profile loads: the picker echoes the
+  // new selection immediately and stale sections dim until data arrives.
+  const switching =
+    requestedId !== profile.id ||
+    (pendingPlayer !== null && pendingPlayer.id !== profile.id);
+  const pickerId =
+    pendingPlayer && pendingPlayer.id !== profile.id
+      ? pendingPlayer.id
+      : switching
+        ? requestedId
+        : profile.id;
+  const pendingName = pendingPlayer?.id === pickerId ? pendingPlayer.name : undefined;
+  const pickerName = pendingName ?? (switching ? "Loading player…" : profile.name);
+  const busy = profileLoading || switching;
 
   const split = getPlayerSplit(profile, format);
   const kind = profile.kind;
@@ -395,9 +426,22 @@ function PlayerProfileInner() {
   );
 
   return (
-    <div className="container section-tight stack-24">
+    <div
+      className="container section-tight stack-24"
+      aria-busy={busy || undefined}
+    >
+      <span className="sr-only" role="status" aria-live="polite">
+        {busy
+          ? switching
+            ? `Loading ${pendingName ?? "player"} profile…`
+            : "Updating statistics…"
+          : ""}
+      </span>
       {/* Hero ------------------------------------------------------- */}
-      <section className="panel stack-16" aria-label="Player summary">
+      <section
+        className={`panel stack-16 ${busy ? styles.updating : ""}`.trim()}
+        aria-label="Player summary"
+      >
         <div className={styles.heroGrid}>
           <div className="row" style={{ alignItems: "flex-start", gap: 16 }}>
             <PlayerAvatar name={profile.name} size="xl" title={profile.name} />
@@ -474,8 +518,8 @@ function PlayerProfileInner() {
           </div>
         ) : (
           <PlayerPicker
-            playerId={profile.id}
-            playerName={profile.name}
+            playerId={pickerId}
+            playerName={pickerName}
             topPlayers={topPlayers ?? []}
             topLoading={topLoading}
             onSelect={selectPlayer}
@@ -511,7 +555,10 @@ function PlayerProfileInner() {
       </section>
 
       {/* KPI grids -------------------------------------------------- */}
-      <section aria-label="Career statistics">
+      <section
+        aria-label="Career statistics"
+        className={busy ? styles.updating : undefined}
+      >
         <div className="stack-16">
           <KpiGrid items={kpis.primary} />
           <KpiGrid items={kpis.secondary} />
@@ -519,7 +566,10 @@ function PlayerProfileInner() {
       </section>
 
       {/* Tabs ------------------------------------------------------- */}
-      <section aria-label="Profile detail">
+      <section
+        aria-label="Profile detail"
+        className={busy ? styles.updating : undefined}
+      >
         <Tabs
           tabs={[
             { id: "overview", label: "Overview" },

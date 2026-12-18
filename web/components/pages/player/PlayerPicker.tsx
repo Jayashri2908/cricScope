@@ -16,7 +16,7 @@ export type PlayerPickerProps = {
   playerName: string;
   topPlayers: PlayerSummary[];
   topLoading: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, name?: string) => void;
 };
 
 /**
@@ -44,8 +44,8 @@ export function PlayerPicker({
     setActiveIndex(0);
   }, [results]);
 
-  function commit(id: string) {
-    onSelect(id);
+  function commit(id: string, name?: string) {
+    onSelect(id, name);
     setQuery("");
     setOpen(false);
   }
@@ -89,9 +89,10 @@ export function PlayerPicker({
         id="player-select"
         value={playerId}
         onChange={(id) => {
+          const label = selectOptions.find((option) => option.value === id)?.label;
           setQuery("");
           setOpen(false);
-          onSelect(id);
+          onSelect(id, label);
         }}
         options={selectOptions}
       />
@@ -171,7 +172,7 @@ export function PlayerPicker({
                   className={`${styles.searchOption} ${i === activeIndex ? styles.searchOptionActive : ""}`.trim()}
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiveIndex(i)}
-                  onClick={() => commit(row.id)}
+                  onClick={() => commit(row.id, row.name)}
                 >
                   <PlayerAvatar name={row.name} size="sm" />
                   <span className="stack-4" style={{ minWidth: 0 }}>
