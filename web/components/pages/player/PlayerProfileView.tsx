@@ -560,7 +560,7 @@ function PlayerProfileInner() {
         className={busy ? styles.updating : undefined}
       >
         <div className="stack-16">
-          <KpiGrid items={kpis.primary} />
+          <KpiGrid primary items={kpis.primary} />
           <KpiGrid items={kpis.secondary} />
         </div>
       </section>

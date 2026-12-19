@@ -119,7 +119,7 @@ export function Nav() {
                       size={20}
                       weight="bold"
                       aria-hidden
-                      style={{ color: active ? "var(--cyan)" : "var(--text-3)" }}
+                      style={{ color: active ? "var(--accent)" : "var(--text-3)" }}
                     />
                   </Link>
                 </li>

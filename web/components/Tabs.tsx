@@ -12,7 +12,7 @@ export type TabsProps = {
 };
 
 /**
- * Controlled underline tabs (cyan indicator, scaleX animation).
+ * Controlled underline tabs (teal indicator, scaleX animation).
  * Arrow-key navigation included; pair with URL state on pages that need it.
  */
 export function Tabs({ tabs, active, onChange, ariaLabel = "Sections" }: TabsProps) {

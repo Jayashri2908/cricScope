@@ -41,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: revealScript }} />
       </head>
       <body suppressHydrationWarning>
+        <div className="field-backdrop" aria-hidden="true" />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

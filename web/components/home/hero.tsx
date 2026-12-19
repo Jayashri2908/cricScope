@@ -11,7 +11,7 @@ import { fmtCompact, fmtInt } from "@/lib/format";
 import { SpotlightCard } from "./spotlight-card";
 
 const HERO_CHIPS = [
-  "Option C · dark analytics",
+  "Deep Field · dark analytics",
   "Cricsheet ball-by-ball",
   "DuckDB marts",
   "Power BI companion",
@@ -87,6 +87,7 @@ function HeroStats() {
   return (
     <div style={{ marginTop: 32 }}>
       <KpiGrid
+        primary
         items={[
           { label: "Matches parsed", value: fmtInt(data.matches), helper: "every covered T20", accent: "cyan" },
           { label: "Deliveries", value: fmtCompact(data.deliveries), helper: "ball-by-ball records", accent: "lime" },

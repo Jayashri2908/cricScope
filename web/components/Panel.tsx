@@ -6,8 +6,10 @@ type PanelOwnProps = {
   hint?: ReactNode;
   /** Right-aligned actions for the header row. */
   actions?: ReactNode;
-  /** Visual level: 1 = surface #181818 (default), 2 = nested #1F1F1F. */
+  /** Visual level: 1 = primary surface (default), 2 = nested surface. */
   level?: 1 | 2;
+  /** Focal cards get a subtle teal sheen + elevation for lead content. */
+  tone?: "default" | "focal";
   /** Remove padding (for full-bleed tables/charts inside). */
   flush?: boolean;
   as?: ElementType;
@@ -26,6 +28,7 @@ export function Panel({
   hint,
   actions,
   level = 1,
+  tone = "default",
   flush = false,
   as,
   className = "",
@@ -35,6 +38,7 @@ export function Panel({
   const Tag = (as ?? "div") as ElementType;
   const classes = [
     level === 2 ? "panel-2" : "panel",
+    tone === "focal" && level === 1 ? "panel-focal" : "",
     flush ? "panel-flush" : "",
     className,
   ]
