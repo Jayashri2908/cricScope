@@ -1,7 +1,7 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** In progress - Phase 0 implemented, Phases 1-5 next
+> **Status:** In progress - Phase 0 and Phase 2 done, Phases 1, 3-5 next
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
 > **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
@@ -82,9 +82,11 @@ Rules:
 
 **Acceptance:** real data visible in first viewport on 1440/1280; no horizontal scroll at 390; LCP remains text/card, no new images; skeleton dimensions match loaded cards to avoid CLS.
 
-## Phase 2 - Player Profile redesign (P0-P1)
+## Phase 2 - Player Profile redesign (P0-P1) - Done
 
 **Goal:** Bring the reference's identity-card + insight-widgets composition to the player page using real data.
+
+**Implemented:** jersey-number monogram identity card (shirt number only from verified `PLAYER_META`, otherwise initials), compact primary-stat cluster with quiet share actions, one rounded sticky toolbar merging player select/search, format control, Super Over toggle and tabs, three computed signal cards in `signal-cards.tsx` with formula tooltips, overview bento with a two-column lead season chart + insight caption and stacked radar/donut side column, and a matching loading skeleton. Signal formulas are documented in `docs/data_dictionary.md`.
 
 - **Identity card (hero):**
   - Left: enlarged monogram avatar with CSS jersey stripe/number treatment (e.g. `#18` for Kohli; use shirt number only when known in `PLAYER_META`, otherwise monogram).

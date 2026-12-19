@@ -218,6 +218,33 @@ per-season, per-opponent and per-venue splits are regulation-only.
 `v_team_summary` reports `ties` separately from `no_results`; `win_percentage` is
 wins / matches.
 
+### Player Profile signal cards
+
+The three signal cards on the Player Profile are computed in the web app from
+`getPlayerForm` and the selected format split (including the Super Over toggle scope).
+They are analytical reads, not new warehouse columns.
+
+- **Signal mode:** batters use batting; bowlers use bowling; all-rounders use batting when
+  they have a batting innings in scope, otherwise bowling. If the preferred sample is empty
+  the other mode is used when available.
+- **Form pulse (0–100):** compare the last 10 innings (or spells) with the career baseline
+  from every innings (or spell) in the same scope.
+  - Batting: volume = runs per innings, rate = strike rate.
+  - Bowling: volume = wickets per spell, rate = economy (lower is better).
+  - Each component scores `50 + 50 × clamp((recent − career) / max(|career|, floor), −1, 1)`,
+    using `floor = 1` for batting and `max(career wickets/spell, 0.5)` for bowling volume;
+    economy uses `floor = 1` and inverts the sign.
+  - Score = `round(0.6 × volume + 0.4 × rate)`. 60+ = above career pace, 40 or below =
+    below career pace.
+- **Milestone watch:** next boundary after the current format total — every 1,000 runs for
+  batting or every 25 wickets for bowling. Progress = `(total − previous boundary) / step`.
+  With zero wickets this yields next 25 (0 → 25).
+- **Phase edge:** best phase by edge against the phase radar benchmarks. Batting
+  benchmarks are 130 SR (powerplay), 130 (middle), 150 (death); bowling benchmarks are 7.5
+  economy (powerplay), 7.5 (middle), 8.5 (death). Batting edge = `SR − benchmark`; bowling
+  edge = `benchmark − economy`, so lower economy is better. Phases with no sample (0) are
+  skipped.
+
 ## Core scoring rules
 
 - **Legal ball:** not a wide and not a no-ball.

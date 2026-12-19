@@ -27,7 +27,7 @@ Generated assets are not committed:
 | Route | Page |
 | --- | --- |
 | `/` | Home: live status, player search, spotlight, featured players, run leaders |
-| `/player?player=<id>` | Player profile: format splits, Super Over toggle, season and phase charts, recent form, rolling form curves, venue splits and matchups |
+| `/player?player=<id>` | Player profile: format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form, rolling form curves, venue splits and matchups |
 | `/leaderboards?metric=<metric>` | Leaderboards: Runs, Average, Strike rate, Wickets |
 | `/compare?players=<id,id,id>` | Compare players: indexed radar and head to head table |
 | `/scorecard?match=<match_id>` | Match scorecard: innings, batting, bowling, fall of wickets, partnerships |
