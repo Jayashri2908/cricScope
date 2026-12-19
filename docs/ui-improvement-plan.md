@@ -1,0 +1,161 @@
+# UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
+
+> **Created:** 2026-12-19
+> **Status:** In progress - Phase 0 implemented, Phases 1-5 next
+> **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
+> **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
+
+## What the reference gets right
+
+1. **Warm dark canvas.** Deep green-black with a teal glow feels premium and sport-specific. Our pure `#000` with neutral grays reads sterile.
+2. **Layered card hierarchy.** One large identity card, medium widgets, compact side cards. Radius, borders, inner highlight and shadow create depth without clutter.
+3. **Big single-number callouts.** `70%`, `100%`, `80%` with a short label and one line of context. The eye lands on the insight, not the axis.
+4. **Editorial composition.** Player card left, performance + events centre, records/feeds right. The page feels designed as a whole, not a stack of equal panels.
+5. **Compact nav and controls.** Pill nav, pill tabs, quiet inactive states, teal active underline.
+6. **Restrained motion.** Subtle light/glow, hover lift, active accent. No heavy animation.
+
+## What not to copy
+
+- Player photos, jersey artwork, league logos, event posters and news/social feeds (copyright + not in our data).
+- Invented "fitness %" or "recovery" widgets. Every number must be computed from Cricsheet data.
+- Nested window frame and floating social action rail - portfolio mockup chrome, not app UX.
+- Dense decorative text that hides the real stats.
+
+## Current gaps (live screenshots, 2026-12-19)
+
+- **Home:** first viewport is mostly headline + empty right highlight card while its data loads; lots of unused black on desktop; four CTAs wrap into an awkward 2 x 2 block at ~1220px.
+- **Player:** hero is large but sparse; controls are split across two disconnected columns with format/Super Over stranded below; every panel has the same gray weight.
+- **System:** panel radius/border/shadow are uniform; cyan is the only mood; no ambient brand colour; charts lack an at-a-glance insight header.
+- **Strength to protect:** dense sortable tables, Geist typography, real-data discipline, 390px no-overflow, accessible focus states, reduced-motion support.
+
+## Direction: Option C.2 "Deep Field"
+
+Evolve Option C rather than replace it: same fonts, data-first density, flat semantic colours and accessibility, with a warmer field palette and stronger composition.
+
+| Token | Current | Proposed |
+|---|---|---|
+| Canvas | `#000000` | `#050a09` with decorative field glows (`#0f3b34`, `#0a2d2b`) |
+| Surface 1/2/3 | `#181818` / `#1f1f1f` / `#272727` | `#0c1513` / `#111d1a` / `#172622` (green-tinted) |
+| Line / strong line | `#272727` / `#313131` | `#1e302b` / `#2b443d` |
+| Primary accent | cyan `#22d3ee` | teal `#2dd4bf` (cyan kept for data/Win/Link semantics) |
+| Secondary accent | lime `#a3e635` | unchanged (win/positive only) |
+| Text | `#f2f2f2` / `#a6a6a6` / `#737373` | `#f3f7f5` / `#a3b5ae` / `#7d9189` |
+| Radius | 8-12px | panels `16px`, inner cards `12px`, pills `999px` |
+| Elevation | border only | 1px top inner highlight + soft `0 16px 40px rgba(0,0,0,.35)` on focal cards |
+| Type | Geist + Geist Mono | unchanged |
+
+Rules:
+
+- Gradients only for the ambient page glow and subtle focal-card sheen; data surfaces stay flat.
+- Teal = brand/navigation/primary actions. Cyan/lime/pink/amber keep their existing data meanings.
+- All text pairs must keep WCAG AA contrast; test on tinted surfaces.
+- No new font, icon set, image assets or runtime dependency.
+
+---
+
+## Phase 0 - Foundation and visual language (P0) - Done
+
+**Goal:** Change the feel globally with tokens and shared components before touching individual pages.
+
+- [x] Update CSS variables in `web/app/globals.css`; add `--elev-*`, `--radius-*`, `--field-*` tokens.
+- [x] Add a fixed, `aria-hidden` ambient field backdrop (two radial teal/green glows, no animation, disabled in print).
+- [x] Restyle shared primitives:
+  - [x] `Panel.tsx`: 16px radius, subtle top highlight, optional `tone="focal"` for the lead card.
+  - [x] `Kpi.tsx`: inset stat tiles, tabular numbers, accent rail only on the primary stat.
+  - [x] `Tabs.tsx` / `SegmentedControl.tsx`: teal active underline/pill, calm inactive text.
+  - [x] `Badge.tsx`, `Button.tsx`, `DataTable.tsx`: align radius/line tokens; table header tinted surface, sticky header contrast.
+- [x] Update `docs/design-options.md` with the C.2 token evolution.
+
+**Acceptance:** contrast check (AA) on every text/background pair; focus-visible ring still visible on teal; 390px no overflow; no visual regression in empty/error/skeleton states. (Text-3 adjusted to `#7D9189` to keep AA on tinted surfaces.)
+
+## Phase 1 - App shell and Home bento (P0)
+
+**Goal:** First viewport feels like a product, not a text landing page.
+
+- **Nav:** keep the floating pill. Add a compact "Search players" trigger that opens the existing player search as an overlay/command palette (keyboard `Ctrl/Cmd+K`), so search is global like the reference nav search icon.
+- **Home hero:** asymmetric two-column hero. Left: eyebrow, headline, one-line proof, CTAs in a single row (wrap cleanly at tablet). Right: live "Spotlight - Virat Kohli" identity card with avatar monogram, team, runs/SR/wickets; replace blank skeleton with a sized card skeleton and a direct link to the profile.
+- **Bento section:** compose `PlayerSearch`, `FeaturedTiles` and `RunLeaders` into a 12-column bento grid:
+  - Player search + featured profiles (8 cols)
+  - Run leaders (4 cols, compact list with bars)
+  - Latest results strip (new, 12 cols): 6-8 recent match cards from `fact_match`/`v_match_summary` with winner, margin and result colour.
+- Cut the hero display size one step on desktop (60 -> 48) and tighten vertical padding by ~20%; remove filler tag row duplication if it competes with CTAs.
+
+**Acceptance:** real data visible in first viewport on 1440/1280; no horizontal scroll at 390; LCP remains text/card, no new images; skeleton dimensions match loaded cards to avoid CLS.
+
+## Phase 2 - Player Profile redesign (P0-P1)
+
+**Goal:** Bring the reference's identity-card + insight-widgets composition to the player page using real data.
+
+- **Identity card (hero):**
+  - Left: enlarged monogram avatar with CSS jersey stripe/number treatment (e.g. `#18` for Kohli; use shirt number only when known in `PLAYER_META`, otherwise monogram).
+  - Name, country/team/role, format badge; career primary numbers (Runs, SR, Matches, Wickets) as a compact right cluster.
+  - Move Copy link / data badge into a quiet overflow area, not competing with stats.
+- **Sticky profile toolbar:** merge player picker, global search trigger, format SegmentedControl, Super Over toggle and tabs into one rounded toolbar under the hero. Stays sticky on desktop; horizontal scroll for tabs at 390. Removes the orphaned controls gap.
+- **Three signal cards (computed, no invented metrics):**
+  1. **Form pulse** - 0-100 score from last 10 innings/spells vs career baseline (runs/SR or wickets/economy), with one-line comparison and info tooltip.
+  2. **Milestone watch** - next boundary milestone (runs to next 1,000 / wickets to next 25 / 50) with marker and progress bar.
+  3. **Phase edge** - best phase vs format benchmark, value + delta; lower is better for economy.
+  - Add small `?` info popovers defining formulas. Document formulas in `docs/data_dictionary.md`.
+- **Overview bento:** lead chart spans 2 columns with an insight caption ("Best season: 2023 - 741 runs"); radar and donut stack in a side column; retain existing chart components.
+- **Loading:** preserve the `updating` dim + aria-busy behaviour; signal cards skeleton-match layout.
+
+**Acceptance:** all three signal cards derive from existing `PlayerSplit` / `getPlayerForm` data; no new SQL unless a milestone needs career totals already present; 390px no overflow; loading switch keeps toolbar interactive.
+
+## Phase 3 - Analytics tabs polish (P1)
+
+- Add a shared `InsightHeader` strip to Form, Venues and Matchups: headline stat + one-line evidence + range control.
+  - Form: peak score / best rolling window.
+  - Venues: top ground by runs or wickets, with innings count.
+  - Matchups: most-faced bowler / most-dismissed batter; strong/weak opponent split.
+- **Form charts:** soft teal area fill under rolling SR/econ line; highlight best innings bar; compact colour legend (Win/Loss/Tie/NR) above chart; hover retains current tooltip detail.
+- **Venues:** focal top-ground card with initials crest + key numbers, remaining 7 bars below; tables keep sort headers.
+- **Matchups:** top head-to-head card with two-tone dominance bar (runs vs wickets context); tables stay dense; opponent splits collapsible below.
+- Keep reduced-motion behaviour and zero Recharts animation when preferred.
+
+**Acceptance:** each tab answers one question in its first card; no nested card clutter; all numbers match existing queries.
+
+## Phase 4 - Cross-page consistency (P1-P2)
+
+- **Leaderboards:** top-3 podium cards (rank, avatar monogram, value) above the sortable table; current filters stay.
+- **Scorecard:** scoreboard-style hero with team colour bars and result chip; innings switcher as segmented pills; wicket timeline as cards.
+- **Teams:** identity header using team colour + initials crest; standings/qualification line highlighted; alias-resolution behaviour unchanged.
+- **Tournament:** phase bento (champion, final, team count, match count) + matches timeline; preserve Super Over policy.
+- **Compare:** side-by-side identity cards with centre metric deltas; keep table as detail below.
+
+**Acceptance:** one shared visual language across all routes; no duplicated one-off card CSS where a shared primitive exists.
+
+## Phase 5 - Motion, accessibility, performance and QA (P1-P2)
+
+- Motion tokens: 150-200ms hover lift on interactive cards, 120ms tab/underline, 180ms chart reveal; all disabled under `prefers-reduced-motion`.
+- Accessibility pass: keyboard path for global search, sheet focus trap, `aria-live` announcements for loading/switching, tooltips reachable on focus/hover, contrast audit.
+- Performance: no raster assets; keep Recharts lazy where already; verify bundle size unchanged or smaller.
+- QA matrix: 390, 768, 1280, 1440 on production build; console error-free; `npm run typecheck`, `npm run build`.
+- Optional: add Playwright visual smoke script outside tracked app assets if repeatable screenshot checks are wanted.
+
+---
+
+## Suggested execution order
+
+| Order | Slice | Why first | Main files |
+|---|---|---|---|
+| 1 | Phase 0 tokens + primitives | One commit lifts every screen; lowest risk | `web/app/globals.css`, shared components |
+| 2 | Phase 1 Home bento + global search | First impression / portfolio; uses existing queries | `web/components/home/*`, `web/components/nav.tsx` |
+| 3 | Phase 2 Player identity + toolbar + signals | Core product page; reference's strongest idea | `web/components/pages/player/*` |
+| 4 | Phase 3 analytics tabs | Finishes the recent feature set | `web/components/pages/player/analysis-*` |
+| 5 | Phase 4 remaining pages | Consistency pass | `web/components/pages/*` |
+| 6 | Phase 5 polish + QA + docs | Final verification | docs + snapshots |
+
+## Guardrails
+
+- One logical change per conventional commit; push `origin main`.
+- Never commit generated `web/public/data`, `web/public/duckdb`, `web/.next`, `web/.vercel`.
+- Deploy only with `vercel --prod --yes` from `web/` (Git-triggered Vercel deploys disabled via Ignore Command).
+- No copyrighted player photos, league marks or mocked fitness/social data.
+- Keep single font family (Geist + Geist Mono), AA contrast, 390px no viewport overflow.
+- Keep docs (`web/README.md`, `docs/design-options.md`, `docs/data_dictionary.md`) in step with code and any new metric definitions.
+
+## Open choices for approval
+
+1. **Scope:** start with Phases 0-2 (global feel + home + player) or all phases?
+2. **Palette:** green/teal "Deep Field" or keep cyan-primary Option C but adopt the composition/depth improvements only?
+3. **Global search:** nav command-palette search, or keep search on the home/player pages only?

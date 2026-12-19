@@ -124,42 +124,35 @@ font = "sans serif"
 
 ---
 
-## Option C — Modern Sports Analytics
+## Option C — Modern Sports Analytics (evolved as C.2 "Deep Field")
 
-**Status: Selected.** The app uses this direction: dark canvas, glass cards, cyan/lime accents, Space Grotesk headings, radar and phase visuals, and a dark chart theme.
+**Status: Selected and evolved.** The app runs a static-export analytics front end in Geist / Geist Mono with dense real-data tables. The original pure-black + cyan Option C direction has evolved into **C.2 "Deep Field"**: a warm green-black canvas, flat green-tinted surfaces, teal for interactive chrome and focus, and cyan / lime / pink / amber reserved for data meaning. Gradients appear only as ambient field glow or subtle focal-card sheen, never on data surfaces.
 
-**Mood:** Data product, dark, high-performance.
+**Mood:** Data product, calm, premium night-match broadcast.
 
 | Token | Value |
 |---|---|
-| Canvas | Near-black `#0A0E1A` |
-| Surface | Slate `#111827` |
-| Accent | Cyan `#22D3EE` |
-| Secondary | Lime `#A3E635` |
-| Highlight | Pink `#F472B6` |
-| Text | `#E5E7EB` / muted `#94A3B8` |
-| Type | Space Grotesk headings + Inter body; mono numerals |
+| Canvas | Green-black `#050A09` + ambient teal field glows (`#0F3B34`, `#0A2D2B`) |
+| Surfaces | `#0C1513` / `#111D1A` / `#172622` / `#1E322D` |
+| Border lines | `#1E302B` / strong `#2B443D` / hover `#3A5A52` |
+| Brand accent | Teal `#2DD4BF` (ink `#042622`, hover `#5EEAD4`) for nav, primary buttons, active tabs, focus rings |
+| Data accents | Cyan `#22D3EE` (ties / links), Lime `#A3E635` (wins / positive), Pink `#F472B6`, Rose `#FB7185` (losses), Amber `#FBBF24` |
+| Text | `#F3F7F5` / muted `#A3B5AE` / faint `#7D9189` (AA on all surfaces) |
+| Radii + depth | Panels `16px`, inner tiles `12px`, pills `999px`; 1px top inner highlight, focal-card soft shadow |
+| Motion | 140–200ms hover/tab/chart transitions; all disabled under `prefers-reduced-motion` |
+| Type | Geist headings and body + Geist Mono tabular numerals (single family) |
 
-**Layout:** Dark canvas, glass cards, gradient hero, sticky filter rail. Uses radar charts, heatmaps, phase bars, and comparison overlays. The player profile feels like a scouting product.
+**Layout:** Flat dark cards on an ambient green-black field, one focal lead card per view with a subtle top sheen, inset KPI tiles with a teal rail on the primary metric only, teal underline tabs and segmented pills, tinted sticky table headers, dense sortable tables, and 1px top highlights instead of glass.
 
-**Signature components:** radar comparison, phase heatmap, percentile bars, gradient KPI cards, dark chart theme.
+**Signature components:** inset KPI tiles with primary rail, focal panels, teal underline tabs, teal segmented control, tinted sticky tables, radar / phase / form charts, horizontally scrollable tables at 390px.
 
-**App theme sketch:**
+**Design tokens live in `web/app/globals.css`** (`--bg-0`, `--surface-*`, `--line-*`, `--accent*`, `--text-*`, `--radius-*`, `--elev-*`, `--field-glow-*`, `--dur-*`). The earlier Option C sketch (Space Grotesk + Inter, glass cards, cyan primary) is superseded; the built app uses Geist and flat surfaces.
 
-```toml
-[theme]
-primaryColor = "#22D3EE"
-backgroundColor = "#0A0E1A"
-secondaryBackgroundColor = "#111827"
-textColor = "#E5E7EB"
-font = "sans serif"
-```
+**Pros:** Distinctive portfolio-grade sports feel; cohesive dark charts with readable dense tables; semantic data colours protected while brand chrome stays calm.
 
-**Pros:** Stands out in a portfolio; ideal for advanced metrics and comparisons; cohesive dark charts.
+**Cons:** Dark analytics remain harder to read in bright environments; the embedded Power BI report is light-themed unless rebuilt dark.
 
-**Cons:** Readability and accessibility are harder; can feel over-designed; the embedded Power BI report is light-themed unless rebuilt dark.
-
-**Best for:** Compare Players, Advanced Analytics, Home.
+**Best for:** Home, Player Profile, Compare Players, Advanced Analytics.
 
 ---
 
