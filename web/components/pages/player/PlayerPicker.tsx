@@ -17,6 +17,8 @@ export type PlayerPickerProps = {
   topPlayers: PlayerSummary[];
   topLoading: boolean;
   onSelect: (id: string, name?: string) => void;
+  /** Inline toolbar variant: compact select + search with sr-only labels. */
+  compact?: boolean;
 };
 
 /**
@@ -29,6 +31,7 @@ export function PlayerPicker({
   topPlayers,
   topLoading,
   onSelect,
+  compact = false,
 }: PlayerPickerProps) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -48,6 +51,13 @@ export function PlayerPicker({
     onSelect(id, name);
     setQuery("");
     setOpen(false);
+  }
+
+  function handleSelect(id: string) {
+    const label = selectOptions.find((option) => option.value === id)?.label;
+    setQuery("");
+    setOpen(false);
+    onSelect(id, label);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -70,7 +80,7 @@ export function PlayerPicker({
       const row = list[activeIndex];
       if (row) {
         e.preventDefault();
-        commit(row.id);
+        commit(row.id, row.name);
       }
     }
   }
@@ -80,20 +90,129 @@ export function PlayerPicker({
     ? topPlayers.map((p) => ({ value: p.id, label: p.name }))
     : [{ value: playerId, label: playerName }, ...topPlayers.map((p) => ({ value: p.id, label: p.name }))];
 
+  const searchPopup =
+    open && trimmed.length > 0 ? (
+      <div
+        id="player-search-list"
+        role="listbox"
+        aria-label="Player search results"
+        className={styles.searchPop}
+      >
+        {searchLoading ? (
+          <div className={styles.searchMsg}>
+            <Skeleton className="skeleton-text" style={{ width: "70%" }} />
+          </div>
+        ) : searchError ? (
+          <p className={`caption-2 ${styles.searchMsg}`} role="alert">
+            {searchError}
+          </p>
+        ) : !results || results.length === 0 ? (
+          <p className={`caption-2 ${styles.searchMsg}`}>
+            No players found for “{trimmed}”. Try a shorter search.
+          </p>
+        ) : (
+          results.map((row, i) => (
+            <button
+              key={row.id}
+              type="button"
+              role="option"
+              id={`player-opt-${row.id}`}
+              aria-selected={i === activeIndex}
+              className={`${styles.searchOption} ${i === activeIndex ? styles.searchOptionActive : ""}`.trim()}
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActiveIndex(i)}
+              onClick={() => commit(row.id, row.name)}
+            >
+              <PlayerAvatar name={row.name} size="sm" />
+              <span className="stack-4" style={{ minWidth: 0 }}>
+                <span className="title-4 clip-text">{row.name}</span>
+                <span className="caption-4 faint clip-text">
+                  {row.team ?? "—"} · {row.matches.toLocaleString("en-US")} T20s
+                </span>
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+    ) : null;
+
+  const searchInput = (
+    <div className="row-8" style={{ position: "relative" }}>
+      <MagnifyingGlass
+        size={16}
+        weight="bold"
+        aria-hidden
+        style={{
+          position: "absolute",
+          left: 12,
+          top: "50%",
+          transform: "translateY(-50%)",
+          color: "var(--text-3)",
+          pointerEvents: "none",
+        }}
+      />
+      <input
+        id="player-search"
+        type="text"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="player-search-list"
+        aria-autocomplete="list"
+        aria-activedescendant={open && results?.[activeIndex] ? `player-opt-${results[activeIndex].id}` : undefined}
+        className={compact ? `input ${styles.compactInput}` : "input"}
+        style={{ paddingLeft: 36 }}
+        placeholder={compact ? "Search any player…" : "Name or unique name…"}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={onKeyDown}
+      />
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className={styles.pickerCompact}>
+        <div className={styles.pickerCompactSelect}>
+          <label htmlFor="player-select" className="sr-only">
+            Top 250 by matches
+          </label>
+          <Select
+            id="player-select"
+            value={playerId}
+            onChange={handleSelect}
+            options={selectOptions}
+          />
+        </div>
+        <div
+          ref={containerRef}
+          className={styles.searchBlockCompact}
+          onBlur={(e) => {
+            if (!containerRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+          }}
+        >
+          <label htmlFor="player-search" className="sr-only">
+            Search any Cricsheet player
+          </label>
+          {searchInput}
+          {searchPopup}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.controlBlock}>
       <label htmlFor="player-select" className="caption-3 muted">
-        Top 250 by matches
+        Top 250 by matches{topLoading ? " · loading…" : ""}
       </label>
       <Select
         id="player-select"
         value={playerId}
-        onChange={(id) => {
-          const label = selectOptions.find((option) => option.value === id)?.label;
-          setQuery("");
-          setOpen(false);
-          onSelect(id, label);
-        }}
+        onChange={handleSelect}
         options={selectOptions}
       />
 
@@ -107,85 +226,8 @@ export function PlayerPicker({
         <label htmlFor="player-search" className="caption-3 muted">
           Search any Cricsheet player
         </label>
-        <div className="row-8" style={{ position: "relative" }}>
-          <MagnifyingGlass
-            size={16}
-            weight="bold"
-            aria-hidden
-            style={{
-              position: "absolute",
-              left: 12,
-              top: "50%",
-              transform: "translateY(-50%)",
-              color: "var(--text-3)",
-              pointerEvents: "none",
-            }}
-          />
-          <input
-            id="player-search"
-            type="text"
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="player-search-list"
-            aria-autocomplete="list"
-            aria-activedescendant={open && results?.[activeIndex] ? `player-opt-${results[activeIndex].id}` : undefined}
-            className="input"
-            style={{ paddingLeft: 36 }}
-            placeholder="Name or unique name…"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={onKeyDown}
-          />
-        </div>
-
-        {open && trimmed.length > 0 ? (
-          <div
-            id="player-search-list"
-            role="listbox"
-            aria-label="Player search results"
-            className={styles.searchPop}
-          >
-            {searchLoading ? (
-              <div className={styles.searchMsg}>
-                <Skeleton className="skeleton-text" style={{ width: "70%" }} />
-              </div>
-            ) : searchError ? (
-              <p className={`caption-2 ${styles.searchMsg}`} role="alert">
-                {searchError}
-              </p>
-            ) : !results || results.length === 0 ? (
-              <p className={`caption-2 ${styles.searchMsg}`}>
-                No players found for “{trimmed}”. Try a shorter search.
-              </p>
-            ) : (
-              results.map((row, i) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  role="option"
-                  id={`player-opt-${row.id}`}
-                  aria-selected={i === activeIndex}
-                  className={`${styles.searchOption} ${i === activeIndex ? styles.searchOptionActive : ""}`.trim()}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseEnter={() => setActiveIndex(i)}
-                  onClick={() => commit(row.id, row.name)}
-                >
-                  <PlayerAvatar name={row.name} size="sm" />
-                  <span className="stack-4" style={{ minWidth: 0 }}>
-                    <span className="title-4 clip-text">{row.name}</span>
-                    <span className="caption-4 faint clip-text">
-                      {row.team ?? "—"} · {row.matches.toLocaleString("en-US")} T20s
-                    </span>
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        ) : null}
+        {searchInput}
+        {searchPopup}
       </div>
     </div>
   );

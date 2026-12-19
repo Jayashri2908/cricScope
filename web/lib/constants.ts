@@ -145,33 +145,35 @@ export interface PlayerMeta {
   born?: string;
   name?: string;
   country_code?: string;
+  /** Well-known shirt number; only set when confidently known. */
+  shirtNumber?: number;
 }
 
 export const PLAYER_META: Record<string, PlayerMeta> = {
   ba607b88: {
     country: "India", team: "Royal Challengers Bengaluru", role: "Top-order batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm medium",
-    age: 37, born: "5 Nov 1988",
+    age: 37, born: "5 Nov 1988", shirtNumber: 18,
   },
   "740742ef": {
     country: "India", team: "Mumbai Indians", role: "Opening batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm offbreak",
-    age: 39, born: "30 Apr 1987",
+    age: 39, born: "30 Apr 1987", shirtNumber: 45,
   },
   "462411b3": {
     country: "India", team: "Mumbai Indians", role: "Fast bowler",
     kind: "bowling", batting: "Right-handed", bowling: "Right-arm fast",
-    age: 33, born: "6 Dec 1993",
+    age: 33, born: "6 Dec 1993", shirtNumber: 93,
   },
   "5f547c8b": {
     country: "Afghanistan", team: "Gujarat Titans", role: "All-rounder",
     kind: "allrounder", batting: "Right-handed", bowling: "Right-arm legbreak",
-    age: 27, born: "20 Sep 1998",
+    age: 27, born: "20 Sep 1998", shirtNumber: 19,
   },
   "8a75e999": {
     country: "Pakistan", team: "Pakistan", role: "Top-order batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm offbreak",
-    age: 31, born: "15 Oct 1994",
+    age: 31, born: "15 Oct 1994", shirtNumber: 56,
   },
   "235c2bb6": {
     country: "South Africa", team: "Sunrisers Hyderabad", role: "Wicketkeeper batter",
@@ -186,17 +188,17 @@ export const PLAYER_META: Record<string, PlayerMeta> = {
   dcce6f09: {
     country: "Australia", team: "Delhi Capitals", role: "Opening batter",
     kind: "batting", batting: "Left-handed", bowling: "Right-arm legbreak",
-    age: 39, born: "27 Oct 1986",
+    age: 39, born: "27 Oct 1986", shirtNumber: 31,
   },
   b681e71e: {
     country: "Australia", team: "Royal Challengers Bengaluru", role: "All-rounder",
     kind: "allrounder", batting: "Right-handed", bowling: "Right-arm offbreak",
-    age: 37, born: "14 Oct 1988",
+    age: 37, born: "14 Oct 1988", shirtNumber: 32,
   },
   bbd41817: {
     country: "West Indies", team: "Kolkata Knight Riders", role: "All-rounder",
     kind: "allrounder", batting: "Right-handed", bowling: "Right-arm fast",
-    age: 37, born: "29 Apr 1988",
+    age: 37, born: "29 Apr 1988", shirtNumber: 12,
   },
   "9d430b40": {
     country: "West Indies", team: "Kolkata Knight Riders", role: "All-rounder",
@@ -216,12 +218,12 @@ export const PLAYER_META: Record<string, PlayerMeta> = {
   d027ba9f: {
     country: "New Zealand", team: "Sunrisers Hyderabad", role: "Top-order batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm offbreak",
-    age: 35, born: "8 Aug 1990",
+    age: 35, born: "8 Aug 1990", shirtNumber: 22,
   },
   "30a45b23": {
     country: "Australia", team: "Australia", role: "Top-order batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm legbreak",
-    age: 36, born: "2 Jun 1989",
+    age: 36, born: "2 Jun 1989", shirtNumber: 49,
   },
   b4b99816: {
     country: "India", team: "Gujarat Titans", role: "Opening batter",
@@ -246,12 +248,12 @@ export const PLAYER_META: Record<string, PlayerMeta> = {
   b17e2f24: {
     country: "India", team: "Lucknow Super Giants", role: "Wicketkeeper batter",
     kind: "batting", batting: "Right-handed", bowling: "Right-arm medium",
-    age: 33, born: "18 Apr 1992",
+    age: 33, born: "18 Apr 1992", shirtNumber: 1,
   },
   fe93fd9d: {
     country: "India", team: "Chennai Super Kings", role: "All-rounder",
     kind: "allrounder", batting: "Left-handed", bowling: "Left-arm orthodox",
-    age: 37, born: "6 Dec 1988",
+    age: 37, born: "6 Dec 1988", shirtNumber: 8,
   },
   "57ee1fde": {
     country: "India", team: "Rajasthan Royals", role: "Legbreak bowler",
@@ -266,12 +268,12 @@ export const PLAYER_META: Record<string, PlayerMeta> = {
   "3fb19989": {
     country: "Australia", team: "Kolkata Knight Riders", role: "Fast bowler",
     kind: "bowling", batting: "Left-handed", bowling: "Left-arm fast",
-    age: 36, born: "30 Jan 1990",
+    age: 36, born: "30 Jan 1990", shirtNumber: 56,
   },
   ded9240e: {
     country: "Australia", team: "Sunrisers Hyderabad", role: "Fast bowler",
     kind: "bowling", batting: "Right-handed", bowling: "Right-arm fast",
-    age: 33, born: "8 May 1993",
+    age: 33, born: "8 May 1993", shirtNumber: 30,
   },
 };
 

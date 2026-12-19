@@ -21,13 +21,13 @@ import {
 } from "@/components/pages/player/charts";
 import { PlayerSkeleton } from "@/components/pages/player/PlayerSkeleton";
 import { FormTab, MatchupsTab, VenuesTab } from "@/components/pages/player/analysis-tabs";
+import { PHASE_BENCHMARKS, SignalCards } from "@/components/pages/player/signal-cards";
 import styles from "@/components/pages/player/player.module.css";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { EmptyState, ErrorState } from "@/components/States";
 import { KpiGrid, type StatCardProps } from "@/components/Kpi";
 import { Panel } from "@/components/Panel";
-import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { PlayerPicker } from "@/components/pages/player/PlayerPicker";
 import { SectionHeading } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -35,10 +35,16 @@ import { Tabs } from "@/components/Tabs";
 import { DataTable, type Column } from "@/components/DataTable";
 import { ResultChip } from "@/components/Badge";
 import { useData } from "@/components/hooks";
-import { FORMATS, type FormatName } from "@/lib/constants";
+import { FORMATS, PLAYER_META, type FormatName } from "@/lib/constants";
 import { getPlayer, getPlayerSplit, listPlayers, toFloat, toInt } from "@/lib/data";
-import { fmtDec, fmtInt, score } from "@/lib/format";
-import type { PlayerProfile, PlayerSplit, RecentBatting, RecentBowling } from "@/lib/types";
+import { fmtDec, fmtInt, initials, score } from "@/lib/format";
+import type {
+  PlayerProfile,
+  PlayerSplit,
+  RecentBatting,
+  RecentBowling,
+  SeasonValue,
+} from "@/lib/types";
 import {
   Check,
   Cricket,
@@ -407,14 +413,6 @@ function PlayerProfileInner() {
         ? bowlingKpis(split, profile)
         : allrounderKpis(split);
 
-  const heroPrimaryLabel = isBatting ? "Runs" : "Wickets";
-  const heroPrimaryValue = isBatting
-    ? fmtInt(toInt(split.runs))
-    : fmtInt(toInt(split.wickets));
-  const heroSecondary = isBatting
-    ? `SR ${fmtDec(toFloat(split.strike_rate))}`
-    : `Econ ${fmtDec(toFloat(split.economy))}`;
-
   const heroMeta: string[] = [];
   if (profile.batting && profile.batting !== "—") heroMeta.push(profile.batting);
   if (profile.bowling && profile.bowling !== "—") heroMeta.push(profile.bowling);
@@ -424,6 +422,22 @@ function PlayerProfileInner() {
   const heroLine = [profile.country, profile.role, profile.team].filter(
     (part) => part && part.trim() !== ""
   );
+  const shirtNumber = PLAYER_META[profile.id]?.shirtNumber;
+  const monogram = initials(profile.name);
+  const heroStats = isBatting
+    ? [
+        { label: "Runs", value: fmtInt(toInt(split.runs)), primary: true },
+        { label: "Strike rate", value: fmtDec(toFloat(split.strike_rate)) },
+        { label: "Matches", value: fmtInt(toInt(split.matches)) },
+        { label: "Wickets", value: fmtInt(toInt(split.wickets)) },
+      ]
+    : [
+        { label: "Wickets", value: fmtInt(toInt(split.wickets)), primary: true },
+        { label: "Economy", value: fmtDec(toFloat(split.economy)) },
+        { label: "Matches", value: fmtInt(toInt(split.matches)) },
+        { label: "Runs", value: fmtInt(toInt(split.runs)) },
+      ];
+  const scopeKey = `${profile.id}:${format}:${soParam ? "1" : "0"}`;
 
   return (
     <div
@@ -439,55 +453,55 @@ function PlayerProfileInner() {
       </span>
       {/* Hero ------------------------------------------------------- */}
       <section
-        className={`panel stack-16 ${busy ? styles.updating : ""}`.trim()}
+        className={`panel panel-focal ${styles.hero} ${busy ? styles.updating : ""}`.trim()}
         aria-label="Player summary"
       >
         <div className={styles.heroGrid}>
-          <div className="row" style={{ alignItems: "flex-start", gap: 16 }}>
-            <PlayerAvatar name={profile.name} size="xl" title={profile.name} />
-            <div className="stack-8 grow">
-              <div>
+          <div className={styles.heroIdentity}>
+            <div className={styles.identityMark} aria-hidden="true">
+              {shirtNumber !== undefined ? (
+                <>
+                  <span className={styles.jerseyInitials}>{monogram}</span>
+                  <span className={styles.jerseyNo}>{shirtNumber}</span>
+                </>
+              ) : (
+                <span className={styles.jerseyMonogram}>{monogram}</span>
+              )}
+            </div>
+            <div className="stack-8">
+              <div className="row-8 row-wrap">
                 <span className="eyebrow">Player profile · {split.format}</span>
+                <Badge tone={kindInfo.tone}>{kindInfo.label}</Badge>
               </div>
               <h1 className="heading-3 grad-text">{profile.name}</h1>
               {heroLine.length > 0 ? (
                 <p className="body-3 muted">{heroLine.join(" · ")}</p>
               ) : null}
-              <div className="row-wrap">
-                <Badge tone={kindInfo.tone}>{kindInfo.label}</Badge>
-                <Badge tone="cyan">{split.format}</Badge>
-                {heroMeta.map((meta) => (
-                  <Badge key={meta} tone="neutral">
-                    {meta}
-                  </Badge>
-                ))}
-              </div>
+              {heroMeta.length > 0 ? (
+                <div className="row-8 row-wrap">
+                  {heroMeta.map((meta) => (
+                    <Badge key={meta} tone="neutral">
+                      {meta}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
 
-          <div className={styles.heroStats}>
-            <div className="stack-4" style={{ alignItems: "inherit" }}>
-              <span className="caption-3 muted">{heroPrimaryLabel}</span>
-              <span className="kpi-value" style={{ color: "var(--cyan)" }}>
-                {heroPrimaryValue}
-              </span>
-              <span className="caption-4 faint num">{heroSecondary}</span>
-            </div>
-            <div className={styles.careerTrio}>
-              {[
-                { label: "Matches", value: fmtInt(toInt(profile.matches)) },
-                { label: "Runs", value: fmtInt(toInt(profile.runs)) },
-                { label: "Wickets", value: fmtInt(toInt(profile.wickets)) },
-              ].map((item) => (
-                <div key={item.label} className={styles.trioItem}>
-                  <span className="caption-4 faint">{item.label}</span>
-                  <span className="caption-3 num" style={{ color: "var(--text-1)" }}>
-                    {item.value}
-                  </span>
+          <div className={styles.heroSide}>
+            <dl className={styles.heroStats}>
+              {heroStats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className={`${styles.heroStat} ${stat.primary ? styles.heroStatPrimary : ""}`.trim()}
+                >
+                  <dt>{stat.label}</dt>
+                  <dd className="num">{stat.value}</dd>
                 </div>
               ))}
-            </div>
-            <div className="row-8 row-wrap" style={{ justifyContent: "inherit" }}>
+            </dl>
+            <div className={styles.heroQuiet}>
               <Button variant="secondary" size="sm" onClick={copyLink}>
                 {copyState === "copied" ? (
                   <Check size={14} weight="bold" aria-hidden />
@@ -499,59 +513,92 @@ function PlayerProfileInner() {
               <Badge tone="neutral">Cricsheet DuckDB</Badge>
             </div>
             <span className="caption-4 faint" aria-live="polite">
-              {copyState === "error" ? "Couldn't copy. Use the share code at the bottom of the page." : ""}
+              {copyState === "error"
+                ? "Couldn't copy. Use the share code at the bottom of the page."
+                : ""}
             </span>
           </div>
         </div>
       </section>
 
-      {/* Controls --------------------------------------------------- */}
-      <section className={styles.controls} aria-label="Player and format controls">
-        {topError ? (
-          <div className="stack-8" style={{ flex: "1 1 320px" }} role="alert">
-            <p className="caption-2 muted">{topError}</p>
-            <div>
-              <Button variant="secondary" size="sm" onClick={reloadTop}>
-                Reload player list
-              </Button>
+      {/* Sticky toolbar --------------------------------------------- */}
+      <section className={styles.toolbar} aria-label="Player and format controls">
+        <div className={styles.toolbarControls}>
+          {topError ? (
+            <div className="stack-8" style={{ flex: "1 1 320px" }} role="alert">
+              <p className="caption-2 muted">{topError}</p>
+              <div>
+                <Button variant="secondary" size="sm" onClick={reloadTop}>
+                  Reload player list
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <PlayerPicker
-            playerId={pickerId}
-            playerName={pickerName}
-            topPlayers={topPlayers ?? []}
-            topLoading={topLoading}
-            onSelect={selectPlayer}
-          />
-        )}
+          ) : (
+            <PlayerPicker
+              compact
+              playerId={pickerId}
+              playerName={pickerName}
+              topPlayers={topPlayers ?? []}
+              topLoading={topLoading}
+              onSelect={selectPlayer}
+            />
+          )}
 
-        <div className={styles.controlBlock}>
-          <span className="caption-3 muted" id="format-label">
-            Format
-          </span>
-          <SegmentedControl
-            value={shownFormat}
-            onChange={changeFormat}
-            options={FORMATS.map((f) => ({ value: f, label: f }))}
-            ariaLabel="Format"
-          />
+          <div className={styles.toolbarFormat}>
+            <SegmentedControl
+              value={shownFormat}
+              onChange={changeFormat}
+              options={FORMATS.map((f) => ({ value: f, label: f }))}
+              ariaLabel="Format"
+            />
+          </div>
+
           <button
             type="button"
             role="checkbox"
             aria-checked={shownSo === "1"}
+            aria-label="Include Super Over stats"
+            title="Super Over innings are excluded by default. Turn on to include them."
             className={`${styles.soToggle} ${shownSo === "1" ? styles.soToggleOn : ""}`.trim()}
             onClick={() => changeSo(shownSo === "1" ? "0" : "1")}
           >
             <span className={styles.soBox} aria-hidden>
               <Check size={11} weight="bold" />
             </span>
-            Include Super Over stats
+            Super Overs
           </button>
-          <span className="caption-4 faint">
-            Super Over innings are excluded by default. Turn on to include them.
-          </span>
         </div>
+
+        <div className={styles.toolbarTabs}>
+          <Tabs
+            tabs={[
+              { id: "overview", label: "Overview" },
+              { id: "form", label: "Form" },
+              { id: "venues", label: "Venues" },
+              { id: "matchups", label: "Matchups" },
+              { id: "batting", label: "Batting" },
+              { id: "bowling", label: "Bowling" },
+              { id: "fielding", label: "Fielding" },
+              { id: "recent", label: "Recent" },
+            ]}
+            active={tab}
+            onChange={setTab}
+            ariaLabel="Profile sections"
+          />
+        </div>
+      </section>
+
+      {/* Computed signals ------------------------------------------- */}
+      <section aria-label="Form signals" className={busy ? styles.updating : undefined}>
+        <SignalCards
+          key={scopeKey}
+          playerId={profile.id}
+          formatName={format}
+          includeSuperOver={soParam}
+          split={split}
+          isBatting={isBatting}
+          isBowling={isBowling}
+        />
       </section>
 
       {/* KPI grids -------------------------------------------------- */}
@@ -565,27 +612,12 @@ function PlayerProfileInner() {
         </div>
       </section>
 
-      {/* Tabs ------------------------------------------------------- */}
+      {/* Tab content ------------------------------------------------ */}
       <section
         aria-label="Profile detail"
         className={busy ? styles.updating : undefined}
       >
-        <Tabs
-          tabs={[
-            { id: "overview", label: "Overview" },
-            { id: "form", label: "Form" },
-            { id: "venues", label: "Venues" },
-            { id: "matchups", label: "Matchups" },
-            { id: "batting", label: "Batting" },
-            { id: "bowling", label: "Bowling" },
-            { id: "fielding", label: "Fielding" },
-            { id: "recent", label: "Recent" },
-          ]}
-          active={tab}
-          onChange={setTab}
-          ariaLabel="Profile sections"
-        />
-        <div className="stack-24" style={{ paddingTop: 24 }} role="tabpanel" aria-label={tab} tabIndex={0}>
+        <div className="stack-24" role="tabpanel" aria-label={tab} tabIndex={0}>
           {tab === "overview" ? (
             <OverviewTab split={split} pureBowler={pureBowler} isBatting={isBatting} />
           ) : null}
@@ -674,21 +706,40 @@ function OverviewTab({
   const donutSource = mode === "bowling" ? split.wicket_types : split.dismissals;
   const donutSlices = toDonutSlices(donutSource);
 
+  const seasonBest = seasonRows.reduce<{ season: string; value: number } | null>((best, row) => {
+    const value = (pureBowler ? row.wickets : row.runs) ?? 0;
+    if (value <= 0) return best;
+    return !best || value > best.value ? { season: String(row.season), value } : best;
+  }, null);
+  const seasonCount = seasonRows.filter(
+    (row) => ((pureBowler ? row.wickets : row.runs) ?? 0) > 0
+  ).length;
+
   return (
-    <div className="stack-24">
-      <div className={styles.chartGrid}>
-        <Panel
-          title={pureBowler ? "Wickets by season" : "Runs by season"}
-          hint={`${split.format} season split`}
-        >
-          {seasonRows.length === 0 ? (
-            <EmptyState title="No season data" message="No season records for this format yet." />
-          ) : pureBowler ? (
-            <WicketsBySeasonChart data={seasonRows} />
-          ) : (
-            <RunsBySeasonChart data={seasonRows} />
-          )}
-        </Panel>
+    <div className={styles.bento}>
+      <Panel
+        tone="focal"
+        className={styles.bentoLead}
+        title={pureBowler ? "Wickets by season" : "Runs by season"}
+        hint={`${split.format} season split`}
+      >
+        {seasonRows.length === 0 ? (
+          <EmptyState title="No season data" message="No season records for this format yet." />
+        ) : pureBowler ? (
+          <WicketsBySeasonChart data={seasonRows} />
+        ) : (
+          <RunsBySeasonChart data={seasonRows} />
+        )}
+        {seasonBest ? (
+          <p className={styles.insightCaption}>
+            <strong>Best season: {seasonBest.season}</strong> · {fmtInt(seasonBest.value)}{" "}
+            {pureBowler ? "wickets" : "runs"}
+            {seasonCount > 1 ? ` · ${seasonCount} seasons with data` : ""}
+          </p>
+        ) : null}
+      </Panel>
+
+      <div className={styles.bentoCol}>
         <Panel title={`${phaseLabel} by phase`} hint={`${split.format} · phase benchmark`}>
           {phaseHasData(phaseValues) ? (
             <PhaseRadarChart values={phaseValues} label={phaseLabel} benchmark={benchmark} />
@@ -699,8 +750,6 @@ function OverviewTab({
             />
           )}
         </Panel>
-      </div>
-      <div className={styles.chartGrid}>
         <Panel
           title={mode === "batting" ? "Dismissal mix" : "Wicket types"}
           hint={mode === "batting" ? "How the player is dismissed" : "How the player takes wickets"}
@@ -717,21 +766,26 @@ function OverviewTab({
             </>
           )}
         </Panel>
-        <Panel title="Recent form" hint="Last five innings · green = win, pink = loss">
-          {formRows.length === 0 ? (
-            <EmptyState
-              title="No recent sample"
-              message={
-                mode === "bowling"
-                  ? "No recent bowling spells in this format."
-                  : "No recent batting innings in this format."
-              }
-            />
-          ) : (
-            <RecentFormChart rows={formRows} mode={mode} />
-          )}
-        </Panel>
       </div>
+
+      <Panel
+        className={styles.bentoWide}
+        title="Recent form"
+        hint="Last five innings · green = win, pink = loss"
+      >
+        {formRows.length === 0 ? (
+          <EmptyState
+            title="No recent sample"
+            message={
+              mode === "bowling"
+                ? "No recent bowling spells in this format."
+                : "No recent batting innings in this format."
+            }
+          />
+        ) : (
+          <RecentFormChart rows={formRows} mode={mode} />
+        )}
+      </Panel>
     </div>
   );
 }
