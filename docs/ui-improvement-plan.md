@@ -1,7 +1,7 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** In progress - Phase 0 and Phase 2 done, Phases 1, 3-5 next
+> **Status:** In progress - Phases 0, 1 and 2 done, Phases 3-5 next
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
 > **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
@@ -68,9 +68,11 @@ Rules:
 
 **Acceptance:** contrast check (AA) on every text/background pair; focus-visible ring still visible on teal; 390px no overflow; no visual regression in empty/error/skeleton states. (Text-3 adjusted to `#7D9189` to keep AA on tinted surfaces.)
 
-## Phase 1 - App shell and Home bento (P0)
+## Phase 1 - App shell and Home bento (P0) - Done
 
 **Goal:** First viewport feels like a product, not a text landing page.
+
+**Implemented:** compact circular search trigger in the nav (`.nav-search-btn`) opening a portalled command-palette dialog (`GlobalSearch.tsx`) with `Ctrl/Cmd+K`, combobox/listbox keyboard navigation, focus trap, scroll lock, Escape/backdrop close and focus restore; asymmetric Home hero with focal "Spotlight · All T20s" Kohli card (verified shirt number `18`, fallback monogram) and one row of four CTAs; 12-column bento composing player search + featured profiles (8 cols), compact DOM bar-list run leaders (4 cols) and an 8-card latest results strip (12 cols, league badge, winner accent, outcome colour and Super Over badge, linking to `/scorecard?match=...`). Old `HERO_CHIPS` row removed; hero title stepped down to 48px.
 
 - **Nav:** keep the floating pill. Add a compact "Search players" trigger that opens the existing player search as an overlay/command palette (keyboard `Ctrl/Cmd+K`), so search is global like the reference nav search icon.
 - **Home hero:** asymmetric two-column hero. Left: eyebrow, headline, one-line proof, CTAs in a single row (wrap cleanly at tablet). Right: live "Spotlight - Virat Kohli" identity card with avatar monogram, team, runs/SR/wickets; replace blank skeleton with a sized card skeleton and a direct link to the profile.

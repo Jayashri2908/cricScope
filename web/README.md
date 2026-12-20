@@ -26,7 +26,7 @@ Generated assets are not committed:
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: live status, player search, spotlight, featured players, run leaders |
+| `/` | Home: asymmetric hero with spotlight card, global player search palette (Ctrl/Cmd+K), bento of player search, featured players, run leaders, latest results |
 | `/player?player=<id>` | Player profile: format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form, rolling form curves, venue splits and matchups |
 | `/leaderboards?metric=<metric>` | Leaderboards: Runs, Average, Strike rate, Wickets |
 | `/compare?players=<id,id,id>` | Compare players: indexed radar and head to head table |
