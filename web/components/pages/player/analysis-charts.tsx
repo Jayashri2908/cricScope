@@ -5,16 +5,19 @@
  * bars. Same Option C palette and tooltip conventions as charts.tsx.
  */
 
+import { useId } from "react";
 import { useReducedMotion } from "@/components/hooks";
+import styles from "@/components/pages/player/player.module.css";
 import type { FormBattingInnings, FormBowlingSpell } from "@/lib/types";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   Cell,
   ComposedChart,
   LabelList,
   Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -23,12 +26,14 @@ import {
 } from "recharts";
 
 const CYAN = "#22d3ee";
+const TEAL = "#2dd4bf";
 const LIME = "#a3e635";
 const PINK = "#f472b6";
 const AMBER = "#fbbf24";
-const AXIS_LINE = "#313131";
-const TEXT2 = "#a6a6a6";
-const TEXT3 = "#737373";
+const AXIS_LINE = "#2b443d";
+const TEXT2 = "#a3b5ae";
+const TEXT3 = "#7d9189";
+const SURFACE = "#0c1513";
 
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
 
@@ -43,7 +48,38 @@ function resultFill(result: string): string {
   if (r === "W") return LIME;
   if (r === "T") return CYAN;
   if (r === "L") return PINK;
-  return "#4b5563";
+  return TEXT3;
+}
+
+const RESULT_LEGEND: { label: string; fill: string }[] = [
+  { label: "Win", fill: LIME },
+  { label: "Loss", fill: PINK },
+  { label: "Tie", fill: CYAN },
+  { label: "No result", fill: TEXT3 },
+];
+
+/** Compact result-colour key shown above the form bar chart. */
+function CurveLegend({ mode }: { mode: "batting" | "bowling" }) {
+  return (
+    <div className={styles.curveLegend} aria-label="Chart colours">
+      <span className={styles.curveLegendItems}>
+        {RESULT_LEGEND.map((item) => (
+          <span className={styles.curveLegendItem} key={item.label}>
+            <span
+              className={styles.curveLegendSwatch}
+              style={{ background: item.fill }}
+              aria-hidden
+            />
+            {item.label}
+          </span>
+        ))}
+      </span>
+      <span className={styles.curveLegendNote}>
+        <span className={styles.curveLegendOutline} aria-hidden />
+        Best {mode === "batting" ? "innings" : "spell"}
+      </span>
+    </div>
+  );
 }
 
 function ramp(value: number, max: number, stops: [string, string, string]): string {
@@ -167,48 +203,60 @@ export function FormBarsLineChart({
   mode: "batting" | "bowling";
 }) {
   const reduced = useReducedMotion();
+  let bestIndex = -1;
+  for (let i = 0; i < points.length; i += 1) {
+    if (bestIndex === -1 || points[i].value > points[bestIndex].value) bestIndex = i;
+  }
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <ComposedChart
-        data={points}
-        margin={{ top: 16, right: 8, bottom: 0, left: -20 }}
-        barCategoryGap="28%"
-      >
-        <XAxis
-          dataKey="index"
-          tick={AXIS_TICK}
-          tickLine={false}
-          axisLine={{ stroke: AXIS_LINE }}
-          interval="preserveStartEnd"
-          minTickGap={16}
-          tickFormatter={(value: unknown) => (typeof value === "string" ? `#${value}` : "")}
-        />
-        <YAxis
-          tick={{ ...AXIS_TICK, fontSize: 10 }}
-          tickLine={false}
-          axisLine={false}
-          allowDecimals={false}
-        />
-        <Tooltip
-          content={<CurveTip mode={mode} kind="volume" />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
-        />
-        <Bar dataKey="value" radius={[2, 2, 0, 0]} isAnimationActive={!reduced}>
-          {points.map((point) => (
-            <Cell key={point.index} fill={resultFill(point.result)} />
-          ))}
-        </Bar>
-        <Line
-          type="monotone"
-          dataKey="rollingAvg"
-          stroke={AMBER}
-          strokeWidth={2}
-          dot={false}
-          activeDot={{ r: 3, fill: AMBER, stroke: "#181818" }}
-          isAnimationActive={!reduced}
-        />
-      </ComposedChart>
-    </ResponsiveContainer>
+    <>
+      <CurveLegend mode={mode} />
+      <ResponsiveContainer width="100%" height={280}>
+        <ComposedChart
+          data={points}
+          margin={{ top: 16, right: 8, bottom: 0, left: -20 }}
+          barCategoryGap="28%"
+        >
+          <XAxis
+            dataKey="index"
+            tick={AXIS_TICK}
+            tickLine={false}
+            axisLine={{ stroke: AXIS_LINE }}
+            interval="preserveStartEnd"
+            minTickGap={16}
+            tickFormatter={(value: unknown) => (typeof value === "string" ? `#${value}` : "")}
+          />
+          <YAxis
+            tick={{ ...AXIS_TICK, fontSize: 10 }}
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+          />
+          <Tooltip
+            content={<CurveTip mode={mode} kind="volume" />}
+            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          />
+          <Bar dataKey="value" radius={[2, 2, 0, 0]} isAnimationActive={!reduced}>
+            {points.map((point, index) => (
+              <Cell
+                key={point.index}
+                fill={resultFill(point.result)}
+                stroke={index === bestIndex ? "#f3f7f5" : undefined}
+                strokeWidth={index === bestIndex ? 1.5 : undefined}
+              />
+            ))}
+          </Bar>
+          <Line
+            type="monotone"
+            dataKey="rollingAvg"
+            stroke={AMBER}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 3, fill: AMBER, stroke: SURFACE }}
+            isAnimationActive={!reduced}
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </>
   );
 }
 
@@ -222,10 +270,17 @@ export function FormRateChart({
   baseline: number;
 }) {
   const reduced = useReducedMotion();
+  const gradientId = `rate-fill-${useId().replace(/[:]/g, "")}`;
   const rateLabel = mode === "batting" ? "SR" : "econ";
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={points} margin={{ top: 20, right: 12, bottom: 0, left: -16 }}>
+      <AreaChart data={points} margin={{ top: 20, right: 12, bottom: 0, left: -16 }}>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={TEAL} stopOpacity={0.3} />
+            <stop offset="100%" stopColor={TEAL} stopOpacity={0} />
+          </linearGradient>
+        </defs>
         <XAxis
           dataKey="index"
           tick={AXIS_TICK}
@@ -258,17 +313,19 @@ export function FormRateChart({
             }}
           />
         ) : null}
-        <Line
+        <Area
           type="monotone"
           dataKey="rollingRate"
-          stroke={CYAN}
+          stroke={TEAL}
           strokeWidth={2}
-          dot={points.length <= 12 ? { r: 2, fill: CYAN, stroke: CYAN } : false}
-          activeDot={{ r: 3, fill: CYAN, stroke: "#181818" }}
+          fill={`url(#${gradientId})`}
+          fillOpacity={1}
+          dot={points.length <= 12 ? { r: 2, fill: TEAL, stroke: TEAL } : false}
+          activeDot={{ r: 3, fill: TEAL, stroke: SURFACE }}
           connectNulls
           isAnimationActive={!reduced}
         />
-      </LineChart>
+      </AreaChart>
     </ResponsiveContainer>
   );
 }
