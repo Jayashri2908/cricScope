@@ -1,6 +1,5 @@
 "use client";
 
-import { Chip } from "../Badge";
 import { LinkButton } from "../Button";
 import { KpiGrid } from "../Kpi";
 import { Skeleton } from "../States";
@@ -9,53 +8,39 @@ import { FORMATS } from "@/lib/constants";
 import { dataStatus } from "@/lib/data";
 import { fmtCompact, fmtInt } from "@/lib/format";
 import { SpotlightCard } from "./spotlight-card";
+import styles from "./home.module.css";
 
-const HERO_CHIPS = [
-  "Deep Field · dark analytics",
-  "Cricsheet ball-by-ball",
-  "DuckDB marts",
-  "Power BI companion",
-];
-
-/** Hero copy + spotlight panel + live coverage stats. */
+/** Hero copy + spotlight identity card + live coverage stats. */
 export function Hero() {
   return (
-    <section className="section-tight" aria-labelledby="home-title">
-      <div className="hero">
-        <header className="hero-copy">
+    <section className={styles.heroSection} aria-labelledby="home-title">
+      <div className={styles.heroGrid}>
+        <header className={styles.heroCopy}>
           <div>
-            <span className="eyebrow">All T20s · T20Is · Five franchise leagues</span>
+            <span className="eyebrow">Cricsheet ball-by-ball · Six competitions</span>
           </div>
-          <h1 className="heading-1" id="home-title">
+          <h1 className={styles.heroTitle} id="home-title">
             Every innings.
             <br />
             <span className="grad-text">Every phase.</span>
             <br />
             One profile.
           </h1>
-          <p className="body-3 muted">
-            A player-first analytics workspace for T20 cricket. Explore career numbers,
-            phase-by-phase intent, dismissal patterns, recent form and leaderboards — then dive
-            into a match scorecard, compare players or open a team profile.
+          <p className={styles.proof}>
+            T20 career, phase and form analytics, computed live in your browser from every
+            covered innings.
           </p>
-          <div className="row-wrap">
-            {HERO_CHIPS.map((chip) => (
-              <Chip key={chip} tone="neutral">
-                {chip}
-              </Chip>
-            ))}
-          </div>
-          <div className="hero-actions">
-            <LinkButton href="/player?player=ba607b88" variant="primary" size="lg">
+          <div className={styles.heroActions}>
+            <LinkButton href="/player?player=ba607b88" variant="primary" size="md">
               Explore Virat Kohli
             </LinkButton>
-            <LinkButton href="/leaderboards" variant="secondary" size="lg">
+            <LinkButton href="/leaderboards" variant="secondary" size="md">
               View leaderboards
             </LinkButton>
-            <LinkButton href="/compare" variant="secondary" size="lg">
+            <LinkButton href="/compare" variant="secondary" size="md">
               Compare players
             </LinkButton>
-            <LinkButton href="/scorecard" variant="secondary" size="lg">
+            <LinkButton href="/scorecard" variant="secondary" size="md">
               Match centre
             </LinkButton>
           </div>
@@ -73,11 +58,12 @@ function HeroStats() {
 
   if (loading || !data) {
     return (
-      <div className="kpi-strip" style={{ marginTop: 32 }} aria-busy="true">
-        {[0, 1, 2, 3].map((i) => (
-          <div className="kpi" key={i}>
-            <Skeleton className="skeleton-text" style={{ width: "56%" }} />
-            <Skeleton style={{ height: 24, width: "40%" }} />
+      <div className={`kpi-strip ${styles.heroStats}`} aria-busy="true">
+        {[0, 1, 2, 3].map((index) => (
+          <div className="kpi" key={index}>
+            <Skeleton className="skeleton-text" style={{ width: "56%", height: 14 }} />
+            <Skeleton style={{ height: 28, width: "40%" }} />
+            <Skeleton className="skeleton-text" style={{ width: "70%", height: 12 }} />
           </div>
         ))}
       </div>
@@ -85,7 +71,7 @@ function HeroStats() {
   }
 
   return (
-    <div style={{ marginTop: 32 }}>
+    <div className={styles.heroStats}>
       <KpiGrid
         primary
         items={[

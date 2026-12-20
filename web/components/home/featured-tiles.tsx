@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { ArrowRight, ChartLineUp, Scales, Target } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, ChartLineUp, Scales, Target } from "@phosphor-icons/react/dist/ssr";
 import { getPlayer } from "@/lib/data";
 import type { PlayerProfile } from "@/lib/types";
 import { fmtDec, fmtInt } from "@/lib/format";
-import { SectionHeading } from "../PageHeader";
-import { ErrorState, SkeletonLines } from "../States";
+import { Panel } from "../Panel";
+import { ErrorState, Skeleton } from "../States";
 import { useData } from "../hooks";
+import styles from "./home.module.css";
 
 type TileIcon = ComponentType<{
   size?: number;
@@ -26,7 +27,7 @@ const FEATURED: { id: string; name: string; kind: "batting" | "bowling" | "allro
 
 type Stat = { label: string; value: string };
 
-/** Featured profiles — four tiles, batting or bowling stats per player kind. */
+/** Featured profiles — four compact tiles, batting or bowling stats per player kind. */
 export function FeaturedTiles() {
   const { data, loading, error, reload } = useData(
     () => Promise.all(FEATURED.map((spec) => getPlayer(spec.id))),
@@ -34,28 +35,26 @@ export function FeaturedTiles() {
   );
 
   return (
-    <section className="section" aria-labelledby="featured-title">
-      <div id="featured-title">
-        <SectionHeading
-          title="Featured profiles"
-          hint="Four careers that show what the database can answer"
-          as="h2"
-        />
-      </div>
+    <Panel
+      className={styles.featuredPanel}
+      title="Featured profiles"
+      hint="Four careers across batting, bowling and all-round skills"
+    >
       {error ? (
         <ErrorState title="Featured profiles could not load" message={error} onRetry={reload} />
-      ) : null}
-      <div className="grid grid-4">
-        {FEATURED.map((spec, index) => (
-          <FeaturedTile
-            key={spec.id}
-            spec={spec}
-            profile={data?.[index] ?? null}
-            loading={loading}
-          />
-        ))}
-      </div>
-    </section>
+      ) : (
+        <div className={styles.featuredGrid}>
+          {FEATURED.map((spec, index) => (
+            <FeaturedTile
+              key={spec.id}
+              spec={spec}
+              profile={data?.[index] ?? null}
+              loading={loading}
+            />
+          ))}
+        </div>
+      )}
+    </Panel>
   );
 }
 
@@ -87,34 +86,34 @@ function FeaturedTile({
     [profile?.country, profile?.team].filter(Boolean).join(" · ") || "All T20s · Cricsheet";
 
   return (
-    <Link
-      href={`/player?player=${spec.id}`}
-      className="feature-tile"
-      style={{ display: "flex", flexDirection: "column", gap: 16 }}
-    >
-      <div className="feature-icon" aria-hidden>
-        <Icon size={22} weight="duotone" />
-      </div>
-      <div className="stack-4">
-        <span className="title-4">{spec.name}</span>
-        <span className="caption-3 muted">{meta}</span>
-      </div>
-      {loading ? (
-        <SkeletonLines n={2} />
-      ) : (
-        <div className="stack-4" style={{ marginTop: "auto" }}>
-          {stats.map((stat) => (
-            <div className="spread" key={stat.label}>
-              <span className="caption-3 muted">{stat.label}</span>
-              <span className="num body-4">{stat.value}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <span className="caption-3 accent row-4" style={{ alignItems: "center" }}>
-        Open profile
-        <ArrowRight size={12} weight="bold" aria-hidden />
+    <Link href={`/player?player=${spec.id}`} className={styles.featureCard}>
+      <span className={styles.featureTop}>
+        <span className={`feature-icon ${styles.featureIcon}`} aria-hidden>
+          <Icon size={18} weight="duotone" />
+        </span>
+        <span className={styles.featureIdentity}>
+          <span className={styles.featureName}>{spec.name}</span>
+          <span className={styles.featureMeta}>{loading ? "All T20s · Cricsheet" : meta}</span>
+        </span>
+        <ArrowUpRight className={styles.featureArrow} size={14} weight="bold" aria-hidden />
       </span>
+      <dl className={styles.featureStats}>
+        {stats.map((stat) => (
+          <div className={styles.featureStat} key={stat.label}>
+            <dt>{stat.label}</dt>
+            <dd>
+              {loading ? (
+                <>
+                  <Skeleton className="skeleton-text" style={{ width: "72%", height: 10 }} />
+                  <Skeleton className="skeleton-text" style={{ width: "86%", height: 18, marginTop: 3 }} />
+                </>
+              ) : (
+                stat.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Link>
   );
 }

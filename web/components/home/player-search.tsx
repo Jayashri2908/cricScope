@@ -11,6 +11,7 @@ import { SearchInput } from "../SearchInput";
 import { PlayerAvatar } from "../PlayerAvatar";
 import { EmptyState, ErrorState, Skeleton } from "../States";
 import { useData, useDebouncedValue } from "../hooks";
+import styles from "./home.module.css";
 
 const MAX_ROWS = 8;
 
@@ -29,35 +30,35 @@ export function PlayerSearch() {
   const rows = active ? (data ?? []).slice(0, MAX_ROWS) : [];
 
   return (
-    <section className="section" aria-label="Player search">
-      <Panel
-        title="Find a player"
-        hint="Search by name across every Cricsheet identity in the database"
-      >
-        <div className="stack-16">
-          <SearchInput
-            id="player-search"
-            value={query}
-            onChange={setQuery}
-            placeholder="Search a player name, e.g. Smriti Mandhana"
-            ariaLabel="Search players by name"
-            large
-          />
+    <Panel
+      className={styles.searchPanel}
+      title="Find a player"
+      hint="Search by name across every Cricsheet identity"
+    >
+      <div className="stack-16">
+        <SearchInput
+          id="player-search"
+          value={query}
+          onChange={setQuery}
+          placeholder="Search a player name, e.g. Jasprit Bumrah"
+          ariaLabel="Search players by name"
+          large
+        />
 
-          {!active ? (
-            <div className="row-8" style={{ alignItems: "center" }}>
-              <MagnifyingGlass
-                size={16}
-                weight="duotone"
-                aria-hidden
-                style={{ color: "var(--text-3)", flexShrink: 0 }}
-              />
-              <span className="caption-2 muted">
-                Type a few letters to search every player in the database. Try a surname — Kohli,
-                Mandhana, Rashid.
-              </span>
-            </div>
-          ) : loading ? (
+        {!active ? (
+          <div className={styles.searchIdle}>
+            <MagnifyingGlass
+              className={styles.searchIdleIcon}
+              size={16}
+              weight="duotone"
+              aria-hidden
+            />
+            <span className="caption-2 muted">
+              Type a few letters to search every player in the database. Try a surname — Kohli,
+              Bumrah, Rashid.
+            </span>
+          </div>
+        ) : loading ? (
             <div className="stack-8" aria-busy="true" role="status">
               {[0, 1, 2, 3].map((i) => (
                 <div className="search-row" key={i} aria-hidden="true">
@@ -111,8 +112,7 @@ export function PlayerSearch() {
               ) : null}
             </>
           )}
-        </div>
-      </Panel>
-    </section>
+      </div>
+    </Panel>
   );
 }

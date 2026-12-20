@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { GlobalSearch } from "./GlobalSearch";
 import { GITHUB_URL, NAV_LINKS, isActivePath } from "./nav-links";
 
 /**
@@ -14,6 +15,7 @@ import { GITHUB_URL, NAV_LINKS, isActivePath } from "./nav-links";
 export function Nav() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
+  const closeMenu = useCallback(() => setOpen(false), []);
 
   // Route changes close the menu; Escape closes it; scroll locks while open.
   useEffect(() => {
@@ -74,28 +76,31 @@ export function Nav() {
           })}
         </div>
 
-        <div className="nav-meta">
-          <a className="quick-link" href={GITHUB_URL} target="_blank" rel="noreferrer">
-            <GithubLogo size={14} weight="bold" aria-hidden />
-            GitHub
-            <ArrowUpRight size={12} weight="bold" aria-hidden />
-          </a>
-        </div>
+        <div className="nav-actions">
+          <GlobalSearch onOpen={closeMenu} />
+          <div className="nav-meta">
+            <a className="quick-link" href={GITHUB_URL} target="_blank" rel="noreferrer">
+              <GithubLogo size={14} weight="bold" aria-hidden />
+              GitHub
+              <ArrowUpRight size={12} weight="bold" aria-hidden />
+            </a>
+          </div>
 
-        <button
-          type="button"
-          className={`nav-toggle${open ? " menu-open" : ""}`}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="menu-bars" aria-hidden>
-            <span />
-            <span />
-            <span />
-          </span>
-        </button>
+          <button
+            type="button"
+            className={`nav-toggle${open ? " menu-open" : ""}`}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="menu-bars" aria-hidden>
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+        </div>
       </nav>
 
       {open ? (

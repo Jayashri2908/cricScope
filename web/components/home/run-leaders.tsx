@@ -1,131 +1,83 @@
 "use client";
 
 import Link from "next/link";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, LabelList } from "recharts";
+import type { CSSProperties } from "react";
 import { getLeaderboard } from "@/lib/data";
-import type { LeaderboardRow } from "@/lib/types";
 import { fmtInt } from "@/lib/format";
 import { Panel } from "../Panel";
-import { SectionHeading } from "../PageHeader";
 import { ErrorState, Skeleton } from "../States";
-import { useReducedMotion, useData } from "../hooks";
+import { useData } from "../hooks";
+import styles from "./home.module.css";
 
-const CHART_HEIGHT = 300;
-
-function ChartTip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: Array<{ payload: { name: string; value: number } }>;
-}) {
-  if (!active || !payload?.length) return null;
-  const row = payload[0].payload;
-  return (
-    <div className="chart-tip">
-      <div className="chart-tip-label">{row.name}</div>
-      <div className="chart-tip-value">{fmtInt(row.value)} runs</div>
-    </div>
-  );
-}
-
-function truncateTick(value: string): string {
-  return value.length > 18 ? `${value.slice(0, 17)}…` : value;
-}
-
-/** Run leaders — top 8 by career runs, horizontal bars, leader on top. */
+/** Run leaders — top 8 by career runs as a compact list with proportional bars. */
 export function RunLeaders() {
-  const reduced = useReducedMotion();
   const { data, loading, error, reload } = useData(() => getLeaderboard("Runs", 8), []);
-
-  // Recharts renders the first category at the bottom of a vertical layout,
-  // so reverse to put the runs leader on top.
-  const rows = data ? [...data].reverse() : [];
   const leader = data?.[0];
 
   return (
-    <section className="section" aria-labelledby="leaders-title">
-      <div id="leaders-title">
-        <SectionHeading
-          title="Run leaders"
-          hint="Career runs across every covered competition"
-          as="h2"
-        />
-      </div>
-      <Panel
-        title="All T20s · Cricsheet database"
-        hint="Top eight run scorers, career totals"
-        actions={
-          <Link href="/leaderboards" className="quick-link">
-            Open leaderboards
-          </Link>
-        }
-      >
-        {loading ? (
-          <Skeleton style={{ height: CHART_HEIGHT, width: "100%" }} aria-hidden="true" />
-        ) : error ? (
-          <ErrorState title="The run leaders could not load" message={error} onRetry={reload} />
-        ) : rows.length === 0 || !leader ? (
-          <ErrorState
-            title="No leaderboard data"
-            message="The database returned no rows for this metric. Reload to try again."
-            onRetry={reload}
-          />
-        ) : (
-          <>
-            <div
-              role="img"
-              aria-label={`Top eight run scorers across all T20s, led by ${leader.name} with ${fmtInt(
-                leader.value,
-              )} runs.`}
-            >
-              <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-                <BarChart
-                  data={rows}
-                  layout="vertical"
-                  margin={{ top: 4, right: 56, bottom: 4, left: 0 }}
-                >
-                  <XAxis type="number" hide domain={[0, "dataMax"]} />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={132}
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fill: "var(--text-2)", fontSize: 12 }}
-                    tickFormatter={truncateTick}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "rgba(255, 255, 255, 0.04)" }}
-                    content={<ChartTip />}
-                  />
-                  <Bar
-                    dataKey="value"
-                    fill="#22d3ee"
-                    radius={[0, 4, 4, 0]}
-                    barSize={16}
-                    isAnimationActive={!reduced}
-                  >
-                    <LabelList
-                      dataKey="value"
-                      position="right"
-                      formatter={(value: unknown) => fmtInt(Number(value))}
-                      style={{ fill: "var(--text-3)", fontSize: 11, fontFamily: "var(--font-mono)" }}
-                    />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+    <Panel
+      className={styles.leadersPanel}
+      title="Run leaders"
+      hint="Career runs · all T20s"
+      actions={
+        <Link href="/leaderboards" className="quick-link">
+          All leaders
+        </Link>
+      }
+    >
+      {loading ? (
+        <div className={styles.leaderSkeleton} aria-busy="true" aria-label="Loading run leaders">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <div className={styles.leaderLink} key={i} aria-hidden="true">
+              <Skeleton style={{ width: 16, height: 10, flexShrink: 0 }} />
+              <span className={styles.leaderMain}>
+                <span className={styles.leaderLine}>
+                  <Skeleton className="skeleton-text" style={{ width: "52%", height: 12 }} />
+                  <Skeleton style={{ width: 36, height: 12 }} />
+                </span>
+                <Skeleton style={{ width: "100%", height: 4, borderRadius: 2, display: "block" }} />
+              </span>
             </div>
-            <ol className="sr-only">
-              {(data ?? []).map((row: LeaderboardRow, index: number) => (
-                <li key={row.id}>
-                  {index + 1}. {row.name} — {fmtInt(row.value)} runs
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-      </Panel>
-    </section>
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState title="The run leaders could not load" message={error} onRetry={reload} />
+      ) : !leader || !data ? (
+        <ErrorState
+          title="No leaderboard data"
+          message="The database returned no rows for this metric. Reload to try again."
+          onRetry={reload}
+        />
+      ) : (
+        <ol className={styles.leadersList}>
+          {data.map((row, index) => {
+            const pct = Math.max(0.02, Math.min(1, row.value / (leader.value || 1)));
+            return (
+              <li className={styles.leaderItem} key={row.id}>
+                <Link
+                  href={`/player?player=${row.id}`}
+                  className={styles.leaderLink}
+                  aria-label={`${index + 1}. ${row.name}, ${fmtInt(row.value)} runs`}
+                >
+                  <span className={styles.leaderRank}>{String(index + 1).padStart(2, "0")}</span>
+                  <span className={styles.leaderMain}>
+                    <span className={styles.leaderLine}>
+                      <span className={styles.leaderName}>{row.name}</span>
+                      <span className={styles.leaderValue}>{fmtInt(row.value)}</span>
+                    </span>
+                    <span className={styles.leaderTrack}>
+                      <span
+                        className={styles.leaderFill}
+                        style={{ "--pct": pct } as CSSProperties}
+                      />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </Panel>
   );
 }
