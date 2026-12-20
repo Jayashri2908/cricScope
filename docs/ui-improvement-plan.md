@@ -1,7 +1,7 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** In progress - Phases 0, 1 and 2 done, Phases 3-5 next
+> **Status:** In progress - Phases 0, 1, 2 and 3 done, Phases 4-5 next
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
 > **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
@@ -105,7 +105,7 @@ Rules:
 
 **Acceptance:** all three signal cards derive from existing `PlayerSplit` / `getPlayerForm` data; no new SQL unless a milestone needs career totals already present; 390px no overflow; loading switch keeps toolbar interactive.
 
-## Phase 3 - Analytics tabs polish (P1)
+## Phase 3 - Analytics tabs polish (P1) - Done
 
 - Add a shared `InsightHeader` strip to Form, Venues and Matchups: headline stat + one-line evidence + range control.
   - Form: peak score / best rolling window.
@@ -117,6 +117,8 @@ Rules:
 - Keep reduced-motion behaviour and zero Recharts animation when preferred.
 
 **Acceptance:** each tab answers one question in its first card; no nested card clutter; all numbers match existing queries.
+
+**Implemented:** shared `InsightHeader` strip (`insight-header.tsx`, `.insightStrip`) at the top of Form, Venues and Matchups: icon, kicker, headline metrics with evidence line and, on Form, the range control folded into the strip (rolling-window note + Last 20 / Last 40 / All); Form charts show a compact Win/Loss/Tie/No result legend above the bars and an outlined best-innings/best-spell bar, while rolling SR/economy switch to a soft teal gradient area under the line; Venues leads with a focal top-ground card (initials crest, key numbers) and moves the remaining seven grounds into a sorted bar chart above the existing sortable summary table; Matchups leads with a top head-to-head card carrying a two-tone delivery-dominance bar (scoring balls vs dot balls for batting, dot balls bowled vs scoring balls conceded for bowling; label/percentage legend + `role="img"` summary), keeps the existing bars and dense tables, and folds opponent splits into a native `<details>` disclosure below. All motion still collapses under `prefers-reduced-motion` and Recharts animation stays off when reduced motion is preferred.
 
 ## Phase 4 - Cross-page consistency (P1-P2)
 

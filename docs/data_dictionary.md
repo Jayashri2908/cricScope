@@ -245,6 +245,29 @@ They are analytical reads, not new warehouse columns.
   edge = `benchmark − economy`, so lower economy is better. Phases with no sample (0) are
   skipped.
 
+### Analytics tab displays
+
+The Form, Venues and Matchups tabs read their headline strip (`InsightHeader`) and cards
+directly from the existing `getPlayerForm`, `getPlayerVenueSplits` and `getPlayerMatchups`
+rows in the selected format and Super Over scope. No new warehouse columns are added.
+
+- **Form insight:** batting reads the shown range of innings (Last 20, Last 40 or All):
+  peak innings = highest `runs`; best rolling SR = highest non-null `rollingRate`.
+  Bowling reads the shown range of spells: best spell = highest `wickets`; best rolling
+  econ = lowest non-null `rollingRate`. The rolling window is 10 innings/spells.
+- **Venue insight:** top ground = venue with the highest total runs (batting) or wickets
+  (bowling) across all venue splits; the "here" figure is that venue's `runs` or `wickets`
+  and its innings count. The next seven grounds are charted in descending order.
+- **Matchup insight:** most-faced bowler = opposing bowler with the most `balls` in
+  `getPlayerMatchups().batting` (tie-break runs, then name); most-dismissed batter = opposing
+  batter with the most `wickets` in `getPlayerMatchups().bowling` (tie-break balls, then
+  name). Strong/weak opponent split compares `strike_rate` (batting, higher is better) or
+  `economy` (bowling, lower is better) across opponent splits with a sample.
+- **Delivery dominance bar:** shown on the Top head-to-head card from that row's
+  `balls` and `dots`. Batting: scoring balls = `balls − dots` (teal) vs dot balls (pink).
+  Bowling: dot balls bowled (teal) vs scoring balls conceded = `balls − dots` (pink).
+  Percentages use the row's total `balls`.
+
 ## Core scoring rules
 
 - **Legal ball:** not a wide and not a no-ball.
