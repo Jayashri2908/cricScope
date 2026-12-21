@@ -28,11 +28,11 @@ Generated assets are not committed:
 | --- | --- |
 | `/` | Home: asymmetric hero with spotlight card, global player search palette (Ctrl/Cmd+K), bento of player search, featured players, run leaders, latest results |
 | `/player?player=<id>` | Player profile: format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form, plus Form / Venues / Matchups analytics tabs with insight strips, highlighted best innings, teal rolling-rate area, focal top-ground card, two-tone head-to-head dominance bar and collapsible opponent splits |
-| `/leaderboards?metric=<metric>` | Leaderboards: Runs, Average, Strike rate, Wickets |
-| `/compare?players=<id,id,id>` | Compare players: indexed radar and head to head table |
-| `/scorecard?match=<match_id>` | Match scorecard: innings, batting, bowling, fall of wickets, partnerships |
-| `/teams?team=<team_id>` | Team profile: top batters, top wicket takers, recent results |
-| `/tournament?tournament=<key>` | Tournament report: overview, teams, venues, matches, Power BI tab |
+| `/leaderboards?metric=<metric>` | Leaderboards: top-3 podium (focal No. 1), complete top 10 sortable table, metric filter, profile launcher |
+| `/compare?players=<id,id,id>` | Compare players: side-by-side identity cards, metric deltas table, indexed radar and head to head table |
+| `/scorecard?match=<match_id>` | Match scorecard: scoreboard hero with team colour bars, innings pills, batting, bowling, fall-of-wickets cards, partnerships |
+| `/teams?team=<team_id>` | Team profile: identity header with initials crest and generated team accent, record bar and win rate, top batters, top wicket takers, recent results |
+| `/tournament?tournament=<key>` | Tournament report: phase bento (champion, final, teams, matches), overview, teams, venues, matches timeline + table, Power BI tab |
 | `/about` | About and data: coverage, metric definitions, caveats |
 
 ## Setup

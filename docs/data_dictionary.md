@@ -268,6 +268,32 @@ rows in the selected format and Super Over scope. No new warehouse columns are a
   Bowling: dot balls bowled (teal) vs scoring balls conceded = `balls − dots` (pink).
   Percentages use the row's total `balls`.
 
+### Cross-page displays
+
+These derived displays read existing queries and add no columns to the warehouse.
+
+- **Team identity colours:** `teamAccent(teamName)` in `web/lib/team-colors.ts` hashes the team
+  name into one of five palette accents (cyan, lime, pink, rose, amber). These are generated
+  identifiers for visual consistency only — they are not official kit or brand colours.
+- **Leaderboard podium:** the top three rows of `getLeaderboard(metric, 10)` in default order,
+  with the gap for ranks 2-3 shown as (leader value − row value) formatted for the metric
+  (integers for Runs and Wickets, one decimal for Average and Strike rate).
+- **Team standing bar:** segments show each team's `wins`, `losses`, `ties` and `no_results`
+  as a share of `matches` from the team row returned by the teams query.
+- **Tournament phase bento:** sorts the tournament's `matches_list` by `match_date` ascending
+  then `match_id`; the final is the last match, and the champion is that match's `winner`
+  (never recomputed). The final caption reuses `tournamentResultText`, so the existing Super
+  Over policy and `(SO)` suffix still apply. Match count, `teams`, decided matches and
+  scores of 180+ come from the tournament detail rows.
+- **Match timeline:** every row of `matches_list` rendered as a card linking to
+  `/scorecard?match=<match_id>`; winner highlight uses `winner === team`, result text uses
+  `tournamentResultText`.
+- **Metric deltas (Compare):** for the selected format, each metric row compares the shown
+  players against the group best: highest value for Runs, Average, Strike rate and Wickets;
+  lowest value for Economy. The gap is shown as `Best` when within rounding, otherwise the
+  difference from the group best; Economy deltas use two decimals and Average / Strike rate
+  deltas use one decimal.
+
 ## Core scoring rules
 
 - **Legal ball:** not a wide and not a no-ball.

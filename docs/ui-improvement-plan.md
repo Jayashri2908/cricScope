@@ -1,7 +1,7 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** In progress - Phases 0, 1, 2 and 3 done, Phases 4-5 next
+> **Status:** In progress - Phases 0, 1, 2, 3 and 4 done, Phase 5 next
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
 > **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
@@ -120,7 +120,7 @@ Rules:
 
 **Implemented:** shared `InsightHeader` strip (`insight-header.tsx`, `.insightStrip`) at the top of Form, Venues and Matchups: icon, kicker, headline metrics with evidence line and, on Form, the range control folded into the strip (rolling-window note + Last 20 / Last 40 / All); Form charts show a compact Win/Loss/Tie/No result legend above the bars and an outlined best-innings/best-spell bar, while rolling SR/economy switch to a soft teal gradient area under the line; Venues leads with a focal top-ground card (initials crest, key numbers) and moves the remaining seven grounds into a sorted bar chart above the existing sortable summary table; Matchups leads with a top head-to-head card carrying a two-tone delivery-dominance bar (scoring balls vs dot balls for batting, dot balls bowled vs scoring balls conceded for bowling; label/percentage legend + `role="img"` summary), keeps the existing bars and dense tables, and folds opponent splits into a native `<details>` disclosure below. All motion still collapses under `prefers-reduced-motion` and Recharts animation stays off when reduced motion is preferred.
 
-## Phase 4 - Cross-page consistency (P1-P2)
+## Phase 4 - Cross-page consistency (P1-P2) - Done
 
 - **Leaderboards:** top-3 podium cards (rank, avatar monogram, value) above the sortable table; current filters stay.
 - **Scorecard:** scoreboard-style hero with team colour bars and result chip; innings switcher as segmented pills; wicket timeline as cards.
@@ -129,6 +129,8 @@ Rules:
 - **Compare:** side-by-side identity cards with centre metric deltas; keep table as detail below.
 
 **Acceptance:** one shared visual language across all routes; no duplicated one-off card CSS where a shared primitive exists.
+
+**Implemented:** **Leaderboards** replaces the chart/KPI strip with a top-3 podium built from `Panel` cards (focal No. 1 with crown, `PlayerAvatar` monograms, value, unit and gap to No. 1) above a "Complete top 10" sortable table with median hint; metric pills and "Open a profile" stay. **Scorecard** leads with a focal scoreboard hero (two team rows carrying a generated identity colour bar from `teamAccent()`, winner crown and lime score, result/league/toss/Super Over badges), followed by segmented innings pills that switch the single innings block and a "Fall of wickets" card grid (sequence, score, batter, dismissal detail, over). **Teams** swaps the text header for a focal identity panel (initials crest tinted with the generated team accent, record badges) plus a segmented win/loss/tie/no-result standings bar with legend and win-rate figure; alias-resolution logic untouched. **Tournament** opens with a four-card phase bento (champion = winner of the latest covered match, final fixture/venue + Super Over badge, team count, match count with decided/scores-of-180+ context) replacing the old KPI strip; the Matches tab adds a horizontally scrollable match timeline of cards linking to each scorecard. **Compare** drops the KPI strip and duplicate bottom player cards for side-by-side identity cards (avatar, meta, runs/strike rate/wickets, role, Open profile) followed by a "Metric deltas" table showing each player's value and gap to the group best, with the radar and Head to head table kept below as detail.
 
 ## Phase 5 - Motion, accessibility, performance and QA (P1-P2)
 
