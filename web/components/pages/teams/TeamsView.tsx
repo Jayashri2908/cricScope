@@ -2,14 +2,17 @@
 
 import { Shield, Warning } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { KpiGrid } from "@/components/Kpi";
+import { Panel } from "@/components/Panel";
 import { Select, type SelectOption } from "@/components/Select";
 import { Tabs } from "@/components/Tabs";
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/States";
 import { useData } from "@/components/hooks";
-import { fmtDec, fmtInt } from "@/lib/format";
+import { fmtDec, fmtInt, initials } from "@/lib/format";
+import { teamAccent } from "@/lib/team-colors";
 import { getTeam, listTeams } from "@/lib/data";
 import {
   RecentResultsPanel,
@@ -128,32 +131,78 @@ function TeamProfile({
   tab: TabId;
   onTab: (tab: TabId) => void;
 }) {
+  const accent = teamAccent(team.team);
+  const total = Math.max(team.matches, 1);
+  const segments = [
+    { key: "win", label: "Wins", value: team.wins },
+    { key: "loss", label: "Losses", value: team.losses },
+    { key: "tie", label: "Ties", value: team.ties },
+    { key: "nr", label: "No result", value: team.no_results },
+  ];
+
   return (
     <div className="stack-24">
-      <header className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">Team profile · all T20s</p>
-          <div className="stack-8">
-            <h1 className="heading-1">{team.team}</h1>
-            <p className="body-3 muted">
-              Cricsheet covered matches across mens T20Is and five franchise leagues
-            </p>
-          </div>
-          <div className="row-4 row-wrap">
-            <Badge tone="lime">{fmtInt(team.matches)} matches</Badge>
-            <Badge tone="neutral">{fmtInt(team.wins)} wins</Badge>
-            <Badge tone="neutral">{fmtDec(team.win_percentage, 1)}% win rate</Badge>
-          </div>
-        </div>
-        <div className={styles.heroStat}>
-          <span className="caption-3 muted">Win rate</span>
-          <span className={`num ${styles.heroScore}`}>{fmtDec(team.win_percentage, 1)}%</span>
-          <span className="caption-3 muted">
-            {fmtInt(team.wins)}W · {fmtInt(team.losses)}L · {fmtInt(team.ties)}T ·{" "}
-            {fmtInt(team.no_results)}NR
+      <Panel
+        as="header"
+        tone="focal"
+        className={styles.teamHero}
+        aria-label={`${team.team} identity`}
+        style={{ "--team": accent.color, "--team-rgb": accent.rgb } as CSSProperties}
+      >
+        <div className={styles.teamIdentity}>
+          <span className={styles.teamCrest} aria-hidden="true">
+            {initials(team.team)}
           </span>
+          <div className="stack-8">
+            <p className="eyebrow">Team profile · all T20s</p>
+            <h2 className={styles.teamName}>{team.team}</h2>
+            <p className={styles.teamMeta}>
+              Cricsheet covered matches across men&apos;s T20Is and five franchise leagues
+            </p>
+            <div className="row-4 row-wrap">
+              <Badge tone="lime">{fmtInt(team.matches)} matches</Badge>
+              <Badge tone="neutral">{fmtInt(team.wins)} wins</Badge>
+              <Badge tone="neutral">{fmtDec(team.win_percentage, 1)}% win rate</Badge>
+            </div>
+          </div>
         </div>
-      </header>
+
+        <div className={styles.record}>
+          <div className={styles.recordHead}>
+            <span className={styles.recordLabel}>Standing</span>
+            <span className={styles.recordRate}>
+              {fmtDec(team.win_percentage, 1)}%
+              <span className={styles.recordRateLabel}>win rate</span>
+            </span>
+          </div>
+          <div
+            className={styles.recordBar}
+            role="img"
+            aria-label={`${fmtInt(team.wins)} wins, ${fmtInt(team.losses)} losses, ${fmtInt(team.ties)} ties, ${fmtInt(team.no_results)} no results`}
+          >
+            {segments.map((segment) =>
+              segment.value > 0 ? (
+                <span
+                  key={segment.key}
+                  className={`${styles.recordFill} ${styles[`record_${segment.key}`]}`}
+                  style={{ width: `${(segment.value / total) * 100}%` }}
+                />
+              ) : null,
+            )}
+          </div>
+          <div className={styles.recordLegend}>
+            {segments.map((segment) => (
+              <span key={segment.key}>
+                <span
+                  className={`${styles.recordDot} ${styles[`recordDot_${segment.key}`]}`}
+                  aria-hidden="true"
+                />
+                {segment.label} <strong className="num">{fmtInt(segment.value)}</strong>
+              </span>
+            ))}
+          </div>
+        </div>
+      </Panel>
 
       <KpiGrid
         items={[
@@ -190,13 +239,28 @@ function TeamProfile({
 function TeamSkeleton() {
   return (
     <div className="stack-24" aria-hidden="true">
-      <div className="hero">
-        <div className="hero-copy stack-16">
-          <span className="skeleton skeleton-text" style={{ width: 180 }} />
-          <span className="skeleton" style={{ height: 44, width: "55%" }} />
-          <span className="skeleton skeleton-text" style={{ width: "62%" }} />
+      <div className={`panel panel-focal ${styles.teamHero}`}>
+        <div className={styles.teamIdentity}>
+          <span className="skeleton" style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
+          <div className="stack-8 grow">
+            <span className="skeleton skeleton-text" style={{ width: 180 }} />
+            <span className="skeleton" style={{ height: 32, width: "52%" }} />
+            <span className="skeleton skeleton-text" style={{ width: "62%" }} />
+            <span className="skeleton" style={{ height: 24, width: 220, borderRadius: 999 }} />
+          </div>
         </div>
-        <span className={`skeleton ${styles.heroStat}`} style={{ minHeight: 128 }} />
+        <div className={styles.record}>
+          <div className={styles.recordHead}>
+            <span className="skeleton skeleton-text" style={{ width: 64, height: 12 }} />
+            <span className="skeleton" style={{ width: 88, height: 24 }} />
+          </div>
+          <span className="skeleton" style={{ height: 10, width: "100%", borderRadius: 999 }} />
+          <div className={styles.recordLegend}>
+            {[0, 1, 2, 3].map((index) => (
+              <span className="skeleton skeleton-text" key={index} style={{ width: 72, height: 12 }} />
+            ))}
+          </div>
+        </div>
       </div>
       <div className="kpi-strip">
         {[0, 1, 2, 3].map((index) => (

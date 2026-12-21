@@ -1,24 +1,188 @@
-.heroStat {
+.teamHero {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 24px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  gap: 18px;
 }
 
-.heroScore {
+.teamIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.teamCrest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--team-rgb, 45, 212, 191), 0.38);
+  background:
+    linear-gradient(160deg, rgba(var(--team-rgb, 45, 212, 191), 0.18), transparent 68%),
+    var(--surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 30px;
-  line-height: 36px;
+  font-size: 24px;
+  line-height: 28px;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--team, var(--accent));
+}
+
+.teamName {
+  margin: 0;
+  font-size: 34px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--text-1);
 }
 
+.teamMeta {
+  margin: 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-2);
+}
+
+/* Standings / qualification line */
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recordHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recordLabel {
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.recordRate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--team, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+
+.recordRateLabel {
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.recordBar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.recordFill {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+}
+
+.record_win {
+  background: var(--lime);
+}
+
+.record_loss {
+  background: var(--pink);
+}
+
+.record_tie {
+  background: var(--cyan);
+}
+
+.record_nr {
+  background: var(--text-3);
+}
+
+.recordLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-2);
+}
+
+.recordLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.recordLegend strong {
+  color: var(--text-1);
+}
+
+.recordDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.recordDot_win {
+  background: var(--lime);
+}
+
+.recordDot_loss {
+  background: var(--pink);
+}
+
+.recordDot_tie {
+  background: var(--cyan);
+}
+
+.recordDot_nr {
+  background: var(--text-3);
+}
+
 @media (max-width: 720px) {
-  .heroStat {
-    padding: 16px;
+  .teamIdentity {
+    gap: 12px;
+  }
+
+  .teamCrest {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    font-size: 18px;
+  }
+
+  .teamName {
+    font-size: 26px;
+    line-height: 30px;
   }
 }

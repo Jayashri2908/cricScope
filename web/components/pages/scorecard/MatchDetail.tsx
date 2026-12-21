@@ -1,14 +1,67 @@
 "use client";
 
-import { ShieldStar } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import { Crown, ShieldStar } from "@phosphor-icons/react";
 import { Badge } from "@/components/Badge";
 import { KpiGrid } from "@/components/Kpi";
+import { Panel } from "@/components/Panel";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { EmptyState } from "@/components/States";
 import { LEAGUE_LABELS } from "@/lib/constants";
-import type { MatchDetail } from "@/lib/types";
+import { toInt } from "@/lib/data";
+import { fmtInt } from "@/lib/format";
+import { teamAccent } from "@/lib/team-colors";
+import type { InningsRow, MatchDetail } from "@/lib/types";
 import { InningsBlock } from "./InningsBlock";
-import { date10, resultText, scoreline, str } from "./helpers";
+import { date10, resultText, str } from "./helpers";
 import styles from "./scorecard.module.css";
+
+function inningsLabel(innings: InningsRow): string {
+  const team = str(innings.batting_team);
+  const runs = typeof innings.runs === "number" ? `${fmtInt(innings.runs)}/${fmtInt(toInt(innings.wickets))}` : "—";
+  return `${team} ${runs}`;
+}
+
+function TeamScoreRow({
+  team,
+  runs,
+  wickets,
+  overs,
+  winner,
+}: {
+  team: string;
+  runs: number | null;
+  wickets: number | null;
+  overs: number | null;
+  winner: boolean;
+}) {
+  const accent = teamAccent(team);
+  const score = runs === null ? "—" : `${fmtInt(runs)}/${fmtInt(wickets ?? 0)}`;
+  return (
+    <div
+      className={winner ? `${styles.scoreTeam} ${styles.scoreTeamWin}` : styles.scoreTeam}
+      style={{ "--team": accent.color, "--team-rgb": accent.rgb } as CSSProperties}
+    >
+      <span className={styles.scoreBar} aria-hidden="true" />
+      <span className={styles.scoreTeamName}>
+        {team}
+        {winner ? (
+          <span className={styles.scoreWinner} title="Winner">
+            <Crown size={13} weight="fill" aria-hidden />
+            <span className="sr-only">Winner</span>
+          </span>
+        ) : null}
+      </span>
+      <span className={styles.scoreTeamValue}>
+        <strong className={`num ${styles.scoreTeamRuns}`}>{score}</strong>
+        <span className={`num ${styles.scoreTeamOvers}`}>
+          {overs === null ? "" : `${overs} ov`}
+        </span>
+      </span>
+    </div>
+  );
+}
 
 export function MatchDetail({ match }: { match: MatchDetail }) {
   const stage = match.stage || match.competition || "T20";
@@ -24,39 +77,52 @@ export function MatchDetail({ match }: { match: MatchDetail }) {
       : "neutral";
 
   const innings = [...match.innings].sort((a, b) => a.innings_number - b.innings_number);
+  const [activeNumber, setActiveNumber] = useState<number | null>(null);
+  useEffect(() => {
+    setActiveNumber(null);
+  }, [match.match_id]);
+  const active =
+    innings.find((row) => row.innings_number === activeNumber) ?? innings[0] ?? null;
 
   return (
-    <div className="stack-24">
-      <header className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            {stage} · {date10(match.match_date)}
-          </p>
-          <div className="stack-8">
-            <h1 className="heading-1">
+    <div className={styles.detailStack}>
+      <Panel as="header" tone="focal" className={styles.scoreHero} aria-label="Match scoreboard">
+        <div className={styles.scoreHeroTop}>
+          <div className={styles.scoreMeta}>
+            <p className={styles.scoreKicker}>
+              {stage} · {date10(match.match_date)}
+            </p>
+            <h2 className={styles.scoreTitle}>
               {match.team1} <span className="grad-text">vs</span> {match.team2}
-            </h1>
-            {subtitle ? <p className="body-3 muted">{subtitle}</p> : null}
+            </h2>
+            {subtitle ? <p className={styles.scoreVenue}>{subtitle}</p> : null}
           </div>
-          <div className="row-4 row-wrap">
+          <div className={styles.scoreBadges}>
             <Badge tone={resultTone}>{resultText(match)}</Badge>
+            {leagueLabel ? <Badge tone="cyan">{leagueLabel}</Badge> : null}
+            {match.super_over ? <Badge tone="pink">Super Over</Badge> : null}
             <Badge tone="neutral">
               Toss: {match.toss_winner || "—"} ({match.toss_decision || "—"})
             </Badge>
-            {leagueLabel ? <Badge tone="cyan">{leagueLabel}</Badge> : null}
-            {match.super_over ? <Badge tone="pink">Super Over</Badge> : null}
           </div>
         </div>
-        <div className={styles.heroStat}>
-          <span className="caption-3 muted">{match.team1}</span>
-          <span className={`num ${styles.heroScore}`}>
-            {scoreline(match.team1_runs, match.team1_wickets, match.team1_overs)}
-          </span>
-          <span className="caption-3 muted">
-            {match.team2} {scoreline(match.team2_runs, match.team2_wickets, match.team2_overs)}
-          </span>
+        <div className={styles.scoreboard}>
+          <TeamScoreRow
+            team={match.team1}
+            runs={match.team1_runs}
+            wickets={match.team1_wickets}
+            overs={match.team1_overs}
+            winner={!!match.winner && match.winner === match.team1}
+          />
+          <TeamScoreRow
+            team={match.team2}
+            runs={match.team2_runs}
+            wickets={match.team2_wickets}
+            overs={match.team2_overs}
+            winner={!!match.winner && match.winner === match.team2}
+          />
         </div>
-      </header>
+      </Panel>
 
       <KpiGrid
         items={[
@@ -85,10 +151,23 @@ export function MatchDetail({ match }: { match: MatchDetail }) {
         ]}
       />
 
-      {innings.length > 0 ? (
-        innings.map((inningsRow) => (
-          <InningsBlock key={inningsRow.innings_number} innings={inningsRow} match={match} />
-        ))
+      {innings.length > 0 && active ? (
+        <div className="stack-16">
+          {innings.length > 1 ? (
+            <div className={styles.inningsSwitch} role="group" aria-label="Choose an innings">
+              <SegmentedControl
+                value={String(active.innings_number)}
+                onChange={(value) => setActiveNumber(Number(value))}
+                options={innings.map((row) => ({
+                  value: String(row.innings_number),
+                  label: inningsLabel(row),
+                }))}
+                ariaLabel="Innings"
+              />
+            </div>
+          ) : null}
+          <InningsBlock key={active.innings_number} innings={active} match={match} />
+        </div>
       ) : (
         <EmptyState
           title="No innings data"
@@ -102,14 +181,25 @@ export function MatchDetail({ match }: { match: MatchDetail }) {
 
 export function MatchDetailSkeleton() {
   return (
-    <div className="stack-24" aria-hidden="true">
-      <div className="hero">
-        <div className="hero-copy stack-16">
-          <span className="skeleton skeleton-text" style={{ width: 220 }} />
-          <span className="skeleton" style={{ height: 44, width: "78%" }} />
-          <span className="skeleton skeleton-text" style={{ width: "52%" }} />
+    <div className={styles.detailStack} aria-hidden="true">
+      <div className={`panel panel-focal ${styles.scoreHero}`}>
+        <div className={styles.scoreHeroTop}>
+          <div className="stack-8">
+            <span className="skeleton skeleton-text" style={{ width: 180 }} />
+            <span className="skeleton" style={{ height: 34, width: "72%" }} />
+            <span className="skeleton skeleton-text" style={{ width: "46%" }} />
+          </div>
+          <span className="skeleton" style={{ height: 26, width: 220, borderRadius: 999 }} />
         </div>
-        <span className={`skeleton ${styles.heroStat}`} style={{ minHeight: 128 }} />
+        <div className={styles.scoreboard}>
+          {[0, 1].map((index) => (
+            <div className={styles.scoreTeam} key={index}>
+              <span className={styles.scoreBar} style={{ background: "var(--surface-3)" }} />
+              <span className="skeleton skeleton-text" style={{ width: 140, height: 16 }} />
+              <span className="skeleton" style={{ width: 136, height: 26 }} />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="kpi-strip">
         {[0, 1, 2, 3].map((index) => (
@@ -119,6 +209,9 @@ export function MatchDetailSkeleton() {
             <span className="skeleton skeleton-text" style={{ width: "70%" }} />
           </div>
         ))}
+      </div>
+      <div className={styles.inningsSwitch}>
+        <span className="skeleton" style={{ height: 36, width: 320, borderRadius: 10 }} />
       </div>
       <div className="panel stack-8">
         <span className="skeleton" style={{ height: 20, width: 180 }} />

@@ -5,15 +5,14 @@
  * URL state: optional ?metric=<Runs|Average|Strike rate|Wickets>.
  */
 
-import { LeaderboardChart } from "@/components/pages/leaderboards/LeaderboardChart";
 import { LeaderboardsSkeleton } from "@/components/pages/leaderboards/LeaderboardsSkeleton";
 import { LocalDataGate } from "@/components/pages/player/LocalDataGate";
 import { LinkButton } from "@/components/Button";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState, ErrorState } from "@/components/States";
-import { KpiGrid, type StatCardProps } from "@/components/Kpi";
 import { Panel } from "@/components/Panel";
 import { PageHeader, SectionHeading } from "@/components/PageHeader";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Select } from "@/components/Select";
 import { useData } from "@/components/hooks";
@@ -82,25 +81,10 @@ function LeaderboardsInner() {
   }, [rows]);
 
   const leader = rows && rows.length > 0 ? rows[0] : null;
+  const podium = (rows ?? []).slice(0, 3);
   const values = (rows ?? []).map((row) => row.value);
   const median =
     values.length > 0 ? [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] : null;
-
-  const kpis: StatCardProps[] = [
-    { label: "Metric", value: spec.label, helper: "selected", accent: "cyan" },
-    {
-      label: "Leader",
-      value: leader ? leader.name : "—",
-      helper: leader ? leader.team ?? "—" : "no data",
-    },
-    {
-      label: "Top value",
-      value: leader ? fmtMetric(leader.value, metric) : "—",
-      helper: "career",
-    },
-    { label: "Cohort", value: fmtInt(rows?.length ?? 0), helper: "players shown" },
-    { label: "Median", value: median !== null ? fmtMetric(median, metric) : "—", helper: "of shown values" },
-  ];
 
   const columns: Column<LeaderboardRow>[] = [
     {
@@ -162,61 +146,111 @@ function LeaderboardsInner() {
         />
       ) : loading || !rows ? (
         <LeaderboardsSkeleton />
+      ) : rows.length === 0 || !leader ? (
+        <Panel>
+          <EmptyState
+            title="No players on this board"
+            message="No careers clear the sample threshold for this metric yet. Pick another metric, or reload once the database finishes loading."
+            icon={<ChartBar size={20} weight="duotone" aria-hidden />}
+          />
+        </Panel>
       ) : (
         <>
-          <section aria-label="Leaderboard summary">
-            <KpiGrid items={kpis} />
+          <section className="stack-12" aria-label={`${spec.label} podium`}>
+            <SectionHeading
+              as="h2"
+              title="Podium"
+              hint={`Top three by career ${spec.label.toLowerCase()} · all T20s`}
+            />
+            <ol className={styles.podium}>
+              {podium.map((row, index) => (
+                <li key={row.id}>
+                  <Link
+                    href={`/player?player=${row.id}`}
+                    className={styles.podiumLink}
+                    aria-label={`Number ${index + 1}: ${row.name}, ${fmtMetric(row.value, metric)} ${spec.label.toLowerCase()}`}
+                  >
+                    <Panel
+                      as="article"
+                      tone={index === 0 ? "focal" : "default"}
+                      className={styles.podiumCard}
+                    >
+                      <div className={styles.podiumTop}>
+                        <span className={styles.podiumRank}>
+                          {index === 0 ? (
+                            <span className={styles.podiumCrown} aria-hidden="true">
+                              <Crown size={14} weight="fill" />
+                            </span>
+                          ) : null}
+                          No. {index + 1}
+                        </span>
+                        <span className="caption-4 faint">{row.country ?? row.team ?? "All T20s"}</span>
+                      </div>
+                      <div className={styles.podiumIdentity}>
+                        <PlayerAvatar name={row.name} size="lg" />
+                        <span className={styles.podiumText}>
+                          <span className={styles.podiumName}>{row.name}</span>
+                          <span className={styles.podiumMeta}>{row.team ?? "Cricsheet career"}</span>
+                        </span>
+                      </div>
+                      <div className={styles.podiumValueRow}>
+                        <span className={index === 0 ? styles.podiumValueLead : styles.podiumValue}>
+                          {fmtMetric(row.value, metric)}
+                        </span>
+                        <span className={styles.podiumUnit}>{spec.label}</span>
+                        {index > 0 ? (
+                          <span className={styles.podiumGap}>
+                            {metric === "Runs" || metric === "Wickets"
+                              ? `−${fmtInt(leader.value - row.value)}`
+                              : `−${fmtDec(toFloat(leader.value - row.value))}`}{" "}
+                            vs No. 1
+                          </span>
+                        ) : (
+                          <span className={styles.podiumGap}>Leads the board</span>
+                        )}
+                      </div>
+                    </Panel>
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </section>
 
-          {rows.length === 0 ? (
-            <Panel>
-              <EmptyState
-                title="No players on this board"
-                message="No careers clear the sample threshold for this metric yet. Pick another metric, or reload once the database finishes loading."
-                icon={<ChartBar size={20} weight="duotone" aria-hidden />}
-              />
-            </Panel>
-          ) : (
-            <>
-              <div className={styles.split}>
-                <Panel title={`${spec.label} leaders`} hint="All T20s · top 10">
-                  <LeaderboardChart rows={rows} label={spec.label} format={(v) => fmtMetric(v, metric)} />
-                </Panel>
-                <Panel title="Table" hint="Top 10">
-                  <DataTable
-                    columns={columns}
-                    rows={rows}
-                    rowKey={(row) => row.id}
-                    compact
-                    ariaLabel="Leaderboard table"
-                  />
-                </Panel>
-              </div>
+          <Panel
+            title={`Complete top ${rows.length}`}
+            hint={`Career ${spec.label.toLowerCase()} · all T20s · median ${median !== null ? fmtMetric(median, metric) : "—"}`}
+          >
+            <DataTable
+              columns={columns}
+              rows={rows}
+              rowKey={(row) => row.id}
+              compact
+              ariaLabel="Leaderboard table"
+            />
+          </Panel>
 
-              <section className="stack-8" aria-label="Open a profile">
-                <SectionHeading
-                  as="h2"
-                  title="Open a profile"
-                  hint="Jump from the leaderboard into a full player view"
-                />
-                <div className={styles.openRow}>
-                  <Select
-                    value={openId}
-                    onChange={setOpenId}
-                    options={rows.map((row) => ({ value: row.id, label: row.name }))}
-                  />
-                  <LinkButton
-                    href={`/player?player=${openId || (rows[0]?.id ?? "")}`}
-                    variant="primary"
-                    size="md"
-                  >
-                    <Crown size={16} weight="bold" aria-hidden />
-                    Open profile
-                  </LinkButton>
-                </div>
-              </section>
-            </>
-          )}
+          <section className="stack-8" aria-label="Open a profile">
+            <SectionHeading
+              as="h2"
+              title="Open a profile"
+              hint="Jump from the leaderboard into a full player view"
+            />
+            <div className={styles.openRow}>
+              <Select
+                value={openId}
+                onChange={setOpenId}
+                options={rows.map((row) => ({ value: row.id, label: row.name }))}
+              />
+              <LinkButton
+                href={`/player?player=${openId || (rows[0]?.id ?? "")}`}
+                variant="primary"
+                size="md"
+              >
+                <Crown size={16} weight="bold" aria-hidden />
+                Open profile
+              </LinkButton>
+            </div>
+          </section>
         </>
       )}
     </div>

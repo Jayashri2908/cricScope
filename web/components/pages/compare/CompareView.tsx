@@ -19,9 +19,8 @@ import { LinkButton } from "@/components/Button";
 import { ArrowUpRight, Users } from "@phosphor-icons/react/dist/ssr";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState, ErrorState } from "@/components/States";
-import { KpiGrid, type StatCardProps } from "@/components/Kpi";
 import { Panel } from "@/components/Panel";
-import { PageHeader, SectionHeading } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { useData } from "@/components/hooks";
@@ -167,51 +166,6 @@ function CompareInner() {
     return map;
   }, [topPlayers, profiles]);
 
-  /* KPI strip ------------------------------------------------------ */
-  const bestEconomy = (profiles ?? [])
-    .filter((p) => toFloat(p.wickets) > 0 && toFloat(p.economy) > 0)
-    .reduce<PlayerSplit | null>(
-      (best, p) => (best === null || toFloat(p.economy) < toFloat(best.economy) ? p : best),
-      null
-    );
-
-  const kpis: StatCardProps[] = profiles && profiles.length > 0
-    ? [
-        {
-          label: "Players",
-          value: fmtInt(profiles.length),
-          helper: format,
-          accent: "cyan",
-        },
-        {
-          label: "Most runs",
-          value: surname(
-            profiles.reduce((a, b) => (toFloat(b.runs) > toFloat(a.runs) ? b : a)).name
-          ),
-          helper: `${fmtInt(toInt(Math.max(...profiles.map((p) => toFloat(p.runs)))))} runs`,
-        },
-        {
-          label: "Best average",
-          value: surname(
-            profiles.reduce((a, b) => (toFloat(b.average) > toFloat(a.average) ? b : a)).name
-          ),
-          helper: fmtDec(Math.max(...profiles.map((p) => toFloat(p.average)))),
-        },
-        {
-          label: "Most wickets",
-          value: surname(
-            profiles.reduce((a, b) => (toFloat(b.wickets) > toFloat(a.wickets) ? b : a)).name
-          ),
-          helper: `${fmtInt(toInt(Math.max(...profiles.map((p) => toFloat(p.wickets)))))} wickets`,
-        },
-        {
-          label: "Best economy",
-          value: bestEconomy ? surname(bestEconomy.name) : "—",
-          helper: bestEconomy ? fmtDec(toFloat(bestEconomy.economy), 2) : "no wickets",
-        },
-      ]
-    : [];
-
   /* Head to head table --------------------------------------------- */
   const best = useMemo(() => {
     const list = profiles ?? [];
@@ -229,6 +183,62 @@ function CompareInner() {
         : null,
     };
   }, [profiles]);
+
+  type DeltaRow = {
+    key: string;
+    label: string;
+    better: "high" | "low";
+    value: (row: PlayerSplit) => number;
+    display: (value: number) => string;
+  };
+
+  const deltaRows: DeltaRow[] = [
+    { key: "runs", label: "Runs", better: "high", value: (p) => toFloat(p.runs), display: fmtInt },
+    {
+      key: "average",
+      label: "Average",
+      better: "high",
+      value: (p) => toFloat(p.average),
+      display: (v) => fmtDec(v),
+    },
+    {
+      key: "sr",
+      label: "Strike rate",
+      better: "high",
+      value: (p) => toFloat(p.strike_rate),
+      display: (v) => fmtDec(v),
+    },
+    {
+      key: "wickets",
+      label: "Wickets",
+      better: "high",
+      value: (p) => toFloat(p.wickets),
+      display: fmtInt,
+    },
+    {
+      key: "economy",
+      label: "Economy",
+      better: "low",
+      value: (p) => toFloat(p.economy),
+      display: (v) => fmtDec(v, 2),
+    },
+  ];
+
+  const deltaBest = (row: DeltaRow): number | null => {
+    if (row.key === "economy") return best.econ === null ? null : toFloat(best.econ);
+    const values = (profiles ?? []).map(row.value);
+    return values.length > 0 ? Math.max(...values) : null;
+  };
+
+  const deltaText = (row: DeltaRow, player: PlayerSplit, bestValue: number | null): string => {
+    if (bestValue === null) return "—";
+    const value = row.value(player);
+    if (row.key === "economy" && value <= 0) return "—";
+    const gap = row.better === "high" ? bestValue - value : value - bestValue;
+    if (Math.abs(gap) < 0.0001) return "Best";
+    const text = row.key === "runs" || row.key === "wickets" ? fmtInt(gap) : fmtDec(gap, row.key === "economy" ? 2 : 1);
+    return `−${text}`;
+  };
 
   type H2HCol = Column<PlayerSplit>;
   const strong = (value: number, bestValue: number) =>
@@ -403,9 +413,87 @@ function CompareInner() {
         </Panel>
       ) : (
         <>
-          <section aria-label="Comparison summary">
-            <KpiGrid items={kpis} />
+          <section className={styles.identities} aria-label="Compared players">
+            {profiles.map((profile) => (
+              <Panel as="article" key={profile.id} className={styles.identityCard}>
+                <div className={styles.identityTop}>
+                  <PlayerAvatar name={profile.name} size="lg" title={profile.name} />
+                  <div className={styles.identityText}>
+                    <h2 className={styles.identityName}>{profile.name}</h2>
+                    <span className={styles.identityMeta}>
+                      {[profile.country, profile.team].filter(Boolean).join(" · ") || "Cricsheet identity"}
+                    </span>
+                  </div>
+                </div>
+                <dl className={styles.identityStats}>
+                  <div>
+                    <dt>Runs</dt>
+                    <dd className="num">{fmtInt(toInt(profile.runs))}</dd>
+                  </div>
+                  <div>
+                    <dt>Strike rate</dt>
+                    <dd className="num">{fmtDec(toFloat(profile.strike_rate))}</dd>
+                  </div>
+                  <div>
+                    <dt>Wickets</dt>
+                    <dd className="num">{fmtInt(toInt(profile.wickets))}</dd>
+                  </div>
+                </dl>
+                <div className={styles.identityFoot}>
+                  <span className={styles.identityRole}>{profile.role}</span>
+                  <LinkButton href={`/player?player=${profile.id}`} variant="secondary" size="sm">
+                    Open profile
+                    <ArrowUpRight size={14} weight="bold" aria-hidden />
+                  </LinkButton>
+                </div>
+              </Panel>
+            ))}
           </section>
+
+          <Panel title="Metric deltas" hint={`${format} · gap to the group best in each row`}>
+            <div className={styles.deltaScroll}>
+              <table className={styles.deltaTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Metric</th>
+                    {profiles.map((profile) => (
+                      <th scope="col" key={profile.id}>
+                        {surname(profile.name)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {deltaRows.map((row) => {
+                    const bestValue = deltaBest(row);
+                    return (
+                      <tr key={row.key}>
+                        <th scope="row">{row.label}</th>
+                        {profiles.map((profile) => {
+                          const value = row.value(profile);
+                          const text = deltaText(row, profile, bestValue);
+                          return (
+                            <td key={profile.id}>
+                              <span className={`num ${styles.deltaValue}`}>
+                                {row.key === "economy" && value <= 0 ? "—" : row.display(value)}
+                              </span>
+                              <span
+                                className={`num ${styles.deltaGap} ${
+                                  text === "Best" ? styles.deltaBest : ""
+                                }`}
+                              >
+                                {text}
+                              </span>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
 
           <div className={styles.split}>
             <Panel title="Shape of the career" hint={`${format} · indexed to the selected group`}>
@@ -421,54 +509,6 @@ function CompareInner() {
               />
             </Panel>
           </div>
-
-          <section className="stack-16" aria-label="Player cards">
-            <SectionHeading
-              as="h2"
-              title="Player cards"
-              hint="Open the full profile from any card"
-            />
-            <div className={styles.cards}>
-              {profiles.map((profile) => (
-                <article key={profile.id} className="panel stack-16">
-                  <div className="row-8">
-                    <PlayerAvatar name={profile.name} size="md" title={profile.name} />
-                    <div className="stack-4 grow" style={{ minWidth: 0 }}>
-                      <span className="title-2 clip-text">{profile.name}</span>
-                      <span className="caption-4 faint clip-text">
-                        {profile.country ?? "—"} · {profile.team ?? "—"}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    {(
-                      [
-                        ["Matches", fmtInt(toInt(profile.matches))],
-                        ["Runs", fmtInt(toInt(profile.runs))],
-                        ["Average", fmtDec(toFloat(profile.average))],
-                        ["Strike rate", fmtDec(toFloat(profile.strike_rate))],
-                        ["Wickets", fmtInt(toInt(profile.wickets))],
-                        ["Economy", fmtDec(toFloat(profile.economy), 2)],
-                      ] as Array<[string, string]>
-                    ).map(([label, value]) => (
-                      <div key={label} className={styles.cardRow}>
-                        <span className="caption-2 muted">{label}</span>
-                        <span className="caption-3 num" style={{ color: "var(--text-1)" }}>
-                          {value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <div>
-                    <LinkButton href={`/player?player=${profile.id}`} variant="secondary" size="sm" style={{ width: "100%" }}>
-                      Open profile
-                      <ArrowUpRight size={14} weight="bold" aria-hidden />
-                    </LinkButton>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
 
           {/* Radar categories summary for screen reader users landing late. */}
           <p className={`caption-4 faint ${styles.srOnly === undefined ? "" : ""}`}>

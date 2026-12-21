@@ -8,7 +8,9 @@ import {
   Trophy,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import Link from "next/link";
 import { LinkButton } from "@/components/Button";
+import { Badge } from "@/components/Badge";
 import { DataTable, type Column } from "@/components/DataTable";
 import { Panel } from "@/components/Panel";
 import { Select } from "@/components/Select";
@@ -317,6 +319,68 @@ export function MatchesPanel({ detail }: { detail: TournamentDetail }) {
               Open full scorecard
             </LinkButton>
           </div>
+        )}
+      </Panel>
+
+      <Panel title="Match timeline" hint="Every covered match · newest first · open any card">
+        {matches.length === 0 ? (
+          <EmptyState
+            title="No covered matches"
+            message="Ball by ball coverage for this tournament has not been imported yet."
+            icon={<ListNumbers size={28} />}
+          />
+        ) : (
+          <ol className={styles.timeline} aria-label="Tournament match timeline">
+            {matches.map((row) => (
+              <li key={row.match_id}>
+                <Link
+                  href={`/scorecard?match=${encodeURIComponent(row.match_id)}`}
+                  className={styles.timelineCard}
+                  aria-label={`${date10(row.match_date)}: ${row.team1} vs ${row.team2}, ${tournamentResultText(row)}`}
+                >
+                  <span className={styles.timelineTop}>
+                    <span className={`num ${styles.timelineDate}`}>{date10(row.match_date)}</span>
+                    {row.super_over ? <Badge tone="pink">Super Over</Badge> : null}
+                  </span>
+                  <span className={styles.timelineTeams}>
+                    <span
+                      className={
+                        row.winner === row.team1
+                          ? `${styles.timelineTeam} ${styles.timelineTeamWin}`
+                          : styles.timelineTeam
+                      }
+                    >
+                      <span className={styles.timelineTeamName}>{row.team1}</span>
+                      <span className={`num ${styles.timelineScore}`}>
+                        {fmtInt(row.team1_runs)}/{fmtInt(row.team1_wickets)}
+                      </span>
+                    </span>
+                    <span
+                      className={
+                        row.winner === row.team2
+                          ? `${styles.timelineTeam} ${styles.timelineTeamWin}`
+                          : styles.timelineTeam
+                      }
+                    >
+                      <span className={styles.timelineTeamName}>{row.team2}</span>
+                      <span className={`num ${styles.timelineScore}`}>
+                        {fmtInt(row.team2_runs)}/{fmtInt(row.team2_wickets)}
+                      </span>
+                    </span>
+                  </span>
+                  <span
+                    className={
+                      row.winner
+                        ? `${styles.timelineResult} ${styles.timelineResultWin}`
+                        : styles.timelineResult
+                    }
+                  >
+                    {tournamentResultText(row)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         )}
       </Panel>
 

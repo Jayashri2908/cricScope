@@ -5,7 +5,21 @@ import { Panel } from "@/components/Panel";
 import { toFloat, toInt } from "@/lib/data";
 import { fmtDec, fmtInt, score } from "@/lib/format";
 import type { BattingRow, BowlingRow, InningsRow, MatchDetail, WicketRow, PartnershipRow } from "@/lib/types";
-import { dismissalText, isTrue, str } from "./helpers";
+import { dismissalText, isTrue, str, titleCase } from "./helpers";
+
+function wicketDetail(row: WicketRow): string {
+  const kind = (str(row.wicket_kind) || "out").toLowerCase();
+  const bowler = str(row.bowler_name).trim();
+  const fielder = str(row.fielder_1_name).trim();
+  if (kind === "caught") return `c ${fielder ? `${fielder} ` : ""}b ${bowler}`.trim();
+  if (kind === "caught and bowled") return `c & b ${bowler}`.trim();
+  if (kind === "bowled") return `b ${bowler}`.trim();
+  if (kind === "lbw") return `lbw b ${bowler}`.trim();
+  if (kind === "stumped") return `st ${fielder} b ${bowler}`.trim();
+  if (kind === "run out") return fielder ? `run out (${fielder})` : "run out";
+  if (kind === "hit wicket") return `hit wicket b ${bowler}`.trim();
+  return titleCase(kind);
+}
 import styles from "./scorecard.module.css";
 
 type InningsBlockProps = {
@@ -103,40 +117,6 @@ const bowlingColumns: Column<BowlingRow>[] = [
   },
 ];
 
-const fowColumns: Column<WicketRow>[] = [
-  {
-    key: "seq",
-    header: "#",
-    align: "right",
-    render: (row) => <span className="num">{fmtInt(toInt(row.innings_wickets_after))}</span>,
-  },
-  {
-    key: "score",
-    header: "Score",
-    align: "right",
-    render: (row) => (
-      <span className="num">
-        {toInt(row.innings_runs_after)}-{toInt(row.innings_wickets_after)}
-      </span>
-    ),
-  },
-  {
-    key: "batter",
-    header: "Batter",
-    render: (row) => str(row.player_out_name) || "—",
-  },
-  {
-    key: "over",
-    header: "Over",
-    align: "right",
-    render: (row) => (
-      <span className="num">
-        {toInt(row.over_number)}.{toInt(row.ball_in_over)} ov
-      </span>
-    ),
-  },
-];
-
 const partnershipColumns: Column<PartnershipRow>[] = [
   {
     key: "wicket",
@@ -195,11 +175,18 @@ export function InningsBlock({ innings, match }: InningsBlockProps) {
 
   return (
     <section className="stack-16" aria-label={`${battingTeam} innings ${inningsNumber}`}>
-      <div className="stack-4">
-        <h3 className="title-2">
-          {battingTeam} <span className={`num ${styles.inningsScore}`}>{scoreText}</span>
-        </h3>
-        <p className="caption-3 muted">{statsText}</p>
+      <div className={styles.inningsHead}>
+        <div className="stack-4">
+          <span className={styles.inningsKicker}>
+            {inningsNumber === 1 ? "First innings" : inningsNumber === 2 ? "Second innings" : `Innings ${inningsNumber}`}
+          </span>
+          <h3 className="title-2">
+            {battingTeam}{" "}
+            <span className={`num ${styles.inningsScore}`}>{scoreText}</span>
+            {overs !== null ? <span className={styles.inningsOvers}> ({overs} ov)</span> : null}
+          </h3>
+          <p className="caption-3 muted">{statsText}</p>
+        </div>
       </div>
 
       <DataTable
@@ -238,17 +225,27 @@ export function InningsBlock({ innings, match }: InningsBlockProps) {
       </div>
 
       <div className="grid-2">
-        <Panel title="Fall of wickets" hint="Score at each dismissal" level={2}>
+        <Panel title="Fall of wickets" hint="Score at each dismissal · newest last" level={2}>
           {fowRows.length > 0 ? (
-            <DataTable
-              columns={fowColumns}
-              rows={fowRows}
-              rowKey={(row, index) => `${row.wicket_seq}-${index}`}
-              ariaLabel={`Fall of wickets for ${battingTeam} innings ${inningsNumber}`}
-              compact
-              emptyTitle="No wickets fell"
-              emptyMessage="No wickets fell."
-            />
+            <ol
+              className={styles.fowList}
+              aria-label={`Fall of wickets for ${battingTeam} innings ${inningsNumber}`}
+            >
+              {fowRows.map((row, index) => (
+                <li className={styles.fowCard} key={`${row.wicket_seq}-${index}`}>
+                  <span className={styles.fowSeq}>
+                    Wicket {fmtInt(toInt(row.innings_wickets_after))}
+                  </span>
+                  <strong className={`num ${styles.fowScore}`}>
+                    {toInt(row.innings_runs_after)}-{toInt(row.innings_wickets_after)}
+                  </strong>
+                  <span className={styles.fowBatter}>{str(row.player_out_name) || "—"}</span>
+                  <span className={styles.fowMeta}>
+                    {wicketDetail(row)} · {toInt(row.over_number)}.{toInt(row.ball_in_over)} ov
+                  </span>
+                </li>
+              ))}
+            </ol>
           ) : (
             <p className="caption-2 faint">No wickets fell.</p>
           )}

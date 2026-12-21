@@ -1,15 +1,21 @@
 "use client";
 
-import { Trophy, Warning } from "@phosphor-icons/react";
+import {
+  FlagCheckered,
+  ListNumbers,
+  Trophy,
+  UsersThree,
+  Warning,
+} from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
-import { KpiGrid } from "@/components/Kpi";
+import { Panel } from "@/components/Panel";
 import { Select, type SelectOption } from "@/components/Select";
 import { Tabs } from "@/components/Tabs";
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/States";
 import { useData } from "@/components/hooks";
-import { fmtDec, fmtInt } from "@/lib/format";
+import { fmtInt } from "@/lib/format";
 import { getTournament, listTournaments } from "@/lib/data";
 import {
   MatchesPanel,
@@ -18,7 +24,8 @@ import {
   TeamsPanel,
   VenuesPanel,
 } from "./TournamentPanels";
-import { shortDate } from "./helpers";
+import { date10, shortDate, tournamentResultText } from "./helpers";
+import styles from "./tournament.module.css";
 
 type TabId = "overview" | "teams" | "venues" | "matches" | "powerbi";
 
@@ -142,6 +149,20 @@ function TournamentReport({
   tab: TabId;
   onTab: (tab: TabId) => void;
 }) {
+  const matches = useMemo(
+    () =>
+      [...detail.matches_list].sort((a, b) =>
+        a.match_date === b.match_date
+          ? a.match_id.localeCompare(b.match_id)
+          : a.match_date.localeCompare(b.match_date),
+      ),
+    [detail.matches_list],
+  );
+  const final = matches.length > 0 ? matches[matches.length - 1] : null;
+  const champion = final?.winner ?? null;
+  const finalVenue = final ? final.venue || final.city || "Venue TBC" : "No covered matches";
+  const finalResult = final ? tournamentResultText(final) : "No final on record";
+
   return (
     <div className="stack-24">
       <header className="hero-copy">
@@ -157,38 +178,49 @@ function TournamentReport({
             DuckDB layer that powers the rest of the app.
           </p>
         </div>
-        <div className="row-4 row-wrap">
-          <Badge tone="lime">{fmtInt(detail.matches)} matches</Badge>
-          <Badge tone="neutral">{fmtInt(detail.teams)} teams</Badge>
-          <Badge tone="neutral">{fmtInt(detail.runs)} runs</Badge>
-          <Badge tone="neutral">{fmtInt(detail.wickets)} wickets</Badge>
-        </div>
       </header>
 
-      <KpiGrid
-        items={[
-          { label: "Matches", value: fmtInt(detail.matches), helper: `${fmtInt(detail.teams)} teams` },
-          { label: "Runs", value: fmtInt(detail.runs), helper: "batter runs" },
-          {
-            label: "Avg 1st innings",
-            value: fmtDec(detail.avg_first, 1),
-            helper: `${fmtInt(detail.scores_180)} scores of 180+`,
-            accent: "cyan",
-          },
-          {
-            label: "Chase win %",
-            value: `${fmtDec(detail.chase_pct, 1)}%`,
-            helper: `${fmtInt(detail.chase_wins)} of ${fmtInt(detail.decided)} decided`,
-            accent: "lime",
-          },
-          {
-            label: "Toss winner win %",
-            value: `${fmtDec(detail.toss_pct, 1)}%`,
-            helper: "winner also won the toss",
-            accent: "pink",
-          },
-        ]}
-      />
+      <section className={styles.phaseBento} aria-label="Tournament at a glance">
+        <Panel as="article" tone="focal" className={styles.phaseCard}>
+          <span className={styles.phaseKicker}>
+            <Trophy size={14} weight="fill" aria-hidden />
+            Champion
+          </span>
+          <span className={styles.phaseValue}>{champion ?? "No result"}</span>
+          <span className={styles.phaseCaption}>{finalResult}</span>
+        </Panel>
+        <Panel as="article" className={styles.phaseCard}>
+          <span className={styles.phaseKicker}>
+            <FlagCheckered size={14} weight="duotone" aria-hidden />
+            Final
+          </span>
+          <span className={styles.phaseValue}>
+            {final ? `${final.team1} vs ${final.team2}` : "—"}
+          </span>
+          <span className={styles.phaseCaption}>
+            {final ? `${date10(final.match_date)} · ${finalVenue}` : "No covered matches"}
+          </span>
+          {final?.super_over ? <Badge tone="pink">Super Over</Badge> : null}
+        </Panel>
+        <Panel as="article" className={styles.phaseCard}>
+          <span className={styles.phaseKicker}>
+            <UsersThree size={14} weight="duotone" aria-hidden />
+            Teams
+          </span>
+          <span className={`num ${styles.phaseValue}`}>{fmtInt(detail.teams)}</span>
+          <span className={styles.phaseCaption}>competing sides</span>
+        </Panel>
+        <Panel as="article" className={styles.phaseCard}>
+          <span className={styles.phaseKicker}>
+            <ListNumbers size={14} weight="duotone" aria-hidden />
+            Matches
+          </span>
+          <span className={`num ${styles.phaseValue}`}>{fmtInt(detail.matches)}</span>
+          <span className={styles.phaseCaption}>
+            {fmtInt(detail.decided)} decided · {fmtInt(detail.scores_180)} scores of 180+
+          </span>
+        </Panel>
+      </section>
 
       <Tabs
         tabs={TABS}
@@ -214,27 +246,19 @@ export function TournamentSkeleton() {
         <span className="skeleton" style={{ height: 40, width: "70%" }} />
         <span className="skeleton skeleton-text" style={{ width: "56%" }} />
       </div>
-      <div className="kpi-strip">
+      <div className={styles.phaseBento}>
         {[0, 1, 2, 3].map((index) => (
-          <div className="kpi" key={index}>
-            <span className="skeleton skeleton-text" style={{ width: "58%" }} />
-            <span className="skeleton" style={{ height: 24, width: "42%" }} />
-            <span className="skeleton skeleton-text" style={{ width: "70%" }} />
+          <div className="panel" key={index}>
+            <span className="skeleton skeleton-text" style={{ width: 84, height: 12, marginBottom: 10 }} />
+            <span className="skeleton" style={{ height: 26, width: "82%", marginBottom: 8 }} />
+            <span className="skeleton skeleton-text" style={{ width: "64%", height: 12 }} />
           </div>
         ))}
       </div>
+      <span className="skeleton" style={{ height: 36, width: "100%", borderRadius: 10 }} />
       <div className="panel stack-8">
         <span className="skeleton" style={{ height: 20, width: 190 }} />
         <span className="skeleton" style={{ height: 280 }} />
-      </div>
-      <div className="grid-3">
-        {[0, 1, 2].map((index) => (
-          <div className="feature-tile" key={index}>
-            <span className="skeleton" style={{ height: 40, width: 40 }} />
-            <span className="skeleton skeleton-text" style={{ width: "70%" }} />
-            <span className="skeleton skeleton-text" style={{ width: "90%" }} />
-          </div>
-        ))}
       </div>
     </div>
   );

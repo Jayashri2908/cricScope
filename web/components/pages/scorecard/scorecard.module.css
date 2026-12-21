@@ -5,23 +5,181 @@
   align-items: start;
 }
 
-.heroStat {
+.detailStack {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 24px;
-  background: var(--surface-1);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  gap: 24px;
 }
 
-.heroScore {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+/* ------------------------------------------------------------------ */
+/* Scoreboard hero                                                     */
+/* ------------------------------------------------------------------ */
+
+.scoreHero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scoreHeroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.scoreMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scoreKicker {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.scoreTitle {
+  margin: 0;
   font-size: 30px;
-  line-height: 36px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-1);
+}
+
+.scoreVenue {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.scoreBadges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 440px;
+}
+
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scoreTeam {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
+}
+
+.scoreTeamWin {
+  border-color: rgba(163, 230, 53, 0.28);
+  background: linear-gradient(90deg, rgba(163, 230, 53, 0.06), var(--surface-2) 42%);
+}
+
+.scoreBar {
+  width: 4px;
+  height: 100%;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--team, var(--accent));
+  box-shadow: 0 0 12px rgba(var(--team-rgb, 45, 212, 191), 0.35);
+}
+
+.scoreTeamName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
   color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scoreWinner {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--lime);
+}
+
+.scoreTeamValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.scoreTeamRuns {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreTeamWin .scoreTeamRuns {
+  color: var(--lime);
+}
+
+.scoreTeamOvers {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* Innings                                                             */
+/* ------------------------------------------------------------------ */
+
+.inningsSwitch {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.inningsSwitch::-webkit-scrollbar {
+  height: 6px;
+}
+
+.inningsHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inningsKicker {
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 .inningsScore {
@@ -29,12 +187,106 @@
   font-variant-numeric: tabular-nums;
 }
 
+.inningsOvers {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fall-of-wicket timeline                                             */
+/* ------------------------------------------------------------------ */
+
+.fowList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fowCard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface-1);
+}
+
+.fowSeq {
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.fowScore {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.fowBatter {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fowMeta {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (max-width: 720px) {
   .filters {
     grid-template-columns: 1fr;
   }
 
-  .heroStat {
-    padding: 16px;
+  .scoreTitle {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .scoreBadges {
+    justify-content: flex-start;
+    max-width: none;
+  }
+
+  .scoreTeam {
+    padding: 10px 12px;
+  }
+
+  .scoreTeamRuns {
+    font-size: 21px;
+    line-height: 25px;
+  }
+
+  .fowList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scoreTeam {
+    transition: none;
   }
 }

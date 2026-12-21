@@ -18,14 +18,25 @@ export function CompareSkeleton() {
         <Skeleton className="skeleton-text" style={{ width: 52 }} />
         <Skeleton style={{ height: 36, width: 340, borderRadius: 10 }} />
       </div>
-      <div className="kpi-strip">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div className="kpi" key={i}>
-            <Skeleton className="skeleton-text" style={{ width: "54%" }} />
-            <Skeleton style={{ height: 22, width: "66%" }} />
-            <Skeleton className="skeleton-text" style={{ width: "46%" }} />
+      <div className={styles.identities}>
+        {[0, 1, 2].map((i) => (
+          <div className="panel" key={i}>
+            <div className={styles.identityTop} style={{ marginBottom: 12 }}>
+              <Skeleton style={{ width: 52, height: 52, borderRadius: 999 }} />
+              <div className="stack-4 grow">
+                <Skeleton className="skeleton-text" style={{ width: "62%" }} />
+                <Skeleton className="skeleton-text" style={{ width: "44%" }} />
+              </div>
+            </div>
+            <Skeleton style={{ height: 44, marginBottom: 12 }} />
+            <Skeleton style={{ height: 30, width: "100%" }} />
           </div>
         ))}
+      </div>
+      <div className="panel">
+        <Skeleton className="skeleton-text" style={{ width: 140, height: 18, marginBottom: 8 }} />
+        <Skeleton className="skeleton-text" style={{ width: "48%", marginBottom: 16 }} />
+        <SkeletonLines n={5} />
       </div>
       <div className={styles.split}>
         <div className="panel">
@@ -36,20 +47,6 @@ export function CompareSkeleton() {
           <Skeleton className="skeleton-text" style={{ width: "30%", marginBottom: 16 }} />
           <SkeletonLines n={6} />
         </div>
-      </div>
-      <div className={styles.cards}>
-        {[0, 1, 2].map((i) => (
-          <div className="panel" key={i}>
-            <div className="row-8" style={{ marginBottom: 12 }}>
-              <Skeleton style={{ width: 44, height: 44, borderRadius: 999 }} />
-              <div className="stack-4 grow">
-                <Skeleton className="skeleton-text" style={{ width: "62%" }} />
-                <Skeleton className="skeleton-text" style={{ width: "44%" }} />
-              </div>
-            </div>
-            <SkeletonLines n={5} />
-          </div>
-        ))}
       </div>
     </div>
   );

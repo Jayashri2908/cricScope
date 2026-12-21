@@ -39,9 +39,191 @@
   border: 0;
 }
 
+/* ------------------------------------------------------------------ */
+/* Phase bento                                                         */
+/* ------------------------------------------------------------------ */
+
+.phaseBento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.phaseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.phaseKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.phaseValue {
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.phaseCaption {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-3);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ------------------------------------------------------------------ */
+/* Match timeline                                                      */
+/* ------------------------------------------------------------------ */
+
+.timeline {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.timeline > li {
+  display: flex;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.timelineCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 228px;
+  min-height: 132px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease,
+    transform var(--dur-hover) var(--ease);
+}
+
+.timelineCard:hover {
+  border-color: rgba(45, 212, 191, 0.4);
+  background: var(--surface-3);
+  transform: translateY(-2px);
+}
+
+.timelineCard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.timelineTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.timelineDate {
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.timelineTeams {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.timelineTeam {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.timelineTeamName {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timelineScore {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.timelineTeamWin {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.timelineTeamWin .timelineScore {
+  color: var(--text-1);
+}
+
+.timelineTeamWin .timelineTeamName::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  vertical-align: 2px;
+}
+
+.timelineResult {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timelineResultWin {
+  color: var(--lime);
+}
+
 @media (max-width: 960px) {
   .chartBox {
     height: 280px;
+  }
+
+  .phaseBento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -52,5 +234,19 @@
 
   .matchPicker {
     grid-template-columns: 1fr;
+  }
+
+  .phaseBento {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timelineCard {
+    transition: none;
+  }
+
+  .timelineCard:hover {
+    transform: none;
   }
 }
