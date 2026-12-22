@@ -3,6 +3,7 @@
 import { DataGate } from "../DataGate";
 import { Reveal } from "../Reveal";
 import { Hero } from "./hero";
+import { DeliveryLab } from "./delivery-lab";
 import { PlayerSearch } from "./player-search";
 import { FeaturedTiles } from "./featured-tiles";
 import { RunLeaders } from "./run-leaders";
@@ -21,6 +22,9 @@ export function HomeView() {
     <DataGate>
       <div className="container">
         <Hero />
+        <Reveal>
+          <DeliveryLab />
+        </Reveal>
         <Reveal>
           <section className={styles.bentoSection} aria-labelledby="bento-title">
             <h2 id="bento-title" className="sr-only">
