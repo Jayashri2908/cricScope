@@ -1,7 +1,7 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** In progress - Phases 0, 1, 2, 3 and 4 done, Phase 5 next
+> **Status:** Complete - Phases 0-5 done
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
 > **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
@@ -132,13 +132,15 @@ Rules:
 
 **Implemented:** **Leaderboards** replaces the chart/KPI strip with a top-3 podium built from `Panel` cards (focal No. 1 with crown, `PlayerAvatar` monograms, value, unit and gap to No. 1) above a "Complete top 10" sortable table with median hint; metric pills and "Open a profile" stay. **Scorecard** leads with a focal scoreboard hero (two team rows carrying a generated identity colour bar from `teamAccent()`, winner crown and lime score, result/league/toss/Super Over badges), followed by segmented innings pills that switch the single innings block and a "Fall of wickets" card grid (sequence, score, batter, dismissal detail, over). **Teams** swaps the text header for a focal identity panel (initials crest tinted with the generated team accent, record badges) plus a segmented win/loss/tie/no-result standings bar with legend and win-rate figure; alias-resolution logic untouched. **Tournament** opens with a four-card phase bento (champion = winner of the latest covered match, final fixture/venue + Super Over badge, team count, match count with decided/scores-of-180+ context) replacing the old KPI strip; the Matches tab adds a horizontally scrollable match timeline of cards linking to each scorecard. **Compare** drops the KPI strip and duplicate bottom player cards for side-by-side identity cards (avatar, meta, runs/strike rate/wickets, role, Open profile) followed by a "Metric deltas" table showing each player's value and gap to the group best, with the radar and Head to head table kept below as detail.
 
-## Phase 5 - Motion, accessibility, performance and QA (P1-P2)
+## Phase 5 - Motion, accessibility, performance and QA (P1-P2) - Done
 
 - Motion tokens: 150-200ms hover lift on interactive cards, 120ms tab/underline, 180ms chart reveal; all disabled under `prefers-reduced-motion`.
 - Accessibility pass: keyboard path for global search, sheet focus trap, `aria-live` announcements for loading/switching, tooltips reachable on focus/hover, contrast audit.
 - Performance: no raster assets; keep Recharts lazy where already; verify bundle size unchanged or smaller.
 - QA matrix: 390, 768, 1280, 1440 on production build; console error-free; `npm run typecheck`, `npm run build`.
 - Optional: add Playwright visual smoke script outside tracked app assets if repeatable screenshot checks are wanted.
+
+**Implemented:** Shared motion tokens cover 150-200ms card lifts, `--dur-tab: 120ms` tab/underline transitions, and `CHART_REVEAL` (180ms ease-out) on every Recharts Bar/Line/Area/Radar/Pie series with `isAnimationActive={!reduced}`; the global `prefers-reduced-motion` rule collapses animations and transitions (computed `1e-05s` verified). The mobile nav menu is a focus-trapped `role="dialog"` (`aria-modal="true"`, `aria-label="Site menu"`) locking scroll, focusing the first link, wrapping Tab/Shift+Tab across toggle and links, closing on Escape or route change, and restoring focus and scroll. `Tabs` adds Home/End keys and a polite `role="status"` announcement of the active section; loading skeletons on every route expose `role="status"`/`aria-live="polite"` with visually hidden status text; Global Search keeps its Ctrl/Cmd+K, Arrow, Enter and Escape keyboard path. Every Recharts root enables `accessibilityLayer` for focus plus arrow-key tooltips, chart grids/ticks use Deep Field tokens, and `--text-3` is `#879a92` so faint text clears WCAG AA on all four surfaces (4.56:1+). QA: `npm run typecheck` and `npm run build` passed (11 static routes; 28 JS files 1,792 KB raw / 517 KB gzip; 8 CSS files 76 KB raw / 18 KB gzip; no raster assets). A headless Chrome matrix at 390x844, 768x1024, 1280x900 and 1440x900 passed all 32 route loads with zero horizontal overflow, zero visible skeletons after settle and zero console errors, plus mobile menu dialog/focus/Escape assertions; keyboard chart tooltips, Tabs Home/End, global search keyboard navigation and reduced-motion collapse were verified locally on the static export.
 
 ---
 
