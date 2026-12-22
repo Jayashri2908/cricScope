@@ -4,7 +4,8 @@ import styles from "./player.module.css";
 /** Loading skeleton shaped like the player profile layout. */
 export function PlayerSkeleton() {
   return (
-    <div className="container section-tight stack-24" aria-busy="true" aria-live="polite">
+    <div className="container section-tight stack-24" role="status" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading player profile…</span>
       {/* Hero identity card */}
       <div className="panel panel-focal">
         <div className={styles.heroGrid}>

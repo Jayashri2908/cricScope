@@ -59,7 +59,8 @@ export function PlayerSearch() {
             </span>
           </div>
         ) : loading ? (
-            <div className="stack-8" aria-busy="true" role="status">
+            <div className="stack-8" aria-busy="true" role="status" aria-live="polite">
+              <span className="sr-only">Searching players…</span>
               {[0, 1, 2, 3].map((i) => (
                 <div className="search-row" key={i} aria-hidden="true">
                   <Skeleton style={{ width: 32, height: 32, borderRadius: 999 }} />

@@ -26,7 +26,14 @@ export function RunLeaders() {
       }
     >
       {loading ? (
-        <div className={styles.leaderSkeleton} aria-busy="true" aria-label="Loading run leaders">
+        <div
+          className={styles.leaderSkeleton}
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          aria-label="Loading run leaders"
+        >
+          <span className="sr-only">Loading run leaders…</span>
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <div className={styles.leaderLink} key={i} aria-hidden="true">
               <Skeleton style={{ width: 16, height: 10, flexShrink: 0 }} />

@@ -19,11 +19,12 @@ import {
 } from "recharts";
 import type { PlayerSplit } from "@/lib/types";
 import { toFloat } from "@/lib/data";
+import { CHART_REVEAL } from "@/lib/chart-motion";
 
 const SERIES_COLORS = ["#22d3ee", "#a3e635", "#f472b6"];
-const GRID = "#272727";
-const TEXT2 = "#a6a6a6";
-const TEXT3 = "#737373";
+const GRID = "#2b443d";
+const TEXT2 = "#a3b5ae";
+const TEXT3 = "#879a92";
 
 export const COMPARE_CATEGORIES = [
   "Runs",
@@ -125,7 +126,12 @@ export function CompareRadar({ series }: { series: IndexedSeries[] }) {
   return (
     <div>
       <ResponsiveContainer width="100%" height={360}>
-        <RadarChart data={data} outerRadius="70%" margin={{ top: 8, right: 32, bottom: 0, left: 32 }}>
+        <RadarChart
+          accessibilityLayer
+          data={data}
+          outerRadius="70%"
+          margin={{ top: 8, right: 32, bottom: 0, left: 32 }}
+        >
           <PolarGrid stroke={GRID} />
           <PolarAngleAxis dataKey="category" tick={{ fill: TEXT2, fontSize: 12 }} />
           <PolarRadiusAxis
@@ -144,6 +150,7 @@ export function CompareRadar({ series }: { series: IndexedSeries[] }) {
               strokeWidth={2}
               fill={SERIES_COLORS[i % SERIES_COLORS.length]}
               fillOpacity={0.12}
+              {...CHART_REVEAL}
               isAnimationActive={!reduced}
             />
           ))}

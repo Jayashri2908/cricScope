@@ -20,7 +20,14 @@ export function SpotlightCard() {
   return (
     <Panel as="article" tone="focal" className={styles.spotlight} aria-label="Spotlight player">
       {loading ? (
-        <div className={styles.spotlightSkeleton} aria-busy="true" aria-label="Loading spotlight player">
+        <div
+          className={styles.spotlightSkeleton}
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          aria-label="Loading spotlight player"
+        >
+          <span className="sr-only">Loading spotlight player…</span>
           <div className={styles.spotlightTop}>
             <Skeleton style={{ width: 72, height: 72, borderRadius: 16, flexShrink: 0 }} />
             <div className={styles.spotlightIdentity}>

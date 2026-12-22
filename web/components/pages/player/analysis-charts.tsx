@@ -9,6 +9,7 @@ import { useId } from "react";
 import { useReducedMotion } from "@/components/hooks";
 import styles from "@/components/pages/player/player.module.css";
 import type { FormBattingInnings, FormBowlingSpell } from "@/lib/types";
+import { CHART_REVEAL } from "@/lib/chart-motion";
 import {
   Area,
   AreaChart,
@@ -32,7 +33,7 @@ const PINK = "#f472b6";
 const AMBER = "#fbbf24";
 const AXIS_LINE = "#2b443d";
 const TEXT2 = "#a3b5ae";
-const TEXT3 = "#7d9189";
+const TEXT3 = "#879a92";
 const SURFACE = "#0c1513";
 
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
@@ -212,6 +213,7 @@ export function FormBarsLineChart({
       <CurveLegend mode={mode} />
       <ResponsiveContainer width="100%" height={280}>
         <ComposedChart
+          accessibilityLayer
           data={points}
           margin={{ top: 16, right: 8, bottom: 0, left: -20 }}
           barCategoryGap="28%"
@@ -235,7 +237,7 @@ export function FormBarsLineChart({
             content={<CurveTip mode={mode} kind="volume" />}
             cursor={{ fill: "rgba(255,255,255,0.04)" }}
           />
-          <Bar dataKey="value" radius={[2, 2, 0, 0]} isAnimationActive={!reduced}>
+          <Bar dataKey="value" radius={[2, 2, 0, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
             {points.map((point, index) => (
               <Cell
                 key={point.index}
@@ -252,6 +254,7 @@ export function FormBarsLineChart({
             strokeWidth={2}
             dot={false}
             activeDot={{ r: 3, fill: AMBER, stroke: SURFACE }}
+            {...CHART_REVEAL}
             isAnimationActive={!reduced}
           />
         </ComposedChart>
@@ -274,7 +277,7 @@ export function FormRateChart({
   const rateLabel = mode === "batting" ? "SR" : "econ";
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <AreaChart data={points} margin={{ top: 20, right: 12, bottom: 0, left: -16 }}>
+      <AreaChart accessibilityLayer data={points} margin={{ top: 20, right: 12, bottom: 0, left: -16 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={TEAL} stopOpacity={0.3} />
@@ -323,6 +326,7 @@ export function FormRateChart({
           dot={points.length <= 12 ? { r: 2, fill: TEAL, stroke: TEAL } : false}
           activeDot={{ r: 3, fill: TEAL, stroke: SURFACE }}
           connectNulls
+          {...CHART_REVEAL}
           isAnimationActive={!reduced}
         />
       </AreaChart>
@@ -403,6 +407,7 @@ export function HorizontalBarsChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
+        accessibilityLayer
         data={data}
         layout="vertical"
         margin={{ top: 4, right: 56, bottom: 0, left: 4 }}
@@ -421,7 +426,7 @@ export function HorizontalBarsChart({
           content={<HorizontalTip suffix={suffix} valueFormat={valueFormat} />}
           cursor={{ fill: "rgba(255,255,255,0.04)" }}
         />
-        <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={!reduced}>
+        <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((point) => (
             <Cell key={point.key} fill={ramp(point.value, max, stops)} />
           ))}

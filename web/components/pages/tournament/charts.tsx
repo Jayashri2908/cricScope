@@ -14,6 +14,8 @@ import {
   YAxis,
 } from "recharts";
 import { EmptyState } from "@/components/States";
+import { useReducedMotion } from "@/components/hooks";
+import { CHART_REVEAL } from "@/lib/chart-motion";
 import type { PhaseRow } from "@/lib/types";
 import { str } from "./helpers";
 import styles from "./tournament.module.css";
@@ -110,6 +112,7 @@ export function ChartTip({
 
 /** Runs per over as bars with boundary and dot rates as lines on a percent axis. */
 export function PhaseChart({ phases }: { phases: PhaseRow[] }) {
+  const reduced = useReducedMotion();
   if (phases.length === 0) {
     return (
       <EmptyState
@@ -122,7 +125,11 @@ export function PhaseChart({ phases }: { phases: PhaseRow[] }) {
   return (
     <div className={styles.chartBox}>
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={phases} margin={{ top: 12, right: 12, bottom: 4, left: 0 }}>
+        <ComposedChart
+          accessibilityLayer
+          data={phases}
+          margin={{ top: 12, right: 12, bottom: 4, left: 0 }}
+        >
           <CartesianGrid stroke="var(--line)" vertical={false} />
           <XAxis
             dataKey="phase"
@@ -161,6 +168,8 @@ export function PhaseChart({ phases }: { phases: PhaseRow[] }) {
             fill="var(--cyan)"
             radius={[4, 4, 0, 0]}
             maxBarSize={48}
+            {...CHART_REVEAL}
+            isAnimationActive={!reduced}
           />
           <Line
             yAxisId="pct"
@@ -170,6 +179,8 @@ export function PhaseChart({ phases }: { phases: PhaseRow[] }) {
             strokeWidth={2}
             dot={{ r: 3, fill: "var(--lime)" }}
             activeDot={{ r: 4 }}
+            {...CHART_REVEAL}
+            isAnimationActive={!reduced}
           />
           <Line
             yAxisId="pct"
@@ -179,6 +190,8 @@ export function PhaseChart({ phases }: { phases: PhaseRow[] }) {
             strokeWidth={2}
             dot={{ r: 3, fill: "var(--pink)" }}
             activeDot={{ r: 4 }}
+            {...CHART_REVEAL}
+            isAnimationActive={!reduced}
           />
         </ComposedChart>
       </ResponsiveContainer>

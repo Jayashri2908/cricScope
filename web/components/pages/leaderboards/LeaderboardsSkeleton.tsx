@@ -4,7 +4,8 @@ import styles from "./leaderboards.module.css";
 /** Loading skeleton shaped like the leaderboards podium and table. */
 export function LeaderboardsSkeleton() {
   return (
-    <div className="stack-24" aria-busy="true" aria-live="polite">
+    <div className="stack-24" role="status" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading leaderboards…</span>
       <div className="stack-12">
         <div className="stack-4">
           <Skeleton className="skeleton-text" style={{ width: 92, height: 20 }} />

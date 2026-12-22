@@ -7,7 +7,8 @@ import styles from "./scorecard.module.css";
 /** Suspense fallback shaped like the scorecard page (hero, filters, detail). */
 export function ScorecardSkeleton() {
   return (
-    <div className="section">
+    <div className="section" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">Loading match scorecard…</span>
       <div className="container stack-24" aria-hidden="true">
         <div className="hero-copy stack-16">
           <span className="skeleton skeleton-text" style={{ width: 200 }} />

@@ -13,45 +13,66 @@ export type TabsProps = {
 
 /**
  * Controlled underline tabs (teal indicator, scaleX animation).
- * Arrow-key navigation included; pair with URL state on pages that need it.
+ * Arrow/Home/End keyboard navigation included; pair with URL state on pages
+ * that need it. The active label is announced through a polite live region.
  */
 export function Tabs({ tabs, active, onChange, ariaLabel = "Sections" }: TabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const activeTab = tabs.find((t) => t.id === active);
 
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    const idx = tabs.findIndex((t) => t.id === active);
-    if (idx === -1) return;
-    e.preventDefault();
-    const next = e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
-    onChange(tabs[next].id);
-    const el = listRef.current?.querySelectorAll<HTMLElement>(".tab")[next];
+  function focusTab(index: number) {
+    onChange(tabs[index].id);
+    const el = listRef.current?.querySelectorAll<HTMLElement>(".tab")[index];
     el?.focus();
   }
 
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (tabs.length === 0) return;
+    const idx = tabs.findIndex((t) => t.id === active);
+    if (idx === -1) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      focusTab((idx - 1 + tabs.length) % tabs.length);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      focusTab((idx + 1) % tabs.length);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      focusTab(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focusTab(tabs.length - 1);
+    }
+  }
+
   return (
-    <div className="tabs" role="tablist" aria-label={ariaLabel} ref={listRef} onKeyDown={onKeyDown}>
-      {tabs.map((t) => {
-        const isActive = t.id === active;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            tabIndex={isActive ? 0 : -1}
-            className={`tab ${isActive ? "tab-active" : ""}`.trim()}
-            onClick={() => onChange(t.id)}
-          >
-            {t.label}
-            {t.badge !== undefined ? (
-              <span className="caption-3 muted" style={{ marginLeft: 6 }}>
-                {t.badge}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="tabs" role="tablist" aria-label={ariaLabel} ref={listRef} onKeyDown={onKeyDown}>
+        {tabs.map((t) => {
+          const isActive = t.id === active;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              className={`tab ${isActive ? "tab-active" : ""}`.trim()}
+              onClick={() => onChange(t.id)}
+            >
+              {t.label}
+              {t.badge !== undefined ? (
+                <span className="caption-3 muted" style={{ marginLeft: 6 }}>
+                  {t.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+      <span className="sr-only" role="status" aria-live="polite">
+        {activeTab ? `${activeTab.label} section` : ""}
+      </span>
+    </>
   );
 }

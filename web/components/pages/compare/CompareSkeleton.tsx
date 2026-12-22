@@ -4,7 +4,13 @@ import styles from "./compare.module.css";
 /** Loading skeleton shaped like the compare layout. */
 export function CompareSkeleton() {
   return (
-    <div className="container section-tight stack-24" aria-busy="true" aria-live="polite">
+    <div
+      className="container section-tight stack-24"
+      role="status"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <span className="sr-only">Loading comparison…</span>
       <div className="stack-8">
         <Skeleton style={{ width: 208, height: 28, borderRadius: 999 }} />
         <Skeleton className="skeleton-text" style={{ width: "44%", height: 36 }} />

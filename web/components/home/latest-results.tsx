@@ -29,7 +29,14 @@ export function LatestResults() {
       }
     >
       {loading ? (
-        <div className={styles.resultsGrid} aria-busy="true" aria-label="Loading latest results">
+        <div
+          className={styles.resultsGrid}
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          aria-label="Loading latest results"
+        >
+          <span className="sr-only">Loading latest results…</span>
           {Array.from({ length: LIMIT }, (_, i) => (
             <div
               className={`${styles.resultCard} ${styles.resultSkeleton}`}

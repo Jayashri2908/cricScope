@@ -20,7 +20,7 @@
   /* Text */
   --text-1: #f3f7f5;
   --text-2: #a3b5ae;
-  --text-3: #7d9189;
+  --text-3: #879a92;
 
   /* Brand accent — teal for interactive chrome and focus */
   --accent: #2dd4bf;
@@ -58,7 +58,7 @@
   --dur-color: 300ms;
   --dur-move: 500ms;
   --dur-hover: 180ms;
-  --dur-tab: 140ms;
+  --dur-tab: 120ms;
   --dur-chart: 180ms;
 
   /* Layout */

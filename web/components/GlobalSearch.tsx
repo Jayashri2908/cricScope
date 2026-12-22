@@ -263,7 +263,14 @@ export function GlobalSearch({ onOpen }: GlobalSearchProps) {
                   </div>
 
                   {loading ? (
-                    <div className="palette-list" aria-busy="true" aria-label="Searching players">
+                    <div
+                      className="palette-list"
+                      role="status"
+                      aria-live="polite"
+                      aria-busy="true"
+                      aria-label="Searching players"
+                    >
+                      <span className="sr-only">Searching players…</span>
                       {[0, 1, 2, 3, 4].map((index) => (
                         <div className="palette-option" key={index} aria-hidden="true">
                           <Skeleton style={{ width: 32, height: 32, borderRadius: 999 }} />

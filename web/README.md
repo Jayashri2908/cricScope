@@ -116,6 +116,14 @@ The `meta.json` counts shown on the Home and About pages come from this export.
 - `npm run typecheck` checks the TypeScript data layer and pages.
 - `npm run build` verifies the static export.
 
+## Accessibility and motion
+
+- Motion uses shared duration and easing tokens; transitions and chart animations collapse under `prefers-reduced-motion` (global CSS plus Recharts `isAnimationActive={!reduced}`).
+- Every Recharts chart enables `accessibilityLayer`, so keyboard users can focus the chart and step through data points with the arrow keys to read the same tooltip shown on hover.
+- The mobile nav menu is a focus-trapped dialog (`role="dialog"`, `aria-modal="true"`): focus moves to the first link, Tab cycles the toggle and links, Escape closes and returns focus to the toggle, and scroll lock is restored.
+- Loading skeletons are polite live regions with visually hidden status text, and the shared `Tabs` component supports Arrow, Home and End keys plus a live announcement of the active section.
+- Palette text tokens meet WCAG AA contrast; `--text-3` is `#879a92`, keeping faint text at least 4.56:1 on `--surface-4`.
+
 ## Notes
 
 - Career views are regulation-only by default. The player profile can include Super Over stats with the on-page toggle, matching the `*_with_super_over` views.

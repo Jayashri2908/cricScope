@@ -82,7 +82,10 @@ export function TeamsView() {
         {teams.error ? (
           <ErrorState title="Teams could not be loaded" message={teams.error} onRetry={teams.reload} />
         ) : teams.loading && !teams.data ? (
-          <SkeletonLines n={4} />
+          <div role="status" aria-live="polite" aria-busy="true">
+            <span className="sr-only">Loading teams…</span>
+            <SkeletonLines n={4} />
+          </div>
         ) : teamsData.length === 0 ? (
           <EmptyState
             title="No team data"
@@ -106,7 +109,10 @@ export function TeamsView() {
                 onRetry={team.reload}
               />
             ) : team.loading && !team.data ? (
-              <TeamSkeleton />
+              <div role="status" aria-live="polite" aria-busy="true">
+                <span className="sr-only">Loading team record…</span>
+                <TeamSkeleton />
+              </div>
             ) : team.data ? (
               <TeamProfile team={team.data} tab={tab} onTab={setTab} />
             ) : (
@@ -285,7 +291,8 @@ function TeamSkeleton() {
 /** Suspense fallback shaped like the teams page. */
 export function TeamsSkeleton() {
   return (
-    <div className="section">
+    <div className="section" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">Loading teams…</span>
       <div className="container stack-24" aria-hidden="true">
         <div className="hero-copy stack-16">
           <span className="skeleton skeleton-text" style={{ width: 200 }} />

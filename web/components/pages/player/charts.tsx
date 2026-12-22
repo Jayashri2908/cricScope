@@ -25,6 +25,7 @@ import {
   YAxis,
 } from "recharts";
 import type { PhaseRates, RecentBatting, RecentBowling, SeasonValue } from "@/lib/types";
+import { CHART_REVEAL } from "@/lib/chart-motion";
 
 const CYAN = "#22d3ee";
 const LIME = "#a3e635";
@@ -32,10 +33,10 @@ const PINK = "#f472b6";
 const AMBER = "#fbbf24";
 const ROSE = "#fb7185";
 const SLATE = "#64748b";
-const GRID = "#272727";
-const AXIS_LINE = "#313131";
-const TEXT2 = "#a6a6a6";
-const TEXT3 = "#737373";
+const GRID = "#2b443d";
+const AXIS_LINE = "#2b443d";
+const TEXT2 = "#a3b5ae";
+const TEXT3 = "#879a92";
 
 const DONUT_COLORS = [CYAN, LIME, PINK, AMBER, ROSE, SLATE];
 
@@ -127,7 +128,7 @@ function SeasonBars({
   const showLabels = data.length <= 14;
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <BarChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: -16 }} barGap={0}>
+      <BarChart accessibilityLayer data={data} margin={{ top: 24, right: 8, bottom: 0, left: -16 }} barGap={0}>
         <XAxis
           dataKey="season"
           tick={AXIS_TICK}
@@ -140,7 +141,7 @@ function SeasonBars({
           content={<ChartTip suffix={suffix} />}
           cursor={{ fill: "rgba(255,255,255,0.04)" }}
         />
-        <Bar dataKey={dataKey} radius={[3, 3, 0, 0]} isAnimationActive={!reduced}>
+        <Bar dataKey={dataKey} radius={[3, 3, 0, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry, i) => (
             <Cell key={entry.season} fill={ramp(entry[dataKey] ?? 0, max, rampStops)} />
           ))}
@@ -203,6 +204,7 @@ export function PhaseBarsChart({
   return (
     <ResponsiveContainer width="100%" height={230}>
       <BarChart
+        accessibilityLayer
         data={data}
         layout="vertical"
         margin={{ top: 8, right: 56, bottom: 0, left: -8 }}
@@ -221,7 +223,7 @@ export function PhaseBarsChart({
           content={<ChartTip suffix={label === "Economy" ? "runs per over" : "runs per 100 balls"} />}
           cursor={{ fill: "rgba(255,255,255,0.04)" }}
         />
-        <Bar dataKey="value" radius={[0, 3, 3, 0]} isAnimationActive={!reduced}>
+        <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry) => (
             <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, LIME])} />
           ))}
@@ -261,7 +263,12 @@ export function PhaseRadarChart({
   ];
   return (
     <ResponsiveContainer width="100%" height={320}>
-      <RadarChart data={data} outerRadius="72%" margin={{ top: 12, right: 24, bottom: 0, left: 24 }}>
+      <RadarChart
+        accessibilityLayer
+        data={data}
+        outerRadius="72%"
+        margin={{ top: 12, right: 24, bottom: 0, left: 24 }}
+      >
         <PolarGrid stroke={GRID} />
         <PolarAngleAxis dataKey="phase" tick={{ fill: TEXT2, fontSize: 12 }} />
         <PolarRadiusAxis tick={{ fill: TEXT3, fontSize: 10 }} tickLine={false} axisLine={false} />
@@ -273,6 +280,7 @@ export function PhaseRadarChart({
           strokeWidth={2}
           fill={CYAN}
           fillOpacity={0.16}
+          {...CHART_REVEAL}
           isAnimationActive={!reduced}
         />
         <Radar
@@ -282,6 +290,7 @@ export function PhaseRadarChart({
           strokeWidth={1.4}
           strokeDasharray="4 4"
           fill="transparent"
+          {...CHART_REVEAL}
           isAnimationActive={!reduced}
         />
       </RadarChart>
@@ -309,7 +318,7 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
   return (
     <div style={{ position: "relative" }}>
       <ResponsiveContainer width="100%" height={252}>
-        <PieChart>
+        <PieChart accessibilityLayer>
           <Tooltip content={<ChartTip />} />
           <Pie
             data={slices}
@@ -317,8 +326,9 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
             nameKey="name"
             innerRadius="62%"
             outerRadius="88%"
-            stroke="#181818"
+            stroke="#0c1513"
             strokeWidth={2}
+            {...CHART_REVEAL}
             isAnimationActive={!reduced}
           >
             {slices.map((slice) => (
@@ -401,14 +411,19 @@ export function RecentFormChart({
   }));
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: -24 }} barCategoryGap="42%">
+      <BarChart
+        accessibilityLayer
+        data={data}
+        margin={{ top: 24, right: 8, bottom: 0, left: -24 }}
+        barCategoryGap="42%"
+      >
         <XAxis dataKey="opp" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval={0} />
         <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
         <Tooltip
           content={<RecentTip suffix={mode === "batting" ? "runs" : "wkts"} />}
           cursor={{ fill: "rgba(255,255,255,0.04)" }}
         />
-        <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={!anim}>
+        <Bar dataKey="value" radius={[3, 3, 0, 0]} {...CHART_REVEAL} isAnimationActive={!anim}>
           {data.map((entry, i) => (
             <Cell key={`${entry.opp}-${i}`} fill={entry.fill} />
           ))}

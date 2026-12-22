@@ -58,7 +58,8 @@ function HeroStats() {
 
   if (loading || !data) {
     return (
-      <div className={`kpi-strip ${styles.heroStats}`} aria-busy="true">
+      <div className={`kpi-strip ${styles.heroStats}`} role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Loading coverage statistics…</span>
         {[0, 1, 2, 3].map((index) => (
           <div className="kpi" key={index}>
             <Skeleton className="skeleton-text" style={{ width: "56%", height: 14 }} />

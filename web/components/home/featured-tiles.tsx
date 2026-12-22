@@ -43,15 +43,18 @@ export function FeaturedTiles() {
       {error ? (
         <ErrorState title="Featured profiles could not load" message={error} onRetry={reload} />
       ) : (
-        <div className={styles.featuredGrid}>
-          {FEATURED.map((spec, index) => (
-            <FeaturedTile
-              key={spec.id}
-              spec={spec}
-              profile={data?.[index] ?? null}
-              loading={loading}
-            />
-          ))}
+        <div role="status" aria-live="polite" aria-busy={loading || undefined}>
+          {loading ? <span className="sr-only">Loading featured profiles…</span> : null}
+          <div className={styles.featuredGrid}>
+            {FEATURED.map((spec, index) => (
+              <FeaturedTile
+                key={spec.id}
+                spec={spec}
+                profile={data?.[index] ?? null}
+                loading={loading}
+              />
+            ))}
+          </div>
         </div>
       )}
     </Panel>

@@ -258,7 +258,14 @@ export type SignalCardsProps = {
 
 export function SignalCardsSkeleton() {
   return (
-    <div className={styles.signalGrid} aria-busy="true" aria-label="Loading form signals">
+    <div
+      className={styles.signalGrid}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading form signals"
+    >
+      <span className="sr-only">Loading form signals…</span>
       {[0, 1, 2].map((i) => (
         <div className={`panel ${styles.signalCard}`} key={i}>
           <Skeleton className="skeleton-text" style={{ width: "38%", height: 12 }} />

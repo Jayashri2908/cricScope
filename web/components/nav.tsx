@@ -2,41 +2,86 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { GlobalSearch } from "./GlobalSearch";
 import { GITHUB_URL, NAV_LINKS, isActivePath } from "./nav-links";
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * Floating glass nav: brand + pill links + GitHub meta on desktop,
- * full-height staggered menu under 1120px.
+ * full-height staggered menu under 1120px (focus-trapped dialog).
  */
 export function Nav() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => setOpen(false), []);
 
-  // Route changes close the menu; Escape closes it; scroll locks while open.
+  // Route changes close the menu.
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
+  // Scroll lock, initial focus, Escape-to-close with focus restore, and a
+  // Tab trap that cycles the menu panel and its toggle button.
   useEffect(() => {
     if (!open) return;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const frame = requestAnimationFrame(() => {
+      const first = panelRef.current?.querySelector<HTMLElement>(".menu-link");
+      (first ?? toggleRef.current)?.focus();
+    });
+
+    const focusables = (): HTMLElement[] => {
+      const panelItems = panelRef.current
+        ? Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE))
+        : [];
+      return [toggleRef.current, ...panelItems].filter(
+        (el): el is HTMLElement => el !== null && el.offsetParent !== null,
+      );
+    };
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey && (active === first || !headerRef.current?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!headerRef.current?.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
-    <header className="nav-wrap">
+    <header className="nav-wrap" ref={headerRef}>
       <nav className="nav-pill" aria-label="Primary">
         <Link
           href="/"
@@ -87,6 +132,7 @@ export function Nav() {
           </div>
 
           <button
+            ref={toggleRef}
             type="button"
             className={`nav-toggle${open ? " menu-open" : ""}`}
             aria-expanded={open}
@@ -104,7 +150,14 @@ export function Nav() {
       </nav>
 
       {open ? (
-        <div className="menu-panel" id="mobile-menu">
+        <div
+          className="menu-panel"
+          id="mobile-menu"
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+        >
           <ul className="stack-8">
             {NAV_LINKS.map((item, index) => {
               const active = isActivePath(pathname, item.href);

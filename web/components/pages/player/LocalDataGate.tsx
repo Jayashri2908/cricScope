@@ -45,7 +45,8 @@ export function LocalDataGate({
 
   if (loading) {
     return (
-      <div className="container section" aria-busy="true" aria-live="polite">
+      <div className="container section" role="status" aria-busy="true" aria-live="polite">
+        <span className="sr-only">Loading CricScope data…</span>
         <div className="stack-24">
           <div className="stack-8" style={{ alignItems: "center", padding: "40px 0 8px" }}>
             <div className="brand-mark" style={{ width: 56, height: 56, borderRadius: 16, fontSize: 20 }}>

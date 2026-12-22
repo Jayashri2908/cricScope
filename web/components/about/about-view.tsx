@@ -231,7 +231,14 @@ function AboutStats() {
 
   if (loading || !data) {
     return (
-      <div className="kpi-strip" style={{ marginTop: 32 }} aria-busy="true">
+      <div
+        className="kpi-strip"
+        style={{ marginTop: 32 }}
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <span className="sr-only">Loading coverage statistics…</span>
         {[0, 1, 2, 3].map((i) => (
           <div className="kpi" key={i}>
             <Skeleton className="skeleton-text" style={{ width: "56%" }} />

@@ -93,7 +93,10 @@ export function TournamentView() {
             onRetry={tournaments.reload}
           />
         ) : tournaments.loading && !tournaments.data ? (
-          <SkeletonLines n={4} />
+          <div role="status" aria-live="polite" aria-busy="true">
+            <span className="sr-only">Loading tournaments…</span>
+            <SkeletonLines n={4} />
+          </div>
         ) : list.length === 0 ? (
           <EmptyState
             title="No tournament data"
@@ -240,7 +243,9 @@ function TournamentReport({
 
 export function TournamentSkeleton() {
   return (
-    <div className="stack-24" aria-hidden="true">
+    <div role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">Loading tournament…</span>
+      <div className="stack-24" aria-hidden="true">
       <div className="hero-copy stack-16">
         <span className="skeleton skeleton-text" style={{ width: 220 }} />
         <span className="skeleton" style={{ height: 40, width: "70%" }} />
@@ -259,6 +264,7 @@ export function TournamentSkeleton() {
       <div className="panel stack-8">
         <span className="skeleton" style={{ height: 20, width: 190 }} />
         <span className="skeleton" style={{ height: 280 }} />
+      </div>
       </div>
     </div>
   );
