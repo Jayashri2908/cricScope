@@ -11,7 +11,9 @@ const REDUCED_TIME = 6;
 /**
  * Decorative field-lines backdrop for the home hero.
  * Canvas 2D only: outer circle, dashed inner ring, a pitch rectangle and
- * crease lines draw in over four seconds, then rotate very slowly.
+ * crease lines draw in over four seconds. After that an accent sweep orbits
+ * the outer ring, the dashed ring counter-rotates and a marker scans the
+ * pitch, so the layer keeps moving while it is visible.
  */
 export function FieldLines() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -34,56 +36,129 @@ export function FieldLines() {
     const draw = () => {
       if (width < 10 || height < 10) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const pixelWidth = Math.round(width * dpr);
+      const pixelHeight = Math.round(height * dpr);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
       const radius = Math.min(width * 0.45, height * 0.6);
       const progress = Math.min(time / DRAW_SECONDS, 1);
+      const arc = TAU * progress;
+      const desktop = window.innerWidth > 1020;
 
       ctx.save();
-      // Two-column desktop hero: seat the pitch in the gutter between copy and spotlight.
-      const desktop = window.innerWidth > 1020;
-      ctx.translate(desktop ? width * 0.572 : width * 0.5, height * 0.5);
+      // Desktop hero: sit over the gutter between copy and spotlight so the
+      // pitch stays readable; stacked layouts center the field.
+      ctx.translate(desktop ? width * 0.61 : width * 0.5, height * 0.5);
       ctx.scale(1, 0.72);
-      ctx.rotate(time * 0.04);
+      ctx.rotate(time * 0.03);
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
-      // Soft outer glow.
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.08)";
-      ctx.lineWidth = 6;
+      // Soft outer glow + main outer ring.
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.1)";
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, TAU * progress);
+      ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
 
-      // Outer field ring.
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.3)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.58)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, TAU * progress);
+      ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
 
-      // Dashed inner ring.
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.2)";
-      ctx.setLineDash([4, 8]);
+      // Dashed inner ring, counter-rotating against the slow base rotation.
+      ctx.save();
+      ctx.rotate(-time * 0.18);
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.36)";
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 9]);
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.55, 0, TAU * progress);
+      ctx.arc(0, 0, radius * 0.56, 0, arc);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.restore();
 
-      // Pitch rectangle and creases.
-      const pitchHeight = radius * 0.44 * progress;
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.28)";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-radius * 0.06, -pitchHeight / 2, radius * 0.12, pitchHeight);
-      ctx.beginPath();
-      for (const side of [-0.36, 0.36]) {
-        const y = pitchHeight * side;
-        ctx.moveTo(-radius * 0.09, y);
-        ctx.lineTo(radius * 0.09, y);
+      // Pitch rectangle, creases and a scanning marker.
+      const pitchHeight = radius * 0.48 * progress;
+      const pitchWidth = radius * 0.17;
+      if (pitchHeight > 1) {
+        ctx.fillStyle = "rgba(45, 212, 191, 0.055)";
+        ctx.fillRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.6)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
+
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.48)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (const side of [-0.34, 0.34]) {
+          const y = pitchHeight * side;
+          ctx.moveTo(-pitchWidth * 0.62, y);
+          ctx.lineTo(pitchWidth * 0.62, y);
+        }
+        ctx.stroke();
+
+        if (progress > 0.6) {
+          const scanY = Math.sin(time * 1.15) * pitchHeight * 0.32;
+          const scan = Math.min((progress - 0.6) / 0.4, 1);
+          ctx.strokeStyle = `rgba(153, 246, 228, ${0.52 * scan})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-pitchWidth * 0.42, scanY);
+          ctx.lineTo(pitchWidth * 0.42, scanY);
+          ctx.stroke();
+          ctx.fillStyle = `rgba(153, 246, 228, ${0.75 * scan})`;
+          for (const x of [-pitchWidth * 0.42, pitchWidth * 0.42]) {
+            ctx.beginPath();
+            ctx.arc(x, scanY, 2, 0, TAU);
+            ctx.fill();
+          }
+        }
       }
-      ctx.stroke();
+
+      // Orbiting sweep with a fading tail; only once the ring is drawn.
+      const sweep = Math.min(Math.max((progress - 0.8) / 0.2, 0), 1);
+      if (sweep > 0) {
+        const head = (time * 0.5) % TAU;
+        const tail = 1.12;
+        const segments = 28;
+        ctx.lineWidth = 2.3;
+        for (let i = 0; i < segments; i += 1) {
+          const t0 = i / segments;
+          const t1 = (i + 1) / segments;
+          const a0 = (((head - tail * (1 - t0)) % TAU) + TAU) % TAU;
+          let a1 = (((head - tail * (1 - t1)) % TAU) + TAU) % TAU;
+          if (a1 < a0) a1 += TAU;
+          const alpha = (0.05 + 0.56 * Math.pow(t0, 2.2)) * sweep;
+          ctx.strokeStyle = `rgba(94, 234, 212, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, a0, a1);
+          ctx.stroke();
+        }
+
+        const hx = Math.cos(head) * radius;
+        const hy = Math.sin(head) * radius;
+        ctx.strokeStyle = `rgba(153, 246, 228, ${0.35 * sweep})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 7, 0, TAU);
+        ctx.stroke();
+        ctx.save();
+        ctx.shadowColor = "rgba(45, 212, 191, 0.95)";
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = `rgba(204, 251, 241, ${sweep})`;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3.2, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
       ctx.restore();
     };
 
