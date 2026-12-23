@@ -123,7 +123,7 @@ The `meta.json` counts shown on the Home and About pages come from this export.
 - The mobile nav menu is a focus-trapped dialog (`role="dialog"`, `aria-modal="true"`): focus moves to the first link, Tab cycles the toggle and links, Escape closes and returns focus to the toggle, and scroll lock is restored.
 - Loading skeletons are polite live regions with visually hidden status text, and the shared `Tabs` component supports Arrow, Home and End keys plus a live announcement of the active section.
 - Palette text tokens meet WCAG AA contrast; `--text-3` is `#879a92`, keeping faint text at least 4.56:1 on `--surface-4`.
-- The home hero Field lines backdrop is a decorative Canvas 2D layer (`aria-hidden`, `pointer-events: none`) that draws in over four seconds and then rotates slowly only while visible; it redraws at up to 2× DPR through `ResizeObserver`, pauses offscreen or in hidden tabs, renders a single static field under `prefers-reduced-motion` and adds no dependencies or raster assets.
+- The home hero Field lines backdrop is a decorative Canvas 2D layer (`aria-hidden`, `pointer-events: none`) composited over the hero through a mask that keeps the copy clear; the outer ring, dashed inner ring, pitch and creases draw in over four seconds, then a counter-rotating dashed ring, orbiting accent sweep and scanning pitch marker keep it moving only while visible. It redraws at up to 2× DPR through `ResizeObserver`, pauses offscreen or in hidden tabs, renders a single static field under `prefers-reduced-motion` and adds no dependencies or raster assets.
 
 ## Notes
 
