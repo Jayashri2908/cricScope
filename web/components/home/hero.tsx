@@ -8,12 +8,14 @@ import { FORMATS } from "@/lib/constants";
 import { dataStatus } from "@/lib/data";
 import { fmtCompact, fmtInt } from "@/lib/format";
 import { SpotlightCard } from "./spotlight-card";
+import { FieldLines } from "./field-lines";
 import styles from "./home.module.css";
 
 /** Hero copy + spotlight identity card + live coverage stats. */
 export function Hero() {
   return (
     <section className={styles.heroSection} aria-labelledby="home-title">
+      <FieldLines />
       <div className={styles.heroGrid}>
         <header className={styles.heroCopy}>
           <div>

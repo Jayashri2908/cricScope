@@ -5,7 +5,15 @@
 /* ------------------------------------------------------------------ */
 
 .heroSection {
+  position: relative;
   padding: 24px 0 0;
+  isolation: isolate;
+}
+
+.heroGrid,
+.heroStats {
+  position: relative;
+  z-index: 1;
 }
 
 .heroGrid {
