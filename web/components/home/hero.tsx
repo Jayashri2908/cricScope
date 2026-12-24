@@ -7,11 +7,10 @@ import { useData } from "../hooks";
 import { FORMATS } from "@/lib/constants";
 import { dataStatus } from "@/lib/data";
 import { fmtCompact, fmtInt } from "@/lib/format";
-import { SpotlightCard } from "./spotlight-card";
 import { FieldLines } from "./field-lines";
 import styles from "./home.module.css";
 
-/** Hero copy + spotlight identity card + live coverage stats. */
+/** Hero copy + Field lines visual + live coverage stats. */
 export function Hero() {
   return (
     <section className={styles.heroSection} aria-labelledby="home-title">
@@ -45,9 +44,8 @@ export function Hero() {
               Match centre
             </LinkButton>
           </div>
-          <FieldLines />
         </header>
-        <SpotlightCard />
+        <FieldLines />
       </div>
       <HeroStats />
     </section>

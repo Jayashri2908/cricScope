@@ -9,12 +9,13 @@ const DRAW_SECONDS = 4;
 const REDUCED_TIME = 6;
 
 /**
- * Decorative field-lines accent for the home hero.
- * Canvas 2D only, seated in the open space beside the headline so it never
- * overlaps copy or the spotlight card: outer circle, dashed inner ring, a
- * pitch rectangle and crease lines draw in over four seconds. After that an
- * accent sweep orbits the outer ring, the dashed ring counter-rotates and a
- * marker scans the pitch, so the layer keeps moving while it is visible.
+ * Decorative field-lines visual for the home hero.
+ * Canvas 2D only: fills the hero's right-hand column on desktop and stacks
+ * below the copy on narrow screens, so it never overlaps text. The outer
+ * circle, dashed inner ring, a pitch rectangle and crease lines draw in over
+ * four seconds. After that an accent sweep orbits the outer ring, the dashed
+ * ring counter-rotates and a marker scans the pitch, so it keeps moving while
+ * it is visible.
  */
 export function FieldLines() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -49,6 +50,7 @@ export function FieldLines() {
       const radius = Math.min(width * 0.45, height * 0.6);
       const progress = Math.min(time / DRAW_SECONDS, 1);
       const arc = TAU * progress;
+      const lineScale = Math.min(Math.max(radius / 150, 0.9), 1.35);
       ctx.save();
       ctx.translate(width * 0.5, height * 0.5);
       ctx.scale(1, 0.72);
@@ -58,13 +60,13 @@ export function FieldLines() {
 
       // Soft outer glow + main outer ring.
       ctx.strokeStyle = "rgba(45, 212, 191, 0.1)";
-      ctx.lineWidth = 9;
+      ctx.lineWidth = 9 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
 
       ctx.strokeStyle = "rgba(45, 212, 191, 0.58)";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.6 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
@@ -73,8 +75,8 @@ export function FieldLines() {
       ctx.save();
       ctx.rotate(-time * 0.18);
       ctx.strokeStyle = "rgba(45, 212, 191, 0.36)";
-      ctx.lineWidth = 1.3;
-      ctx.setLineDash([4, 9]);
+      ctx.lineWidth = 1.3 * lineScale;
+      ctx.setLineDash([4 * lineScale, 9 * lineScale]);
       ctx.beginPath();
       ctx.arc(0, 0, radius * 0.56, 0, arc);
       ctx.stroke();
@@ -88,11 +90,11 @@ export function FieldLines() {
         ctx.fillStyle = "rgba(45, 212, 191, 0.055)";
         ctx.fillRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
         ctx.strokeStyle = "rgba(45, 212, 191, 0.6)";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.5 * lineScale;
         ctx.strokeRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
 
         ctx.strokeStyle = "rgba(45, 212, 191, 0.48)";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
         for (const side of [-0.34, 0.34]) {
           const y = pitchHeight * side;
@@ -105,7 +107,7 @@ export function FieldLines() {
           const scanY = Math.sin(time * 1.15) * pitchHeight * 0.32;
           const scan = Math.min((progress - 0.6) / 0.4, 1);
           ctx.strokeStyle = `rgba(153, 246, 228, ${0.52 * scan})`;
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.4 * lineScale;
           ctx.beginPath();
           ctx.moveTo(-pitchWidth * 0.42, scanY);
           ctx.lineTo(pitchWidth * 0.42, scanY);
@@ -113,7 +115,7 @@ export function FieldLines() {
           ctx.fillStyle = `rgba(153, 246, 228, ${0.75 * scan})`;
           for (const x of [-pitchWidth * 0.42, pitchWidth * 0.42]) {
             ctx.beginPath();
-            ctx.arc(x, scanY, 2, 0, TAU);
+            ctx.arc(x, scanY, 2 * lineScale, 0, TAU);
             ctx.fill();
           }
         }
@@ -125,7 +127,7 @@ export function FieldLines() {
         const head = (time * 0.5) % TAU;
         const tail = 1.12;
         const segments = 28;
-        ctx.lineWidth = 2.3;
+        ctx.lineWidth = 2.3 * lineScale;
         for (let i = 0; i < segments; i += 1) {
           const t0 = i / segments;
           const t1 = (i + 1) / segments;
@@ -142,16 +144,16 @@ export function FieldLines() {
         const hx = Math.cos(head) * radius;
         const hy = Math.sin(head) * radius;
         ctx.strokeStyle = `rgba(153, 246, 228, ${0.35 * sweep})`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
-        ctx.arc(hx, hy, 7, 0, TAU);
+        ctx.arc(hx, hy, 7 * lineScale, 0, TAU);
         ctx.stroke();
         ctx.save();
         ctx.shadowColor = "rgba(45, 212, 191, 0.95)";
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 14 * lineScale;
         ctx.fillStyle = `rgba(204, 251, 241, ${sweep})`;
         ctx.beginPath();
-        ctx.arc(hx, hy, 3.2, 0, TAU);
+        ctx.arc(hx, hy, 3.2 * lineScale, 0, TAU);
         ctx.fill();
         ctx.restore();
       }
