@@ -9,11 +9,12 @@ const DRAW_SECONDS = 4;
 const REDUCED_TIME = 6;
 
 /**
- * Decorative field-lines backdrop for the home hero.
- * Canvas 2D only: outer circle, dashed inner ring, a pitch rectangle and
- * crease lines draw in over four seconds. After that an accent sweep orbits
- * the outer ring, the dashed ring counter-rotates and a marker scans the
- * pitch, so the layer keeps moving while it is visible.
+ * Decorative field-lines accent for the home hero.
+ * Canvas 2D only, seated in the open space beside the headline so it never
+ * overlaps copy or the spotlight card: outer circle, dashed inner ring, a
+ * pitch rectangle and crease lines draw in over four seconds. After that an
+ * accent sweep orbits the outer ring, the dashed ring counter-rotates and a
+ * marker scans the pitch, so the layer keeps moving while it is visible.
  */
 export function FieldLines() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -48,12 +49,8 @@ export function FieldLines() {
       const radius = Math.min(width * 0.45, height * 0.6);
       const progress = Math.min(time / DRAW_SECONDS, 1);
       const arc = TAU * progress;
-      const desktop = window.innerWidth > 1020;
-
       ctx.save();
-      // Desktop hero: sit over the gutter between copy and spotlight so the
-      // pitch stays readable; stacked layouts center the field.
-      ctx.translate(desktop ? width * 0.61 : width * 0.5, height * 0.5);
+      ctx.translate(width * 0.5, height * 0.5);
       ctx.scale(1, 0.72);
       ctx.rotate(time * 0.03);
       ctx.lineCap = "round";

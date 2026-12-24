@@ -15,7 +15,6 @@ import styles from "./home.module.css";
 export function Hero() {
   return (
     <section className={styles.heroSection} aria-labelledby="home-title">
-      <FieldLines />
       <div className={styles.heroGrid}>
         <header className={styles.heroCopy}>
           <div>
@@ -46,6 +45,7 @@ export function Hero() {
               Match centre
             </LinkButton>
           </div>
+          <FieldLines />
         </header>
         <SpotlightCard />
       </div>
