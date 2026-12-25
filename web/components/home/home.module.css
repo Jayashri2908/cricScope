@@ -10,8 +10,7 @@
   isolation: isolate;
 }
 
-.heroGrid,
-.heroStats {
+.heroGrid {
   position: relative;
   z-index: 1;
 }
@@ -55,10 +54,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
-}
-
-.heroStats {
-  margin-top: 24px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -565,10 +560,6 @@
 
   .leadersPanel {
     padding: 16px;
-  }
-
-  .heroStats {
-    margin-top: 20px;
   }
 }
 

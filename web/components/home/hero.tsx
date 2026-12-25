@@ -1,16 +1,10 @@
 "use client";
 
 import { LinkButton } from "../Button";
-import { KpiGrid } from "../Kpi";
-import { Skeleton } from "../States";
-import { useData } from "../hooks";
-import { FORMATS } from "@/lib/constants";
-import { dataStatus } from "@/lib/data";
-import { fmtCompact, fmtInt } from "@/lib/format";
 import { FieldLines } from "./field-lines";
 import styles from "./home.module.css";
 
-/** Hero copy + Field lines visual + live coverage stats. */
+/** Hero copy + Field lines visual. */
 export function Hero() {
   return (
     <section className={styles.heroSection} aria-labelledby="home-title">
@@ -47,46 +41,6 @@ export function Hero() {
         </header>
         <FieldLines />
       </div>
-      <HeroStats />
     </section>
-  );
-}
-
-/** Live coverage numbers from dataStatus(); skeletons until the fetch lands. */
-function HeroStats() {
-  const { data, loading } = useData(() => dataStatus(), []);
-
-  if (loading || !data) {
-    return (
-      <div className={`kpi-strip ${styles.heroStats}`} role="status" aria-live="polite" aria-busy="true">
-        <span className="sr-only">Loading coverage statistics…</span>
-        {[0, 1, 2, 3].map((index) => (
-          <div className="kpi" key={index}>
-            <Skeleton className="skeleton-text" style={{ width: "56%", height: 14 }} />
-            <Skeleton style={{ height: 28, width: "40%" }} />
-            <Skeleton className="skeleton-text" style={{ width: "70%", height: 12 }} />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.heroStats}>
-      <KpiGrid
-        primary
-        items={[
-          { label: "Matches parsed", value: fmtInt(data.matches), helper: "every covered T20", accent: "cyan" },
-          { label: "Deliveries", value: fmtCompact(data.deliveries), helper: "ball-by-ball records", accent: "lime" },
-          { label: "Players", value: fmtInt(data.players), helper: "Cricsheet identities", accent: "pink" },
-          {
-            label: "Competitions",
-            value: String(FORMATS.length - 1),
-            helper: "T20Is + 5 leagues",
-            accent: "neutral",
-          },
-        ]}
-      />
-    </div>
   );
 }
