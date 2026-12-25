@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="title desc">
+  <title id="title">CricScope architecture</title>
+  <desc id="desc">Flow from Cricsheet open data through the Python pipeline into DuckDB and Parquet, consumed by a Next.js static app running DuckDB-WASM in the browser and a Power BI companion report.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#050d0c"/>
+      <stop offset="0.55" stop-color="#071311"/>
+      <stop offset="1" stop-color="#081815"/>
+    </linearGradient>
+    <radialGradient id="topglow" cx="0.5" cy="0" r="0.8">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e211d" stop-opacity="0.96"/>
+      <stop offset="1" stop-color="#0a1714" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="0.55" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrowDim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#557a70"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="660" fill="url(#bg)"/>
+  <rect width="1280" height="660" fill="url(#topglow)"/>
+
+  <!-- Header -->
+  <text x="60" y="58" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#f3fbf8" letter-spacing="-0.4">System architecture</text>
+  <text x="60" y="82" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="13.5" fill="#84a097">One pipeline, two consumers — a zero-server web app and a Power BI companion.</text>
+  <rect x="60" y="98" width="64" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- Cricsheet card -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="130" width="338" height="214" rx="18" fill="url(#card)" stroke="#1f3a34"/>
+  </g>
+  <rect x="48" y="130" width="338" height="4" rx="2" fill="#2dd4bf" fill-opacity="0.7"/>
+  <text x="72" y="168" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#eefaf6">Cricsheet open data</text>
+  <text x="72" y="190" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#8aa69d">Ball-by-ball JSON + player register</text>
+
+  <g font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600">
+    <rect x="72" y="208" width="62" height="24" rx="12" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.32"/>
+    <text x="103" y="224" text-anchor="middle" fill="#b9f0e6">T20I</text>
+    <rect x="142" y="208" width="48" height="24" rx="12" fill="#22d3ee" fill-opacity="0.1" stroke="#22d3ee" stroke-opacity="0.3"/>
+    <text x="166" y="224" text-anchor="middle" fill="#b9e9f4">IPL</text>
+    <rect x="198" y="208" width="50" height="24" rx="12" fill="#a3e635" fill-opacity="0.09" stroke="#a3e635" stroke-opacity="0.3"/>
+    <text x="223" y="224" text-anchor="middle" fill="#d8f2ae">BBL</text>
+    <rect x="256" y="208" width="50" height="24" rx="12" fill="#f472b6" fill-opacity="0.1" stroke="#f472b6" stroke-opacity="0.3"/>
+    <text x="281" y="224" text-anchor="middle" fill="#f6c3dc">CPL</text>
+    <rect x="314" y="208" width="48" height="24" rx="12" fill="#fbbf24" fill-opacity="0.1" stroke="#fbbf24" stroke-opacity="0.3"/>
+    <text x="338" y="224" text-anchor="middle" fill="#f7dfaa">SA20</text>
+    <rect x="72" y="242" width="52" height="24" rx="12" fill="#a78bfa" fill-opacity="0.1" stroke="#a78bfa" stroke-opacity="0.3"/>
+    <text x="98" y="258" text-anchor="middle" fill="#d5c8fb">ILT20</text>
+  </g>
+  <text x="138" y="258" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12" fill="#7f9a91">+ people.csv · 19,033 players</text>
+
+  <line x1="72" y1="284" x2="362" y2="284" stroke="#1e3a34"/>
+  <text x="72" y="305" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="12" fill="#22d3ee">6,293 match JSON files</text>
+  <text x="72" y="324" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#6f8a82">PSL excluded by design · Cricsheet licence</text>
+
+  <!-- Arrow 1 -->
+  <line x1="390" y1="237" x2="436" y2="237" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Pipeline card -->
+  <g filter="url(#shadow)">
+    <rect x="444" y="130" width="386" height="214" rx="18" fill="url(#card)" stroke="#1f3a34"/>
+  </g>
+  <rect x="444" y="130" width="386" height="4" rx="2" fill="#22d3ee" fill-opacity="0.7"/>
+  <text x="468" y="168" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#eefaf6">Python pipeline</text>
+  <text x="468" y="190" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#6f8a82">pipeline/ · Python 3.13 · pandas · PyArrow</text>
+
+  <!-- Pipeline stage chips -->
+  <g font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600">
+    <rect x="468" y="208" width="154" height="30" rx="9" fill="#0b1a17" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <text x="484" y="228" fill="#b9f0e6">01 download</text>
+    <rect x="652" y="208" width="154" height="30" rx="9" fill="#0b1a17" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <text x="676" y="228" fill="#b9f0e6">02 parse</text>
+    <rect x="468" y="248" width="154" height="30" rx="9" fill="#0b1a17" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <text x="484" y="268" fill="#b9f0e6">03 validate</text>
+    <rect x="652" y="248" width="154" height="30" rx="9" fill="#0b1a17" stroke="#2dd4bf" stroke-opacity="0.35"/>
+    <text x="668" y="268" fill="#b9f0e6">04 aggregate</text>
+  </g>
+  <line x1="72" y1="0" x2="72" y2="0" stroke="none"/>
+
+  <text x="468" y="304" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12" fill="#8aa69d">19/19 parser checks · 48/48 aggregate checks</text>
+  <text x="468" y="324" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12" fill="#8aa69d">pytest + ruff on every push via GitHub Actions</text>
+
+  <!-- Arrow 2 -->
+  <line x1="848" y1="237" x2="894" y2="237" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- DuckDB card -->
+  <g filter="url(#shadow)">
+    <rect x="902" y="130" width="330" height="214" rx="18" fill="url(#card)" stroke="#1f3a34"/>
+  </g>
+  <rect x="902" y="130" width="330" height="4" rx="2" fill="#a3e635" fill-opacity="0.7"/>
+  <text x="926" y="168" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#eefaf6">DuckDB + Parquet</text>
+  <text x="926" y="190" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#6f8a82">data/processed/t20.duckdb</text>
+
+  <g font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5">
+    <text x="926" y="222" fill="#c5dcd5">· Star schema: facts + dimensions + views</text>
+    <text x="926" y="244" fill="#c5dcd5">· 20 Parquet snapshots for the web app</text>
+    <text x="926" y="266" fill="#c5dcd5">· 29 Parquet marts for Power BI</text>
+  </g>
+  <line x1="926" y1="286" x2="1208" y2="286" stroke="#1e3a34"/>
+  <text x="926" y="308" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#a3e635">12,623 innings</text>
+  <text x="1046" y="308" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#22d3ee">159 teams</text>
+  <text x="926" y="327" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#f472b6">242 venues</text>
+  <text x="1046" y="327" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#8aa69d">58 Super Overs</text>
+
+  <!-- Bus down from storage to consumers -->
+  <path d="M1067 344 V372 H434 V408" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-opacity="0.8" marker-end="url(#arrow)"/>
+  <path d="M1067 344 V372 H900 V408" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-opacity="0.8" marker-end="url(#arrow)"/>
+  <circle cx="1067" cy="344" r="4" fill="#2dd4bf"/>
+  <circle cx="1067" cy="372" r="3" fill="#2dd4bf"/>
+  <text x="930" y="392" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#6f8a82">export_web_data.py → web/public/</text>
+  <text x="536" y="364" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="10.5" fill="#6f8a82">pipeline.aggregate --powerbi-csv</text>
+
+  <!-- Web app card -->
+  <g filter="url(#shadow)">
+    <rect x="228" y="416" width="412" height="190" rx="18" fill="url(#card)" stroke="#2dd4bf" stroke-opacity="0.4"/>
+  </g>
+  <rect x="228" y="416" width="412" height="4" rx="2" fill="url(#accent)"/>
+  <text x="252" y="452" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#eefaf6">Web app · Next.js 16 static export</text>
+  <text x="252" y="472" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#2dd4bf">cricscope.vercel.app</text>
+
+  <g font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#c5dcd5">
+    <text x="252" y="500">· 8 routes — Home, Player, Leaderboards, Compare,</text>
+    <text x="262" y="518">Scorecard, Teams, Tournament Report, About</text>
+    <text x="252" y="542">· DuckDB-WASM boots in the browser over Parquet</text>
+    <text x="252" y="564">· React 19 · TypeScript · Recharts · Phosphor</text>
+    <text x="252" y="586" fill="#8aa69d">No server, no database token — the repo can stay private.</text>
+  </g>
+
+  <!-- Power BI card -->
+  <g filter="url(#shadow)">
+    <rect x="694" y="416" width="404" height="190" rx="18" fill="url(#card)" stroke="#fbbf24" stroke-opacity="0.28"/>
+  </g>
+  <rect x="694" y="416" width="404" height="4" rx="2" fill="#fbbf24" fill-opacity="0.75"/>
+  <text x="718" y="452" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#eefaf6">Power BI companion · PBIP</text>
+  <text x="718" y="472" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#f7dfaa">powerbi/CricScope.pbip</text>
+
+  <g font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#c5dcd5">
+    <text x="718" y="500">· 4 pages: Overview, Teams, Venues, Matches</text>
+    <text x="718" y="522">· 10-table semantic model · 36 DAX measures</text>
+    <text x="718" y="544">· CricScopeDark theme matching the web app</text>
+    <text x="718" y="566">· Optional embed via NEXT_PUBLIC_PBI_EMBED_URL</text>
+    <text x="718" y="588" fill="#8aa69d">Native Tournament Report works without a Power BI tenant.</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="60" y="638" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#5f7a72">Data provided by Cricsheet (cricsheet.org) · Snapshot 2026-12-07 · 6,293 matches · 1,440,885 deliveries · 19,033 players</text>
+</svg>

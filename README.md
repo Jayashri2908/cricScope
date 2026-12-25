@@ -1,131 +1,361 @@
-# CricScope - T20 Player Intelligence
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="CricScope — T20 Player Intelligence" width="100%">
+</p>
 
-A ball-by-ball analytics app for men's T20 internationals and five franchise leagues: the IPL, BBL, CPL, SA20 and ILT20.
+<p align="center">
+  <a href="https://cricscope.vercel.app"><img src="https://img.shields.io/badge/LIVE_DEMO-cricscope.vercel.app-2dd4bf?style=flat-square&labelColor=0b1a17" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-0b1a17?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-0b1a17?style=flat-square&logo=react&logoColor=61dafb" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-0b1a17?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/DuckDB-WASM-a3e635?style=flat-square&labelColor=0b1a17&logo=duckdb&logoColor=fff000" alt="DuckDB-WASM">
+  <img src="https://img.shields.io/badge/Python-3.13-0b1a17?style=flat-square&logo=python&logoColor=ffd43b" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-0b1a17?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
+</p>
 
-The app answers questions like:
+<p align="center">
+  <b>Every innings. Every phase. One profile.</b><br>
+  Ball-by-ball T20 analytics for men's internationals, the IPL, BBL, CPL, SA20 and ILT20 —
+  computed live in your browser from 1.44 million deliveries.
+</p>
 
-- How good is a player across all T20s, not just one tournament?
-- How does a batter perform in the powerplay, middle overs, and death overs?
-- Which bowlers are elite at each phase?
-- How does a player compare with another player of the same role?
-- What does a venue or team profile look like across seasons?
+<p align="center">
+  <a href="https://cricscope.vercel.app"><b>🚀 Open the app</b></a> &nbsp;·&nbsp;
+  <a href="#architecture"><b>Architecture</b></a> &nbsp;·&nbsp;
+  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
+  <a href="docs/validation_report.md"><b>Validation</b></a> &nbsp;·&nbsp;
+  <a href="docs/deployment.md"><b>Deployment</b></a>
+</p>
 
-## Status
+---
 
-**Phases 0-7 built; Phase 6 publish-to-web embed pending.** Cricsheet data is downloaded, parsed and validated: **6,293 matches, 1,440,885 deliveries, 19/19 parser checks and 48/48 aggregate checks passed**, including the 2024 and 2026 T20 World Cup finals and the 2025 IPL final. A DuckDB database, career/phase/leaderboard views and 29 Power BI Parquet marts (including the team-level `fact_team_match` mart) are built. The app is a statically exported Next.js app in `web/`, live on Vercel at <https://cricscope.vercel.app>, with all eight pages - Home, Player Profile, Leaderboards, Compare Players, Match Scorecard, Teams, Tournament Report and About / Data - reading Parquet snapshots exported from `data/processed/t20.duckdb` through DuckDB-WASM in the browser. The Player Profile adds rolling form curves, venue splits and batter-vs-bowler / opponent matchups. Coverage spans six competitions (men's T20Is, IPL, BBL, CPL, SA20 and ILT20); the Tournament Report includes nine presets and can embed a published Power BI report through `NEXT_PUBLIC_PBI_EMBED_URL`. The Power BI companion (4-page `CricScope.pbip` report and 10-table semantic model with 36 DAX measures) is versioned in `powerbi/`; publishing it to the web is the remaining Phase 6 step.
+## ✨ What is CricScope?
 
-## Data source
+CricScope answers the questions a T20 analyst actually asks — across **6,293 matches** and **6 competitions**, not just one tournament:
 
-- **Cricsheet** ball-by-ball JSON: <https://cricsheet.org/>
-- Scope: all men's T20 internationals + IPL, BBL, CPL, SA20 and ILT20.
-- The Pakistan Super League (PSL) is intentionally excluded: no PSL data is downloaded, parsed or shown.
-- Cricsheet data is used under its open licence; attribution is required: **"Data provided by Cricsheet."**
-- No scraping of Cricbuzz, ESPNcricinfo, or other sites. No copyrighted logos or player photos.
+- How good is a player across **all T20s**, not just the IPL or one World Cup?
+- How does a batter perform in the **powerplay, middle overs and death overs**?
+- Which bowlers are elite at each phase of an innings?
+- How does a player compare with another player — or against every opponent they've faced?
+- What do a **venue**, a **team** or a **tournament** look like across seasons?
 
-## Stack
+The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, validates the results against known scorecards and builds a DuckDB star schema. The web app then ships **Parquet snapshots** and runs the whole analytics workload **client-side with DuckDB-WASM** — no server, no database token, no API keys.
+
+---
+
+## 📸 Product tour
+
+<p align="center">
+  <a href="https://cricscope.vercel.app"><img src="docs/assets/home.png" alt="CricScope home page with animated field-lines hero" width="100%"></a>
+  <br>
+  <sub><b>Home</b> — animated field-lines hero, quick player search, featured profiles, run leaders and latest results.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/player.png" alt="Virat Kohli player profile">
+      <br>
+      <sub><b>Player Profile</b> — signal cards, phase radar, season charts, rolling form, venues and matchups, with a Super Over toggle.</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/assets/leaderboards.png" alt="CricScope leaderboards">
+      <br>
+      <sub><b>Leaderboards</b> — a top-3 podium and the complete sortable top 10 across runs, average, strike rate and wickets.</sub>
+    </td>
+  </tr>
+</table>
+
+### Routes
+
+| Route | What you get |
+|---|---|
+| [`/`](https://cricscope.vercel.app/) | Hero with animated field lines, global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
+| [`/player?player=<id>`](https://cricscope.vercel.app/player?player=ba607b88) | Format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form — plus **Form / Venues / Matchups** tabs with rolling-rate curves, ground splits, head-to-head dominance and collapsible opponent splits |
+| [`/leaderboards?metric=<metric>`](https://cricscope.vercel.app/leaderboards) | Top-3 podium with a focal No. 1 card and a complete sortable top 10 table; switch between runs, average, strike rate and wickets |
+| `/compare?players=<id,id,id>` | Side-by-side identity cards, metric deltas table, indexed radar and head-to-head table |
+| `/scorecard?match=<match_id>` | Scoreboard hero with team colour bars, innings pills, batting and bowling cards, fall-of-wickets and partnerships |
+| `/teams?team=<team_id>` | Team crest, record bar and win rate, top batters, top wicket-takers and recent results |
+| `/tournament?tournament=<key>` | Nine tournament presets across **Overview, Teams, Venues, Matches** and an optional Power BI tab |
+| `/about` | Coverage, metric definitions and data caveats |
+
+### Highlights
+
+- 🏏 **Six competitions** — men's T20Is, IPL, BBL, CPL, SA20 and ILT20.
+- ⏱️ **Phase intelligence** — Powerplay (overs 1–6), Middle (7–15) and Death (16–20) splits for batters and bowlers.
+- ⚡ **Zero-server analytics** — DuckDB-WASM boots locally and queries Parquet snapshots in the browser.
+- 🔁 **Regulation by default** — career views exclude Super Overs; flip the toggle (or use the `*_with_super_over` views) to include them.
+- 🎯 **Context-aware profiles** — rolling form curves, venue splits and batter-vs-bowler matchups on every player.
+- 📊 **Power BI companion** — a versioned PBIP report and semantic model built from the same DuckDB marts.
+
+---
+
+## 📊 Coverage at a glance
+
+<p align="center">
+  <img src="https://img.shields.io/badge/6,293-matches-22d3ee?style=for-the-badge&labelColor=0b1a17" alt="6,293 matches">
+  <img src="https://img.shields.io/badge/1.44M-deliveries-a3e635?style=for-the-badge&labelColor=0b1a17" alt="1.44M deliveries">
+  <img src="https://img.shields.io/badge/19,033-players-f472b6?style=for-the-badge&labelColor=0b1a17" alt="19,033 players">
+  <img src="https://img.shields.io/badge/6-competitions-eefaf6?style=for-the-badge&labelColor=0b1a17" alt="6 competitions">
+</p>
+
+| Snapshot metric | Value |
+|---|---:|
+| Matches | 6,293 |
+| Innings | 12,623 |
+| Deliveries | 1,440,885 |
+| Wicket records | 78,998 |
+| Players | 19,033 |
+| Teams / venues | 159 / 242 |
+| Parser checks | 19 / 19 ✅ |
+| Aggregate checks | 48 / 48 ✅ |
+| Power BI marts | 29 Parquet files |
+
+> **Snapshot date:** 2026-12-07 · Source: [Cricsheet](https://cricsheet.org/). Cricsheet withholds some matches at the request of rights holders (388 at snapshot time), so counts describe **available Cricsheet matches**, not official career totals. See [Data & validation](#-data--validation).
+
+---
+
+## 🏗️ Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="CricScope system architecture: Cricsheet → Python pipeline → DuckDB + Parquet → Next.js web app and Power BI companion" width="100%">
+</p>
+
+The pipeline turns raw ball-by-ball JSON into a DuckDB star schema and Parquet marts. The same marts feed two consumers: a statically exported Next.js app that queries Parquet **in the browser** via DuckDB-WASM, and a Power BI companion report.
+
+### Pipeline flow
+
+```mermaid
+flowchart LR
+    A["Cricsheet<br/>6 competitions + people.csv"] --> B["01 · download<br/>verify ZIPs, extract JSON"]
+    B --> C["02 · parse<br/>JSON → fact & dim Parquet"]
+    C --> D["03 · validate<br/>19 scorecard &amp; invariant checks"]
+    D --> E["04 · aggregate<br/>views, DuckDB, marts"]
+    E --> F[("t20.duckdb")]
+    E --> G["29 Power BI marts"]
+    E --> H["web export<br/>20 Parquet snapshots"]
+    H --> I["DuckDB-WASM<br/>in the browser"]
+    G --> J["Power BI companion<br/>PBIP report"]
+
+    classDef source fill:#0b1a17,stroke:#2dd4bf,color:#eefaf6;
+    classDef store fill:#0b1a17,stroke:#a3e635,color:#eefaf6;
+    classDef consumer fill:#0b1a17,stroke:#22d3ee,color:#eefaf6;
+    class A source;
+    class F,G,H store;
+    class I,J consumer;
+```
+
+### A page load, end to end
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Browser
+    participant A as Next.js static export
+    participant D as DuckDB-WASM
+    participant P as Parquet snapshots
+    U->>A: GET /player?player=ba607b88
+    A-->>U: Pre-rendered HTML + JS
+    U->>D: Boot WASM runtime
+    U->>D: SQL query on registered view
+    D->>P: Range requests to /data/*.parquet
+    P-->>D: Columnar data
+    D-->>U: Result rows → charts and tables
+```
+
+Nothing is queried on a server: every page is static HTML that loads the DuckDB-WASM engine and registers each Parquet snapshot as a view with the same name as the exported table. `web/lib/data.ts` is the typed data API; `web/lib/db.ts` manages the engine.
+
+### Data model
+
+- **Facts** — `fact_match`, `fact_innings`, `fact_delivery`, `fact_wicket`, `fact_batting_innings`, `fact_bowling_innings`, `fact_player_match`, `fact_team_match`, `fact_phase_batting`, `fact_phase_bowling`.
+- **Dimensions** — `dim_player`, `dim_team`, `dim_league`, `dim_season`, `dim_venue`, `dim_date`, `dim_phase`, `dim_dismissal`.
+- **Serving views** — `v_player_career*`, `v_player_dismissals`, `v_player_phase_*`, `v_match_summary`, `v_team_summary`, `v_batting_innings`, `v_bowling_innings`, `v_leaderboard_batting`, `v_leaderboard_bowling`.
+- **Web snapshots** — 20 Parquet files in `web/public/data/`, including pre-aggregated `fact_wicket`, `v_match_partnerships`, `agg_match_phase` and `agg_matchup` so scorecards, partnerships, tournament phases and matchups stay fast without shipping the 1.44M-row delivery table.
+
+---
+
+## 🧰 Tech stack
 
 | Layer | Choice |
 |---|---|
-| Pipeline | Python 3.13, requests, pandas, PyArrow, DuckDB |
-| Storage | DuckDB + Parquet |
-| App | Next.js 16 (static export), React 19, TypeScript, DuckDB-WASM, Recharts |
-| BI companion | Power BI model documented in `powerbi/`, native Tournament Report in the app |
-| Tests | pytest, TypeScript typecheck, Next.js static build |
-| Deployment | Vercel (Next.js static export in `web/`) |
+| **Pipeline** | Python 3.13, requests, pandas, PyArrow, DuckDB |
+| **Storage** | DuckDB + Parquet |
+| **Web app** | Next.js 16 (App Router, static export), React 19, TypeScript, DuckDB-WASM 1.32, Recharts, Phosphor Icons |
+| **BI companion** | Power BI PBIP — 4 report pages, 10-table semantic model, 36 DAX measures |
+| **Tests** | pytest, ruff, `tsc --noEmit`, Next.js static build, GitHub Actions |
+| **Deployment** | Vercel (static export in `web/`) |
 
-## Repository layout
+---
 
-```
-t20-player-intelligence/
-├── web/                  # Next.js app deployed on Vercel (App Router, static export)
-│   ├── app/              # routes: /, /player, /leaderboards, /compare, /scorecard, /teams, /tournament, /about
-│   ├── components/       # shared UI and page components
-│   ├── lib/              # DuckDB-WASM engine, TypeScript data layer, constants, types
-│   ├── scripts/          # export_web_data.py
-│   └── public/           # generated Parquet snapshots + WASM assets (gitignored)
-├── pipeline/             # download, parse, aggregate, validate
-├── data/
-│   ├── raw/              # Cricsheet ZIPs and JSON (gitignored)
-│   ├── interim/          # parsed intermediate files (gitignored)
-│   ├── processed/        # DuckDB / Parquet marts (gitignored)
-│   └── enrichment/       # player metadata (gitignored)
-├── powerbi/              # CricScope PBIP report, semantic model, marts, CSV exports (generated marts/CSV are gitignored)
-├── docs/                 # plan, design options, data dictionary
-├── tests/                # unit and reconciliation tests
-├── legacy/2024/          # original PBIX, CSV, and images
-├── requirements.txt
-└── README.md
-```
+## 🚀 Quick start
 
-## Quick start
+**Prerequisites:** Python 3.13, Node.js 20+.
 
-```powershell
+### 1 · Build the data layer
+
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m pipeline.download
+
+python -m pipeline.download        # Cricsheet ZIPs → data/raw/
+python -m pipeline.parse           # ball-by-ball JSON → Parquet facts
+python -m pipeline.validate        # 19 scorecard & invariant checks
+python -m pipeline.aggregate       # DuckDB star schema + views + marts
+python -m pipeline.validate_aggregate  # 48 aggregate checks
 ```
 
-If Cricsheet shows an anti-bot page, download the six competition ZIPs (`t20s_male_json.zip`, `ipl_json.zip`, `bbl_json.zip`, `cpl_json.zip`, `sat_json.zip`, `ilt_json.zip`) and `people.csv` manually into `data/raw/incoming/` and re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
+> If Cricsheet serves its anti-bot page, download the six competition ZIPs (`t20s_male_json.zip`, `ipl_json.zip`, `bbl_json.zip`, `cpl_json.zip`, `sat_json.zip`, `ilt_json.zip`) and `people.csv` manually into `data/raw/incoming/`, then re-run `python -m pipeline.download`. See [`pipeline/README.md`](pipeline/README.md) for the exact URLs.
 
-Parse and validate the ball-by-ball data:
+### 2 · Run the web app
 
-```powershell
-python -m pipeline.parse
-python -m pipeline.validate
-python -m pipeline.aggregate
-python -m pipeline.validate_aggregate
-```
-
-See [`docs/data_sources.md`](docs/data_sources.md), [`docs/data_dictionary.md`](docs/data_dictionary.md), and [`docs/validation_report.md`](docs/validation_report.md).
-
-Run the tests:
-
-```powershell
-python -m pytest -q
-python -m ruff check pipeline tests web/scripts
-```
-
-Run the web app:
-
-```powershell
-.\.venv\Scripts\python.exe web\scripts\export_web_data.py
+```bash
+python web/scripts/export_web_data.py   # Parquet snapshots + DuckDB-WASM assets → web/public/
 cd web
 npm install
 npm run dev
 ```
 
-The app opens at <http://localhost:3000>. The export script writes Parquet snapshots and DuckDB-WASM assets into `web/public/` from `data/processed/t20.duckdb`; those generated files are gitignored. See [`web/README.md`](web/README.md) for routes, architecture and local development.
+Open <http://localhost:3000>. The first load pulls the DuckDB-WASM runtime and Parquet snapshots; queries then run locally in your browser.
 
-## Deployment
+### 3 · Verify
 
-The app is deployed on Vercel at <https://cricscope.vercel.app>. It is a statically exported Next.js site; the browser runs DuckDB-WASM over the generated Parquet snapshots, so no server database or token is needed and the repository can stay private. Because the snapshots and WASM assets are gitignored, run `web/scripts/export_web_data.py` locally and deploy with `vercel --prod --yes` from `web/`; Git pushes are ignored by the Vercel project's Ignore Command so an empty-dataset build cannot replace production. See [`web/README.md`](web/README.md) and [`docs/deployment.md`](docs/deployment.md) for the exact steps and environment variables.
+```bash
+python -m pytest -q
+python -m ruff check pipeline tests web/scripts
 
-## Roadmap
+cd web
+npm run typecheck
+npm run build
+```
 
-| Phase | Deliverable |
+Generated data (`data/raw/`, `data/interim/`, `data/processed/`, `web/public/data/`, `web/public/duckdb/`, `powerbi/marts/`, `powerbi/csv/`) is gitignored and rebuilt by the pipeline and export script.
+
+---
+
+## 📦 Repository layout
+
+```text
+t20-player-intelligence/
+├── pipeline/                 # download → parse → validate → aggregate
+│   ├── download.py           # Cricsheet downloader + ZIP verification
+│   ├── parse.py              # ball-by-ball JSON → fact/dim Parquet
+│   ├── validate.py           # 19 scorecard & structural checks
+│   ├── aggregate.py          # DuckDB star schema, views, 29 marts
+│   └── validate_aggregate.py # 48 aggregate checks
+├── data/                     # raw, interim, processed, enrichment (gitignored)
+├── web/                      # Next.js 16 static-export app
+│   ├── app/                  # routes: /, /player, /leaderboards, /compare,
+│   │                         #         /scorecard, /teams, /tournament, /about
+│   ├── components/           # shared UI + page components
+│   ├── lib/                  # DuckDB-WASM engine, typed data API, constants
+│   ├── scripts/              # export_web_data.py
+│   └── public/               # generated Parquet + WASM assets (gitignored)
+├── powerbi/                  # CricScope.pbip, 4-page report, 10-table model
+├── tests/                    # parser, scoring rules, reconciliation, views
+├── docs/                     # plan, data dictionary, validation, deployment
+│   ├── assets/               # README banner, architecture SVG, screenshots
+│   └── mockups/              # interactive design previews
+├── .github/workflows/ci.yml  # ruff + pytest on push and pull request
+├── legacy/2024/              # original PBIX, CSV and images (reference only)
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 🗄️ Data & validation
+
+All raw data comes from **Cricsheet** ball-by-ball JSON under its open licence.
+**Required attribution: "Data provided by Cricsheet."** No scraping of Cricbuzz or ESPNcricinfo; no copyrighted logos or player photos.
+
+The parser is tested against known scorecards and every match reconciles at delivery, innings and match level:
+
+| Check | Result |
 |---|---|
-| 0 | Project scaffold, git, plan, design options |
-| 1 | Cricsheet download pipeline ✅ |
-| 2 | Ball-by-ball parser + scoring tests ✅ |
-| 3 | Aggregations, dimensions, DuckDB + Power BI marts ✅ |
-| 4 | Web app MVP: home, player profile, leaderboards ✅ |
-| 5 | Compare players, scorecards, teams, polish ✅ |
-| 6 | Power BI companion report + embedding - 4-page PBIP report and semantic model built ✅; publish-to-web embed pending |
-| 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) ✅ |
-| 8 | Advanced analytics (optional) |
-| 9 | Deployment and portfolio packaging - Vercel Next.js deployment live ✅ |
+| 2024 T20 World Cup final — India 176/7 v South Africa 169/8 | ✅ exact |
+| 2026 T20 World Cup final — India 255/5 v New Zealand 159 all out | ✅ exact |
+| IPL 2025 final — RCB 190/9 v Punjab Kings 184/7 | ✅ exact |
+| 2019 England v New Zealand Super Over | ✅ exact |
+| 2026 World Cup leaders (Farhan 383 runs; Bumrah & Varun 14 wickets) | ✅ exact |
+| Duplicate IDs, orphan keys, runs/balls reconciliation | ✅ 0 failures |
 
-The full phase plan is in [`docs/plan.md`](docs/plan.md).
+**Handled correctly:** wides and no-balls as illegal deliveries, byes/leg-byes not charged to bowlers, penalty runs kept separate, Super Over innings flagged and excluded from career views by default, DLS and tie outcomes, awarded matches, retired hurt, multi-fielder run-outs, caught-and-bowled credit and split seasons (`2025/26` ends 2026).
 
-## Design direction
+**Known coverage gaps:** Cricsheet withholds some matches, including 166 men's T20Is and matches involving Afghanistan. The 2024 World Cup has 44 of 55 matches in the snapshot (so Rahmanullah Gurbaz is absent from that leaderboard); the 2026 World Cup's 49 matches and leaders are fully present. The app labels counts as covered Cricsheet matches.
 
-**Option C - Modern Sports Analytics** (selected 2026-12-04): dark canvas, glass surfaces, cyan/lime accents, Geist type with Geist Mono numerals, phase radar and percentile visuals. The five options and interactive previews are in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/). The choice applies to both the Next.js app and the Power BI companion.
+📖 Full detail: [`docs/validation_report.md`](docs/validation_report.md) · [`docs/data_sources.md`](docs/data_sources.md) · [`docs/data_dictionary.md`](docs/data_dictionary.md)
 
-## Legacy files
+---
 
-The original 2024 PBIX, CSV, and images are preserved in [`legacy/2024/`](legacy/2024/). They are reference material, not the production dataset. See [`legacy/README.md`](legacy/README.md).
+## 📈 Power BI companion
 
-## Licence
+The `powerbi/` folder ships a versioned **PBIP project** built on the same pipeline marts:
 
-Code licence: to be added. Data: Cricsheet open data, with attribution. Player metadata enrichment will use Wikidata/Wikipedia and must preserve attribution.
+- **4 report pages** — Overview, Teams, Venues, Matches — on the custom `CricScopeDark` theme.
+- **10-table semantic model** with **36 DAX measures** and a documented star schema.
+- **29 Parquet marts** generated by `pipeline.aggregate`; `python -m pipeline.aggregate --powerbi-csv` refreshes the 10 model CSV tables.
+
+The web app also includes a native **Tournament Report** with nine presets, so the experience works without a Power BI tenant. Set `NEXT_PUBLIC_PBI_EMBED_URL` to embed a published report in the Power BI tab.
+
+See [`powerbi/README.md`](powerbi/README.md) and [`powerbi/model.md`](powerbi/model.md) for the model as built.
+
+---
+
+## ☁️ Deployment
+
+Live at **[cricscope.vercel.app](https://cricscope.vercel.app)**.
+
+`web/` is a statically exported Next.js app. Because the Parquet snapshots and WASM assets are generated locally and gitignored, the Vercel project's Ignore Command is set to `exit 0` — **pushes to GitHub do not create deployments**. Production updates come from the CLI:
+
+```bash
+# from the repo root, with .venv and the DuckDB database available
+python web/scripts/export_web_data.py
+
+cd web
+npm run typecheck
+vercel --prod --yes
+```
+
+No database secrets or tokens are needed on Vercel. See [`docs/deployment.md`](docs/deployment.md) and [`web/README.md`](web/README.md) for details.
+
+---
+
+## 🎨 Design direction
+
+**Option C — Modern Sports Analytics:** a dark canvas with glass surfaces, cyan/lime accents, Geist type with Geist Mono numerals, phase radar and percentile visuals. The same language carries into the Power BI companion.
+
+Accessibility and motion are part of the build: WCAG AA text tokens, keyboard-accessible Recharts layers, a focus-trapped mobile nav dialog, polite live-region skeletons, and `prefers-reduced-motion` collapse across CSS and charts. The home hero's Field Lines visual is a dependency-free Canvas 2D layer that draws once under reduced motion and pauses when offscreen.
+
+Explore the five design options and interactive previews in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/).
+
+---
+
+## 🗺️ Roadmap
+
+| Phase | Deliverable | Status |
+|---|---|---|
+| 0 | Project scaffold, git, plan, design options | ✅ |
+| 1 | Cricsheet download pipeline | ✅ |
+| 2 | Ball-by-ball parser + scoring tests | ✅ |
+| 3 | Aggregations, dimensions, DuckDB + Power BI marts | ✅ |
+| 4 | Web app MVP: home, player profile, leaderboards | ✅ |
+| 5 | Compare players, scorecards, teams, polish | ✅ |
+| 6 | Power BI companion report + embedding | 🟡 PBIP built; publish-to-web embed pending |
+| 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) | ✅ |
+| 8 | Advanced analytics | ⬜ Optional |
+| 9 | Deployment and portfolio packaging | ✅ Live on Vercel |
+
+Full plan: [`docs/plan.md`](docs/plan.md).
+
+---
+
+## 📄 Licence & attribution
+
+- **Data:** [Cricsheet](https://cricsheet.org/) open data — *"Data provided by Cricsheet."*
+- **Code licence:** to be added.
+- **Legacy files:** the original 2024 PBIX, CSV and images live in [`legacy/2024/`](legacy/2024/) as reference material, not production data.
+- **Exclusions:** the Pakistan Super League is intentionally excluded; no PSL data is downloaded, parsed or displayed.
+
+<p align="center">
+  <sub>Built with ☕, DuckDB and a lot of cricket.</sub>
+</p>

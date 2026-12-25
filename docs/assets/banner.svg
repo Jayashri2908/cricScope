@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="title desc">
+  <title id="title">CricScope — T20 Player Intelligence</title>
+  <desc id="desc">Ball-by-ball T20 analytics across men's internationals, IPL, BBL, CPL, SA20 and ILT20.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#050d0c"/>
+      <stop offset="0.55" stop-color="#071512"/>
+      <stop offset="1" stop-color="#0a201c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#2dd4bf" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.12" cy="0.1" r="0.45">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="0.55" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0ea5a3"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <clipPath id="clip">
+      <rect width="1280" height="340" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="340" fill="url(#bg)"/>
+    <rect width="1280" height="340" fill="url(#glow)"/>
+    <rect width="1280" height="340" fill="url(#glow2)"/>
+
+    <!-- Field lines motif -->
+    <g transform="translate(1035 170)" fill="none" stroke-linecap="round">
+      <ellipse cx="0" cy="0" rx="212" ry="152" stroke="#2dd4bf" stroke-opacity="0.75" stroke-width="2.2"/>
+      <ellipse cx="0" cy="0" rx="212" ry="152" stroke="#2dd4bf" stroke-opacity="0.25" stroke-width="9" filter="url(#soft)"/>
+      <ellipse cx="0" cy="0" rx="128" ry="91" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="1.6" stroke-dasharray="5 10"/>
+      <g transform="rotate(-11)">
+        <rect x="-15" y="-38" width="30" height="76" rx="2" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.6" fill="#2dd4bf" fill-opacity="0.04"/>
+        <line x1="-15" y1="-30" x2="15" y2="-30" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="-15" y1="30" x2="15" y2="30" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="0" y1="-38" x2="0" y2="-31" stroke="#a3e635" stroke-opacity="0.9" stroke-width="1.4"/>
+        <line x1="0" y1="31" x2="0" y2="38" stroke="#a3e635" stroke-opacity="0.9" stroke-width="1.4"/>
+      </g>
+      <circle cx="-150" cy="-52" r="5" fill="#2dd4bf" fill-opacity="0.9"/>
+      <circle cx="-150" cy="-52" r="12" fill="#2dd4bf" fill-opacity="0.18"/>
+      <circle cx="176" cy="44" r="3.5" fill="#22d3ee"/>
+      <circle cx="176" cy="44" r="9" fill="#22d3ee" fill-opacity="0.18"/>
+      <path d="M -212 0 A 212 152 0 0 1 -52 -140" stroke="#a3e635" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="2 7"/>
+    </g>
+
+    <!-- Brand mark -->
+    <rect x="64" y="48" width="44" height="44" rx="13" fill="url(#badge)"/>
+    <text x="86" y="77" text-anchor="middle" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#04201c">CS</text>
+    <text x="122" y="78" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#eefaf6" letter-spacing="-0.2">CricScope</text>
+
+    <!-- Headline -->
+    <text x="64" y="152" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="46" font-weight="700" fill="#f3fbf8" letter-spacing="-1.2">T20 Player Intelligence</text>
+    <text x="64" y="186" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="17" fill="#9bb3ac">Every innings. Every phase. One profile.</text>
+    <text x="64" y="212" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="15" fill="#7f9890">Ball-by-ball analytics for men's T20 internationals and five franchise leagues —</text>
+    <text x="64" y="233" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="15" fill="#7f9890">computed live in your browser with DuckDB-WASM over Parquet snapshots.</text>
+
+    <!-- Competition pills -->
+    <g font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#bfe9e1">
+      <rect x="64" y="254" width="56" height="26" rx="13" fill="#2dd4bf" fill-opacity="0.12" stroke="#2dd4bf" stroke-opacity="0.35"/>
+      <text x="92" y="271" text-anchor="middle">T20I</text>
+      <rect x="128" y="254" width="48" height="26" rx="13" fill="#22d3ee" fill-opacity="0.1" stroke="#22d3ee" stroke-opacity="0.3"/>
+      <text x="152" y="271" text-anchor="middle">IPL</text>
+      <rect x="184" y="254" width="50" height="26" rx="13" fill="#a3e635" fill-opacity="0.09" stroke="#a3e635" stroke-opacity="0.32"/>
+      <text x="209" y="271" text-anchor="middle">BBL</text>
+      <rect x="242" y="254" width="50" height="26" rx="13" fill="#f472b6" fill-opacity="0.1" stroke="#f472b6" stroke-opacity="0.32"/>
+      <text x="267" y="271" text-anchor="middle">CPL</text>
+      <rect x="300" y="254" width="56" height="26" rx="13" fill="#fbbf24" fill-opacity="0.1" stroke="#fbbf24" stroke-opacity="0.32"/>
+      <text x="328" y="271" text-anchor="middle">SA20</text>
+      <rect x="364" y="254" width="58" height="26" rx="13" fill="#a78bfa" fill-opacity="0.1" stroke="#a78bfa" stroke-opacity="0.32"/>
+      <text x="393" y="271" text-anchor="middle">ILT20</text>
+    </g>
+
+    <!-- Stat chips -->
+    <g transform="translate(64 300)" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">
+      <text x="0" y="0" font-size="21" font-weight="700" fill="#22d3ee">6,293</text>
+      <text x="74" y="0" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#89a39b">matches</text>
+      <text x="158" y="0" font-size="21" font-weight="700" fill="#a3e635">1.44M</text>
+      <text x="234" y="0" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#89a39b">deliveries</text>
+      <text x="322" y="0" font-size="21" font-weight="700" fill="#f472b6">19,033</text>
+      <text x="410" y="0" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#89a39b">players</text>
+      <text x="490" y="0" font-size="21" font-weight="700" fill="#eefaf6">6</text>
+      <text x="512" y="0" font-family="'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif" font-size="12.5" fill="#89a39b">competitions</text>
+    </g>
+  </g>
+  <rect x="0.75" y="0.75" width="1278.5" height="338.5" rx="20" fill="none" stroke="#2dd4bf" stroke-opacity="0.16" stroke-width="1.5"/>
+</svg>
