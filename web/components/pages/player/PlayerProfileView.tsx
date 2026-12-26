@@ -771,7 +771,7 @@ function OverviewTab({
       <Panel
         className={styles.bentoWide}
         title="Recent form"
-        hint="Last five innings · green = win, pink = loss"
+        hint="Last five innings · gold = win, pink = loss"
       >
         {formRows.length === 0 ? (
           <EmptyState
@@ -931,7 +931,7 @@ function RecentTab({
           {battingRows.length === 0 ? (
             <EmptyState title="No recent innings" message="No batting innings in this format yet." />
           ) : (
-            <Panel title="Recent scores" hint="Green = win, pink = loss">
+            <Panel title="Recent scores" hint="Gold = win, pink = loss">
               <RecentFormChart rows={battingRows} mode="batting" />
             </Panel>
           )}
@@ -952,7 +952,7 @@ function RecentTab({
           {bowlingRows.length === 0 ? (
             <EmptyState title="No recent spells" message="No bowling spells in this format yet." />
           ) : (
-            <Panel title="Recent wickets" hint="Green = win, pink = loss">
+            <Panel title="Recent wickets" hint="Gold = win, pink = loss">
               <RecentFormChart rows={bowlingRows} mode="bowling" />
             </Panel>
           )}

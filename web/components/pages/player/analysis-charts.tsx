@@ -26,15 +26,15 @@ import {
   YAxis,
 } from "recharts";
 
-const CYAN = "#22d3ee";
-const TEAL = "#2dd4bf";
-const LIME = "#a3e635";
+const CYAN = "#5fd4ff";
+const AZURE = "#4d9fff";
+const LIME = "#facc15";
 const PINK = "#f472b6";
-const AMBER = "#fbbf24";
-const AXIS_LINE = "#2b443d";
-const TEXT2 = "#a3b5ae";
-const TEXT3 = "#879a92";
-const SURFACE = "#0c1513";
+const AMBER = "#fb923c";
+const AXIS_LINE = "#2a3f68";
+const TEXT2 = "#a9bad4";
+const TEXT3 = "#8ea2c4";
+const SURFACE = "#0a1120";
 
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
 
@@ -242,7 +242,7 @@ export function FormBarsLineChart({
               <Cell
                 key={point.index}
                 fill={resultFill(point.result)}
-                stroke={index === bestIndex ? "#f3f7f5" : undefined}
+                stroke={index === bestIndex ? "#f2f6fd" : undefined}
                 strokeWidth={index === bestIndex ? 1.5 : undefined}
               />
             ))}
@@ -280,8 +280,8 @@ export function FormRateChart({
       <AreaChart accessibilityLayer data={points} margin={{ top: 20, right: 12, bottom: 0, left: -16 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={TEAL} stopOpacity={0.3} />
-            <stop offset="100%" stopColor={TEAL} stopOpacity={0} />
+            <stop offset="0%" stopColor={AZURE} stopOpacity={0.3} />
+            <stop offset="100%" stopColor={AZURE} stopOpacity={0} />
           </linearGradient>
         </defs>
         <XAxis
@@ -319,12 +319,12 @@ export function FormRateChart({
         <Area
           type="monotone"
           dataKey="rollingRate"
-          stroke={TEAL}
+          stroke={AZURE}
           strokeWidth={2}
           fill={`url(#${gradientId})`}
           fillOpacity={1}
-          dot={points.length <= 12 ? { r: 2, fill: TEAL, stroke: TEAL } : false}
-          activeDot={{ r: 3, fill: TEAL, stroke: SURFACE }}
+          dot={points.length <= 12 ? { r: 2, fill: AZURE, stroke: AZURE } : false}
+          activeDot={{ r: 3, fill: AZURE, stroke: SURFACE }}
           connectNulls
           {...CHART_REVEAL}
           isAnimationActive={!reduced}
@@ -392,7 +392,7 @@ export function HorizontalBarsChart({
   data,
   suffix,
   valueFormat,
-  stops = ["#155e75", CYAN, LIME],
+  stops = ["#1e3a8a", CYAN, "#dbeafe"],
   labelWidth = 136,
 }: {
   data: HorizontalBarDatum[];

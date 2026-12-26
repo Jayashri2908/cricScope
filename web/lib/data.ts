@@ -8,6 +8,7 @@
  */
 
 import { query, queryOne } from "./db";
+import { PLAYER_NAME_OVERRIDES } from "./player-names";
 import {
   DISMISSAL_LABELS,
   FORMATS,
@@ -278,16 +279,26 @@ export async function searchPlayers(queryText: string): Promise<PlayerSummary[]>
   if (!q) return (await listPlayers()).slice(0, 20);
   return memo(`search:${q.toLowerCase()}`, async () => {
     const lowered = q.toLowerCase();
+    // Preferred display names differ from Cricsheet's raw names ("Virat Kohli"
+    // vs "V Kohli"), so match overrides that start with the query in JS and add
+    // their ids to the SQL. Surnames already match the raw name in SQL.
+    const aliasIds = Object.keys(PLAYER_NAME_OVERRIDES).filter((id) =>
+      PLAYER_NAME_OVERRIDES[id].toLowerCase().startsWith(lowered)
+    );
+    const aliasClause =
+      aliasIds.length > 0
+        ? ` OR d.player_id IN (${aliasIds.map(() => "?").join(", ")})`
+        : "";
     const rows = await query<{ player_id: string }>(
       `
         SELECT d.player_id, c.matches
         FROM dim_player d
         LEFT JOIN v_player_career c ON c.player_id = d.player_id
-        WHERE lower(d.name) LIKE ? OR lower(d.unique_name) LIKE ?
+        WHERE lower(d.name) LIKE ? OR lower(d.unique_name) LIKE ?${aliasClause}
         ORDER BY c.matches DESC NULLS LAST
         LIMIT 20
       `,
-      [`%${lowered}%`, `%${lowered}%`]
+      [`%${lowered}%`, `%${lowered}%`, ...aliasIds]
     );
     const ids: string[] = [];
     const seen = new Set<string>();

@@ -7,6 +7,7 @@
  * `query()`, which initializes on demand).
  */
 
+import { PLAYER_NAME_OVERRIDES, RAW_PLAYER_ALIASES } from "./player-names";
 import type { Row } from "./types";
 
 /** Parquet snapshots produced by web/scripts/export_web_data.py. */
@@ -117,6 +118,34 @@ function normalizeValue(key: string, value: unknown): unknown {
   return value;
 }
 
+/** Replace Cricsheet abbreviated player names with preferred common names. */
+function applyPreferredPlayerNames(row: Row): void {
+  for (const key of Object.keys(row)) {
+    const value = row[key];
+    if (typeof value !== "string") continue;
+
+    if (key === "player_of_match") {
+      const winnerId = row.player_of_match_id;
+      const winner =
+        typeof winnerId === "string" ? PLAYER_NAME_OVERRIDES[winnerId] : undefined;
+      row[key] = winner ?? RAW_PLAYER_ALIASES[value] ?? value;
+      continue;
+    }
+    if (key !== "name" && !key.endsWith("_name")) continue;
+
+    // Prefer the id-keyed override so duplicated raw names stay unambiguous.
+    const idKey = key === "name" ? "id" : `${key.slice(0, -5)}_id`;
+    const id = row[idKey] ?? row.player_id;
+    const override = typeof id === "string" ? PLAYER_NAME_OVERRIDES[id] : undefined;
+    if (override) {
+      row[key] = override;
+    } else {
+      const alias = RAW_PLAYER_ALIASES[value];
+      if (alias) row[key] = alias;
+    }
+  }
+}
+
 function normalizeTable(table: ArrowTableLike): Row[] {
   const keys = table.schema.fields.map((field) => field.name);
   const rows: Row[] = [];
@@ -124,6 +153,7 @@ function normalizeTable(table: ArrowTableLike): Row[] {
     const json = row.toJSON();
     const out: Row = {};
     for (const key of keys) out[key] = normalizeValue(key, json[key]);
+    applyPreferredPlayerNames(out);
     rows.push(out);
   }
   return rows;

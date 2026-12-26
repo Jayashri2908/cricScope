@@ -8,7 +8,7 @@ type PanelOwnProps = {
   actions?: ReactNode;
   /** Visual level: 1 = primary surface (default), 2 = nested surface. */
   level?: 1 | 2;
-  /** Focal cards get a subtle teal sheen + elevation for lead content. */
+  /** Focal cards get a subtle azure sheen + elevation for lead content. */
   tone?: "default" | "focal";
   /** Remove padding (for full-bleed tables/charts inside). */
   flush?: boolean;

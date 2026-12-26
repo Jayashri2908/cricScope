@@ -137,7 +137,7 @@
 
 .featureCard:hover,
 .featureCard:focus-visible {
-  border-color: rgba(45, 212, 191, 0.4);
+  border-color: rgba(77, 159, 255, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
 }
@@ -355,7 +355,7 @@
 }
 
 .leaderItem:not(:first-child) .leaderFill {
-  background: rgba(34, 211, 238, 0.55);
+  background: rgba(95, 212, 255, 0.55);
 }
 
 .leaderSkeleton {
@@ -398,7 +398,7 @@
 
 .resultCard:hover,
 .resultCard:focus-visible {
-  border-color: rgba(45, 212, 191, 0.4);
+  border-color: rgba(77, 159, 255, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
 }

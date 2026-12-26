@@ -2,7 +2,7 @@
 
 /**
  * Page-local recharts kit for the player profile (Option C dark palette,
- * value labels, lime average line, lime/pink result coloring).
+ * value labels, gold average line, gold/pink result coloring).
  */
 
 import { useReducedMotion } from "@/components/hooks";
@@ -27,16 +27,16 @@ import {
 import type { PhaseRates, RecentBatting, RecentBowling, SeasonValue } from "@/lib/types";
 import { CHART_REVEAL } from "@/lib/chart-motion";
 
-const CYAN = "#22d3ee";
-const LIME = "#a3e635";
+const CYAN = "#5fd4ff";
+const LIME = "#facc15";
 const PINK = "#f472b6";
-const AMBER = "#fbbf24";
+const AMBER = "#fb923c";
 const ROSE = "#fb7185";
 const SLATE = "#64748b";
-const GRID = "#2b443d";
-const AXIS_LINE = "#2b443d";
-const TEXT2 = "#a3b5ae";
-const TEXT3 = "#879a92";
+const GRID = "#2a3f68";
+const AXIS_LINE = "#2a3f68";
+const TEXT2 = "#a9bad4";
+const TEXT3 = "#8ea2c4";
 
 const DONUT_COLORS = [CYAN, LIME, PINK, AMBER, ROSE, SLATE];
 
@@ -47,20 +47,43 @@ function lerpHex(a: string, b: string, t: number): string {
   return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Three stop colorscale (blue, cyan, lime). */
+/** Three stop colorscale (low → mid → high stops). */
 function ramp(value: number, max: number, stops: [string, string, string]): string {
   const t = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   return t < 0.5 ? lerpHex(stops[0], stops[1], t * 2) : lerpHex(stops[1], stops[2], (t - 0.5) * 2);
 }
 
-/** Short team label for chart axes (mirrors charts.py TEAM_SHORT). */
+/** Short team label for chart axes using common cricketing abbreviations. */
 const TEAM_SHORT: Record<string, string> = {
-  Afghanistan: "AFG", Australia: "AUS", Bangladesh: "BAN", England: "ENG",
-  India: "IND", Ireland: "IRE", Namibia: "NAM", Nepal: "NEP", Netherlands: "NED",
-  "New Zealand": "NZ", Oman: "OMA", Pakistan: "PAK", Scotland: "SCO",
-  "South Africa": "SA", "Sri Lanka": "SL", "United States": "USA",
-  "United States of America": "USA", "United Arab Emirates": "UAE",
-  "Papua New Guinea": "PNG", "Hong Kong": "HK", "West Indies": "WI",
+  // Internationals
+  Afghanistan: "AFG", Australia: "AUS", Bangladesh: "BAN", Canada: "CAN",
+  England: "ENG", India: "IND", Ireland: "IRE", Kenya: "KEN", Namibia: "NAM",
+  Nepal: "NEP", Netherlands: "NED", "New Zealand": "NZ", Oman: "OMA",
+  Pakistan: "PAK", Scotland: "SCO", "South Africa": "SA", "Sri Lanka": "SL",
+  Uganda: "UGA", "United States": "USA", "United States of America": "USA",
+  "United Arab Emirates": "UAE", "Papua New Guinea": "PNG", "Hong Kong": "HK",
+  "West Indies": "WI", Zimbabwe: "ZIM",
+  // IPL
+  "Chennai Super Kings": "CSK", "Deccan Chargers": "DCH", "Delhi Capitals": "DC",
+  "Gujarat Lions": "GL", "Gujarat Titans": "GT", "Kochi Tuskers Kerala": "KTK",
+  "Kolkata Knight Riders": "KKR", "Lucknow Super Giants": "LSG",
+  "Mumbai Indians": "MI", "Punjab Kings": "PBKS", "Pune Warriors": "PWI",
+  "Rajasthan Royals": "RR", "Rising Pune Supergiant": "RPS",
+  "Royal Challengers Bengaluru": "RCB", "Sunrisers Hyderabad": "SRH",
+  // Other T20 leagues (BBL, CPL, SA20, ILT20)
+  "Abu Dhabi Knight Riders": "ADKR", "Adelaide Strikers": "STR",
+  "Antigua Hawksbills": "AH", "Antigua and Barbuda Falcons": "ABF",
+  "Barbados Royals": "BR", "Barbados Tridents": "BT", "Brisbane Heat": "HEA",
+  "Desert Vipers": "DV", "Dubai Capitals": "DBC", "Durban's Super Giants": "DSG",
+  "Gulf Giants": "GG", "Guyana Amazon Warriors": "GAW", "Hobart Hurricanes": "HUR",
+  "Jamaica Kingsmen": "JK", "Jamaica Tallawahs": "JT", "Joburg Super Kings": "JSK",
+  "MI Cape Town": "MICT", "MI Emirates": "MIE", "Melbourne Renegades": "REN",
+  "Melbourne Stars": "STA", "Paarl Royals": "PR", "Perth Scorchers": "SCO",
+  "Pretoria Capitals": "PC", "Sharjah Warriors": "SW", "Sharjah Warriorz": "SW",
+  "St Kitts and Nevis Patriots": "SKN", "St Lucia Kings": "SLK",
+  "St Lucia Stars": "SLS", "St Lucia Zouks": "SLZ",
+  "Sunrisers Eastern Cape": "SEC", "Sydney Sixers": "SIX", "Sydney Thunder": "THU",
+  "Trinbago Knight Riders": "TKR", "Trinidad & Tobago Red Steel": "TTRS",
 };
 
 export function shortTeam(name: string | null | undefined): string {
@@ -104,7 +127,7 @@ function ChartTip({
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
 
 /* ------------------------------------------------------------------ */
-/* Season bars — runs (cyan→lime ramp) or wickets (pink→cyan→lime)     */
+/* Season bars — runs (navy→sky→ice ramp) or wickets (pink→gold ramp)  */
 /* ------------------------------------------------------------------ */
 
 function SeasonBars({
@@ -175,7 +198,7 @@ function SeasonBars({
 
 export function RunsBySeasonChart({ data }: { data: SeasonValue[] }) {
   const reduced = useReducedMotion();
-  return <SeasonBars data={data} dataKey="runs" rampStops={["#155e75", CYAN, LIME]} averageLine reduced={reduced} />;
+  return <SeasonBars data={data} dataKey="runs" rampStops={["#1e3a8a", CYAN, "#dbeafe"]} averageLine reduced={reduced} />;
 }
 
 export function WicketsBySeasonChart({ data }: { data: SeasonValue[] }) {
@@ -225,7 +248,7 @@ export function PhaseBarsChart({
         />
         <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry) => (
-            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, LIME])} />
+            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, "#dbeafe"])} />
           ))}
           <LabelList
             dataKey="value"
@@ -241,7 +264,7 @@ export function PhaseBarsChart({
 }
 
 /* ------------------------------------------------------------------ */
-/* Phase radar — value vs benchmark (lime dotted)                      */
+/* Phase radar — value vs benchmark (gold dotted)                      */
 /* ------------------------------------------------------------------ */
 
 export type PhaseBenchmark = { Powerplay: number; Middle: number; Death: number };
@@ -326,7 +349,7 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
             nameKey="name"
             innerRadius="62%"
             outerRadius="88%"
-            stroke="#0c1513"
+            stroke="#0a1120"
             strokeWidth={2}
             {...CHART_REVEAL}
             isAnimationActive={!reduced}
@@ -377,7 +400,7 @@ export function DonutLegend({ slices }: { slices: DonutSlice[] }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Recent form — last 5, lime win / pink loss / cyan tie / gray NR     */
+/* Recent form — last 5, gold win / pink loss / sky tie / gray NR     */
 /* ------------------------------------------------------------------ */
 
 export type FormRow = {

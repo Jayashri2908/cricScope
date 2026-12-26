@@ -89,8 +89,8 @@
 }
 
 .scoreTeamWin {
-  border-color: rgba(163, 230, 53, 0.28);
-  background: linear-gradient(90deg, rgba(163, 230, 53, 0.06), var(--surface-2) 42%);
+  border-color: rgba(250, 204, 21, 0.28);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.06), var(--surface-2) 42%);
 }
 
 .scoreBar {
@@ -99,7 +99,7 @@
   min-height: 32px;
   border-radius: var(--radius-pill);
   background: var(--team, var(--accent));
-  box-shadow: 0 0 12px rgba(var(--team-rgb, 45, 212, 191), 0.35);
+  box-shadow: 0 0 12px rgba(var(--team-rgb, 77, 159, 255), 0.35);
 }
 
 .scoreTeamName {

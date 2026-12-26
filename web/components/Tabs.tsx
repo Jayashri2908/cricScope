@@ -12,7 +12,7 @@ export type TabsProps = {
 };
 
 /**
- * Controlled underline tabs (teal indicator, scaleX animation).
+ * Controlled underline tabs (azure indicator, scaleX animation).
  * Arrow/Home/End keyboard navigation included; pair with URL state on pages
  * that need it. The active label is announced through a polite live region.
  */

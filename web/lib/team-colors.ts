@@ -6,11 +6,11 @@
 export type TeamAccent = { color: string; rgb: string };
 
 const TEAM_PALETTE: TeamAccent[] = [
-  { color: "#22d3ee", rgb: "34, 211, 238" },
-  { color: "#a3e635", rgb: "163, 230, 53" },
+  { color: "#5fd4ff", rgb: "95, 212, 255" },
+  { color: "#facc15", rgb: "250, 204, 21" },
   { color: "#f472b6", rgb: "244, 114, 182" },
-  { color: "#fb7185", rgb: "251, 113, 133" },
-  { color: "#fbbf24", rgb: "251, 191, 36" },
+  { color: "#a78bfa", rgb: "167, 139, 250" },
+  { color: "#fb923c", rgb: "251, 146, 60" },
 ];
 
 export function teamAccent(name: string): TeamAccent {

@@ -15,7 +15,7 @@ export type StatCardProps = {
   /** Helper text under the value (e.g. "ball-by-ball records"). */
   helper?: ReactNode;
   accent?: Accent;
-  /** Lead metric gets the teal accent rail. */
+  /** Lead metric gets the azure accent rail. */
   primary?: boolean;
 };
 

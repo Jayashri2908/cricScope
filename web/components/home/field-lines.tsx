@@ -59,13 +59,13 @@ export function FieldLines() {
       ctx.lineJoin = "round";
 
       // Soft outer glow + main outer ring.
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.1)";
+      ctx.strokeStyle = "rgba(77, 159, 255, 0.1)";
       ctx.lineWidth = 9 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.58)";
+      ctx.strokeStyle = "rgba(77, 159, 255, 0.58)";
       ctx.lineWidth = 1.6 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
@@ -74,7 +74,7 @@ export function FieldLines() {
       // Dashed inner ring, counter-rotating against the slow base rotation.
       ctx.save();
       ctx.rotate(-time * 0.18);
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.36)";
+      ctx.strokeStyle = "rgba(77, 159, 255, 0.36)";
       ctx.lineWidth = 1.3 * lineScale;
       ctx.setLineDash([4 * lineScale, 9 * lineScale]);
       ctx.beginPath();
@@ -87,13 +87,13 @@ export function FieldLines() {
       const pitchHeight = radius * 0.48 * progress;
       const pitchWidth = radius * 0.17;
       if (pitchHeight > 1) {
-        ctx.fillStyle = "rgba(45, 212, 191, 0.055)";
+        ctx.fillStyle = "rgba(77, 159, 255, 0.055)";
         ctx.fillRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
-        ctx.strokeStyle = "rgba(45, 212, 191, 0.6)";
+        ctx.strokeStyle = "rgba(77, 159, 255, 0.6)";
         ctx.lineWidth = 1.5 * lineScale;
         ctx.strokeRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
 
-        ctx.strokeStyle = "rgba(45, 212, 191, 0.48)";
+        ctx.strokeStyle = "rgba(77, 159, 255, 0.48)";
         ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
         for (const side of [-0.34, 0.34]) {
@@ -106,13 +106,13 @@ export function FieldLines() {
         if (progress > 0.6) {
           const scanY = Math.sin(time * 1.15) * pitchHeight * 0.32;
           const scan = Math.min((progress - 0.6) / 0.4, 1);
-          ctx.strokeStyle = `rgba(153, 246, 228, ${0.52 * scan})`;
+          ctx.strokeStyle = `rgba(186, 230, 253, ${0.52 * scan})`;
           ctx.lineWidth = 1.4 * lineScale;
           ctx.beginPath();
           ctx.moveTo(-pitchWidth * 0.42, scanY);
           ctx.lineTo(pitchWidth * 0.42, scanY);
           ctx.stroke();
-          ctx.fillStyle = `rgba(153, 246, 228, ${0.75 * scan})`;
+          ctx.fillStyle = `rgba(186, 230, 253, ${0.75 * scan})`;
           for (const x of [-pitchWidth * 0.42, pitchWidth * 0.42]) {
             ctx.beginPath();
             ctx.arc(x, scanY, 2 * lineScale, 0, TAU);
@@ -135,7 +135,7 @@ export function FieldLines() {
           let a1 = (((head - tail * (1 - t1)) % TAU) + TAU) % TAU;
           if (a1 < a0) a1 += TAU;
           const alpha = (0.05 + 0.56 * Math.pow(t0, 2.2)) * sweep;
-          ctx.strokeStyle = `rgba(94, 234, 212, ${alpha})`;
+          ctx.strokeStyle = `rgba(124, 188, 255, ${alpha})`;
           ctx.beginPath();
           ctx.arc(0, 0, radius, a0, a1);
           ctx.stroke();
@@ -143,15 +143,15 @@ export function FieldLines() {
 
         const hx = Math.cos(head) * radius;
         const hy = Math.sin(head) * radius;
-        ctx.strokeStyle = `rgba(153, 246, 228, ${0.35 * sweep})`;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${0.35 * sweep})`;
         ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
         ctx.arc(hx, hy, 7 * lineScale, 0, TAU);
         ctx.stroke();
         ctx.save();
-        ctx.shadowColor = "rgba(45, 212, 191, 0.95)";
+        ctx.shadowColor = "rgba(77, 159, 255, 0.95)";
         ctx.shadowBlur = 14 * lineScale;
-        ctx.fillStyle = `rgba(204, 251, 241, ${sweep})`;
+        ctx.fillStyle = `rgba(224, 242, 254, ${sweep})`;
         ctx.beginPath();
         ctx.arc(hx, hy, 3.2 * lineScale, 0, TAU);
         ctx.fill();

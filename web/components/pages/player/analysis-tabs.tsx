@@ -237,7 +237,7 @@ export function FormTab({
             </Panel>
             <Panel
               title="Rolling strike rate"
-              hint="Runs per 100 balls across the last 10 innings · teal area under the curve"
+              hint="Runs per 100 balls across the last 10 innings · blue area under the curve"
             >
               {batPoints.length === 0 ? (
                 <EmptyState
@@ -273,7 +273,7 @@ export function FormTab({
             </Panel>
             <Panel
               title="Rolling economy"
-              hint="Runs per over across the last 10 spells · lower is better · teal area under the curve"
+              hint="Runs per over across the last 10 spells · lower is better · blue area under the curve"
             >
               {bowlPoints.length === 0 ? (
                 <EmptyState
@@ -296,7 +296,7 @@ export function FormTab({
 /* ------------------------------------------------------------------ */
 
 const PINK_BAR = "#f472b6";
-const LIME_BAR = "#a3e635";
+const LIME_BAR = "#facc15";
 
 function venueSubtitle(city: string | null): string | undefined {
   return city && city.trim() !== "" ? city : undefined;

@@ -21,10 +21,10 @@ import type { PlayerSplit } from "@/lib/types";
 import { toFloat } from "@/lib/data";
 import { CHART_REVEAL } from "@/lib/chart-motion";
 
-const SERIES_COLORS = ["#22d3ee", "#a3e635", "#f472b6"];
-const GRID = "#2b443d";
-const TEXT2 = "#a3b5ae";
-const TEXT3 = "#879a92";
+const SERIES_COLORS = ["#5fd4ff", "#facc15", "#f472b6"];
+const GRID = "#2a3f68";
+const TEXT2 = "#a9bad4";
+const TEXT3 = "#8ea2c4";
 
 export const COMPARE_CATEGORIES = [
   "Runs",

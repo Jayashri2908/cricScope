@@ -19,9 +19,9 @@
   width: 72px;
   height: 72px;
   border-radius: 16px;
-  border: 1px solid rgba(var(--team-rgb, 45, 212, 191), 0.38);
+  border: 1px solid rgba(var(--team-rgb, 77, 159, 255), 0.38);
   background:
-    linear-gradient(160deg, rgba(var(--team-rgb, 45, 212, 191), 0.18), transparent 68%),
+    linear-gradient(160deg, rgba(var(--team-rgb, 77, 159, 255), 0.18), transparent 68%),
     var(--surface-2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   font-family: var(--font-mono);

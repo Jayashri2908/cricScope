@@ -1,50 +1,52 @@
 /* =====================================================================
-   CricScope design system — "Option C.2 · Deep Field", rebuilt flat.
-   Canvas: warm green-black. Surfaces: #0c1513 → #1e322d. Brand: teal;
-   cyan / lime / pink / amber stay reserved for data meaning.
+   CricScope design system — "Option C.2 · Blue Hour", rebuilt flat.
+   Canvas: midnight navy. Surfaces: #0a1120 → #1c2d52. Brand: azure;
+   cyan / gold / pink / rose / orange stay reserved for data meaning.
    Type: Geist (+ Geist Mono for data). Weights capped at semibold (600).
    Conventions documented in web/components/README.md.
    ===================================================================== */
 
 :root {
-  /* Deep Field surfaces — flat, green-tinted, never gradients */
-  --bg-0: #050a09;
-  --surface-1: #0c1513;
-  --surface-2: #111d1a;
-  --surface-3: #172622;
-  --surface-4: #1e322d;
-  --line: #1e302b;
-  --line-strong: #2b443d;
-  --line-hover: #3a5a52;
+  /* Midnight navy surfaces — flat, cool blue-tinted, never gradients */
+  --bg-0: #04070f;
+  --surface-1: #0a1120;
+  --surface-2: #0f1930;
+  --surface-3: #15223f;
+  --surface-4: #1c2d52;
+  --line: #1a2947;
+  --line-strong: #2a3f68;
+  --line-hover: #3c5788;
 
   /* Text */
-  --text-1: #f3f7f5;
-  --text-2: #a3b5ae;
-  --text-3: #879a92;
+  --text-1: #f2f6fd;
+  --text-2: #a9bad4;
+  --text-3: #8ea2c4;
 
-  /* Brand accent — teal for interactive chrome and focus */
-  --accent: #2dd4bf;
-  --accent-ink: #042622;
-  --accent-dim: rgba(45, 212, 191, 0.14);
-  --accent-hover: #5eead4;
+  /* Brand accent — azure for interactive chrome and focus */
+  --accent: #4d9fff;
+  --accent-ink: #04122b;
+  --accent-dim: rgba(77, 159, 255, 0.15);
+  --accent-hover: #7cbcff;
 
-  /* Data accents (Option C heritage) — meanings preserved */
-  --cyan: #22d3ee;
-  --cyan-ink: #04252c;
-  --cyan-dim: rgba(34, 211, 238, 0.14);
-  --lime: #a3e635;
-  --lime-ink: #17250a;
-  --lime-dim: rgba(163, 230, 53, 0.14);
+  /* Data accents (Option C heritage) — meanings preserved:
+     cyan = tie / info · lime (gold) = win / positive · pink + rose = loss ·
+     amber (orange) = mid / caution */
+  --cyan: #5fd4ff;
+  --cyan-ink: #03202e;
+  --cyan-dim: rgba(95, 212, 255, 0.14);
+  --lime: #facc15;
+  --lime-ink: #211a02;
+  --lime-dim: rgba(250, 204, 21, 0.14);
   --pink: #f472b6;
   --pink-dim: rgba(244, 114, 182, 0.14);
   --rose: #fb7185;
   --rose-dim: rgba(251, 113, 133, 0.14);
-  --amber: #fbbf24;
-  --amber-dim: rgba(251, 191, 36, 0.13);
+  --amber: #fb923c;
+  --amber-dim: rgba(251, 146, 60, 0.14);
 
   /* Ambient field glow (decorative backdrop only) */
-  --field-glow-1: #0f3b34;
-  --field-glow-2: #0a2d2b;
+  --field-glow-1: #103a6b;
+  --field-glow-2: #0b2a55;
 
   /* Radii + elevation */
   --radius-panel: 16px;
@@ -155,7 +157,7 @@ table {
   border-radius: 4px;
 }
 
-/* Decorative Deep Field glow — fixed behind content, never animated. */
+/* Decorative Blue Hour glow — fixed behind content, never animated. */
 .field-backdrop {
   position: fixed;
   inset: 0;
@@ -163,9 +165,9 @@ table {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 65% 46% at 50% -12%, rgba(15, 59, 52, 0.92), transparent 72%),
-    radial-gradient(ellipse 42% 36% at 88% 8%, rgba(10, 45, 43, 0.6), transparent 70%),
-    linear-gradient(180deg, rgba(45, 212, 191, 0.035), transparent 42%);
+    radial-gradient(ellipse 65% 46% at 50% -12%, rgba(16, 58, 107, 0.92), transparent 72%),
+    radial-gradient(ellipse 42% 36% at 88% 8%, rgba(11, 42, 85, 0.6), transparent 70%),
+    linear-gradient(180deg, rgba(77, 159, 255, 0.04), transparent 42%);
 }
 
 @media print {
@@ -236,7 +238,7 @@ table {
 
 /* Heading text gradient — brand sheen only */
 .grad-text {
-  background: linear-gradient(180deg, #ffffff 0%, #b6c9c2 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #b9c8e8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -331,12 +333,12 @@ table {
   overflow: hidden;
 }
 
-/* Lead card in a bento/hero composition — subtle teal sheen only. */
+/* Lead card in a bento/hero composition — subtle azure sheen only. */
 .panel-focal {
   background:
-    radial-gradient(120% 100% at 0% 0%, rgba(45, 212, 191, 0.1), transparent 44%),
+    radial-gradient(120% 100% at 0% 0%, rgba(77, 159, 255, 0.1), transparent 44%),
     var(--surface-1);
-  border-color: rgba(45, 212, 191, 0.26);
+  border-color: rgba(77, 159, 255, 0.26);
   box-shadow: var(--elev-1), var(--elev-focal);
 }
 
@@ -346,7 +348,7 @@ table {
 }
 
 .panel-interactive:hover {
-  border-color: rgba(45, 212, 191, 0.34);
+  border-color: rgba(77, 159, 255, 0.34);
   background: var(--surface-2);
   transform: translateY(-2px);
 }
@@ -432,11 +434,11 @@ table {
   border: 1px solid transparent;
 }
 
-.badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(34, 211, 238, 0.25); }
-.badge-lime { background: var(--lime-dim); color: var(--lime); border-color: rgba(163, 230, 53, 0.25); }
+.badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(95, 212, 255, 0.25); }
+.badge-lime { background: var(--lime-dim); color: var(--lime); border-color: rgba(250, 204, 21, 0.25); }
 .badge-pink { background: var(--pink-dim); color: var(--pink); border-color: rgba(244, 114, 182, 0.25); }
 .badge-rose { background: var(--rose-dim); color: var(--rose); border-color: rgba(251, 113, 133, 0.25); }
-.badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 191, 36, 0.25); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 146, 60, 0.25); }
 .badge-neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--line-strong); }
 
 .result-chip {
@@ -466,7 +468,7 @@ table {
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(45, 212, 191, 0.24);
+  border: 1px solid rgba(77, 159, 255, 0.24);
   background: var(--accent-dim);
   padding: 6px 12px;
   color: var(--text-1);
@@ -537,7 +539,7 @@ table {
 .select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22);
+  box-shadow: 0 0 0 3px rgba(77, 159, 255, 0.22);
 }
 
 .input::placeholder {
@@ -547,7 +549,7 @@ table {
 .select {
   appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23a3b5ae'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23a9bad4'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   cursor: pointer;
@@ -565,7 +567,7 @@ table {
 }
 
 /* ------------------------------------------------------------------ */
-/* Tabs — teal underline, scaleX transition                            */
+/* Tabs — azure underline, scaleX transition                           */
 /* ------------------------------------------------------------------ */
 
 .tabs {
@@ -652,7 +654,7 @@ table {
 .seg-btn-active {
   background: var(--accent-dim);
   color: var(--text-1);
-  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(77, 159, 255, 0.28);
 }
 
 /* ------------------------------------------------------------------ */
@@ -756,7 +758,7 @@ table {
 
 a.feature-tile:hover,
 .feature-tile-link:hover .feature-tile {
-  border-color: rgba(45, 212, 191, 0.4);
+  border-color: rgba(77, 159, 255, 0.4);
   transform: translateY(-2px);
 }
 
@@ -768,7 +770,7 @@ a.feature-tile:hover,
   height: 40px;
   border-radius: 10px;
   background: var(--accent-dim);
-  border: 1px solid rgba(45, 212, 191, 0.24);
+  border: 1px solid rgba(77, 159, 255, 0.24);
   color: var(--accent);
   margin-bottom: 16px;
 }
@@ -937,8 +939,8 @@ a.feature-tile:hover,
   height: var(--nav-h);
   padding: 0 8px 0 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(45, 212, 191, 0.14);
-  background: rgba(12, 21, 19, 0.78);
+  border: 1px solid rgba(77, 159, 255, 0.14);
+  background: rgba(10, 17, 32, 0.78);
   box-shadow: var(--elev-1);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -1034,7 +1036,7 @@ a.feature-tile:hover,
 }
 
 .nav-search-btn:hover {
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: rgba(77, 159, 255, 0.45);
   background: var(--surface-2);
   color: var(--accent-hover);
 }
@@ -1056,7 +1058,7 @@ a.feature-tile:hover,
   justify-content: center;
   align-items: flex-start;
   padding: 76px 16px 16px;
-  background: rgba(2, 7, 6, 0.72);
+  background: rgba(2, 5, 12, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
@@ -1176,12 +1178,12 @@ a.feature-tile:hover,
 .palette-option:hover,
 .palette-option-active {
   background: var(--surface-2);
-  border-color: rgba(45, 212, 191, 0.22);
+  border-color: rgba(77, 159, 255, 0.22);
 }
 
 .palette-option-active {
   background:
-    linear-gradient(90deg, rgba(45, 212, 191, 0.1), transparent 62%),
+    linear-gradient(90deg, rgba(77, 159, 255, 0.1), transparent 62%),
     var(--surface-2);
 }
 
@@ -1263,7 +1265,7 @@ a.feature-tile:hover,
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(5, 10, 9, 0.96);
+  background: rgba(4, 7, 15, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: 96px 24px 40px;
@@ -1450,10 +1452,10 @@ a.feature-tile:hover,
 /* Accent rail on the primary stat only (opt-in via KpiGrid primary). */
 .kpi-primary {
   background:
-    linear-gradient(90deg, rgba(45, 212, 191, 0.09), transparent 34%),
+    linear-gradient(90deg, rgba(77, 159, 255, 0.09), transparent 34%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 72%),
     var(--surface-1);
-  border-color: rgba(45, 212, 191, 0.24);
+  border-color: rgba(77, 159, 255, 0.24);
 }
 
 .kpi-primary::before {
@@ -1509,7 +1511,7 @@ a.feature-tile:hover,
 
 .quick-link:hover {
   color: var(--text-1);
-  border-color: rgba(45, 212, 191, 0.4);
+  border-color: rgba(77, 159, 255, 0.4);
 }
 
 .quick-link:active {
