@@ -31,10 +31,10 @@ const AZURE = "#4d9fff";
 const LIME = "#facc15";
 const PINK = "#f472b6";
 const AMBER = "#fb923c";
-const AXIS_LINE = "#2a3f68";
-const TEXT2 = "#a9bad4";
-const TEXT3 = "#8ea2c4";
-const SURFACE = "#0a1120";
+const AXIS_LINE = "#38465f";
+const TEXT2 = "#aab6ca";
+const TEXT3 = "#8f9db3";
+const SURFACE = "#0d1017";
 
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
 
@@ -242,7 +242,7 @@ export function FormBarsLineChart({
               <Cell
                 key={point.index}
                 fill={resultFill(point.result)}
-                stroke={index === bestIndex ? "#f2f6fd" : undefined}
+                stroke={index === bestIndex ? "#f4f7fc" : undefined}
                 strokeWidth={index === bestIndex ? 1.5 : undefined}
               />
             ))}
@@ -392,7 +392,7 @@ export function HorizontalBarsChart({
   data,
   suffix,
   valueFormat,
-  stops = ["#1e3a8a", CYAN, "#dbeafe"],
+  stops = ["#1f6bff", CYAN, "#e0f2fe"],
   labelWidth = 136,
 }: {
   data: HorizontalBarDatum[];

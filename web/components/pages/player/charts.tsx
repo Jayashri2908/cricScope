@@ -33,10 +33,10 @@ const PINK = "#f472b6";
 const AMBER = "#fb923c";
 const ROSE = "#fb7185";
 const SLATE = "#64748b";
-const GRID = "#2a3f68";
-const AXIS_LINE = "#2a3f68";
-const TEXT2 = "#a9bad4";
-const TEXT3 = "#8ea2c4";
+const GRID = "#38465f";
+const AXIS_LINE = "#38465f";
+const TEXT2 = "#aab6ca";
+const TEXT3 = "#8f9db3";
 
 const DONUT_COLORS = [CYAN, LIME, PINK, AMBER, ROSE, SLATE];
 
@@ -198,7 +198,7 @@ function SeasonBars({
 
 export function RunsBySeasonChart({ data }: { data: SeasonValue[] }) {
   const reduced = useReducedMotion();
-  return <SeasonBars data={data} dataKey="runs" rampStops={["#1e3a8a", CYAN, "#dbeafe"]} averageLine reduced={reduced} />;
+  return <SeasonBars data={data} dataKey="runs" rampStops={["#1f6bff", CYAN, "#e0f2fe"]} averageLine reduced={reduced} />;
 }
 
 export function WicketsBySeasonChart({ data }: { data: SeasonValue[] }) {
@@ -248,7 +248,7 @@ export function PhaseBarsChart({
         />
         <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry) => (
-            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, "#dbeafe"])} />
+            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, "#e0f2fe"])} />
           ))}
           <LabelList
             dataKey="value"
@@ -349,7 +349,7 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
             nameKey="name"
             innerRadius="62%"
             outerRadius="88%"
-            stroke="#0a1120"
+            stroke="#0d1017"
             strokeWidth={2}
             {...CHART_REVEAL}
             isAnimationActive={!reduced}

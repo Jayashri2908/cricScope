@@ -99,7 +99,7 @@
   min-height: 32px;
   border-radius: var(--radius-pill);
   background: var(--team, var(--accent));
-  box-shadow: 0 0 12px rgba(var(--team-rgb, 77, 159, 255), 0.35);
+  box-shadow: 0 0 12px rgba(var(--team-rgb, 59, 130, 246), 0.35);
 }
 
 .scoreTeamName {

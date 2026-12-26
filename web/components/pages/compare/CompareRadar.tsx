@@ -22,9 +22,9 @@ import { toFloat } from "@/lib/data";
 import { CHART_REVEAL } from "@/lib/chart-motion";
 
 const SERIES_COLORS = ["#5fd4ff", "#facc15", "#f472b6"];
-const GRID = "#2a3f68";
-const TEXT2 = "#a9bad4";
-const TEXT3 = "#8ea2c4";
+const GRID = "#38465f";
+const TEXT2 = "#aab6ca";
+const TEXT3 = "#8f9db3";
 
 export const COMPARE_CATEGORIES = [
   "Runs",

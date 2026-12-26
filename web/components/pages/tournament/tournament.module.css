@@ -126,7 +126,7 @@
 }
 
 .timelineCard:hover {
-  border-color: rgba(77, 159, 255, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
 }

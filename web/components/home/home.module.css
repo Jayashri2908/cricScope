@@ -137,7 +137,7 @@
 
 .featureCard:hover,
 .featureCard:focus-visible {
-  border-color: rgba(77, 159, 255, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
 }
@@ -333,7 +333,7 @@
 }
 
 .leaderItem:first-child .leaderValue {
-  color: var(--cyan);
+  color: var(--lime);
 }
 
 .leaderTrack {
@@ -350,12 +350,12 @@
   width: 100%;
   border-radius: 2px;
   transform-origin: left;
-  background: var(--cyan);
+  background: var(--lime);
   animation: leader-grow 620ms var(--ease) both;
 }
 
 .leaderItem:not(:first-child) .leaderFill {
-  background: rgba(95, 212, 255, 0.55);
+  background: rgba(250, 204, 21, 0.42);
 }
 
 .leaderSkeleton {
@@ -398,7 +398,7 @@
 
 .resultCard:hover,
 .resultCard:focus-visible {
-  border-color: rgba(77, 159, 255, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
 }

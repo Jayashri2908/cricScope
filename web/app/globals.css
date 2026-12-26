@@ -1,34 +1,42 @@
 /* =====================================================================
-   CricScope design system — "Option C.2 · Blue Hour", rebuilt flat.
-   Canvas: midnight navy. Surfaces: #0a1120 → #1c2d52. Brand: azure;
-   cyan / gold / pink / rose / orange stay reserved for data meaning.
-   Type: Geist (+ Geist Mono for data). Weights capped at semibold (600).
+   CricScope design system — "India Blue", rebuilt flat.
+   Canvas: near-black ink. Surfaces: neutral charcoal #0d1017 → #222b3d.
+   Brand: royal jersey blue for fills; azure for text/icons on dark.
+   Saffron is the warm accent; cyan / gold / pink / rose / orange stay
+   reserved for data meaning. Type: Geist (+ Geist Mono for data).
    Conventions documented in web/components/README.md.
    ===================================================================== */
 
 :root {
-  /* Midnight navy surfaces — flat, cool blue-tinted, never gradients */
-  --bg-0: #04070f;
-  --surface-1: #0a1120;
-  --surface-2: #0f1930;
-  --surface-3: #15223f;
-  --surface-4: #1c2d52;
-  --line: #1a2947;
-  --line-strong: #2a3f68;
-  --line-hover: #3c5788;
+  /* Neutral ink surfaces — flat, faint cool undertone, never gradients */
+  --bg-0: #07090e;
+  --surface-1: #0d1017;
+  --surface-2: #131822;
+  --surface-3: #1a2130;
+  --surface-4: #222b3d;
+  --line: #273144;
+  --line-strong: #38465f;
+  --line-hover: #4c5d7d;
 
   /* Text */
-  --text-1: #f2f6fd;
-  --text-2: #a9bad4;
-  --text-3: #8ea2c4;
+  --text-1: #f4f7fc;
+  --text-2: #aab6ca;
+  --text-3: #8f9db3;
 
-  /* Brand accent — azure for interactive chrome and focus */
+  /* Brand accent — azure for text/icons; royal jersey blue for solid fills */
   --accent: #4d9fff;
+  --accent-hover: #7fb6ff;
+  --accent-dim: rgba(31, 107, 255, 0.16);
   --accent-ink: #04122b;
-  --accent-dim: rgba(77, 159, 255, 0.15);
-  --accent-hover: #7cbcff;
+  --accent-fill: #1f6bff;
+  --accent-fill-hover: #1a5fe6;
+  --accent-fill-ink: #ffffff;
 
-  /* Data accents (Option C heritage) — meanings preserved:
+  /* Warm secondary — India saffron, used sparingly for live/highlight moments */
+  --saffron: #ff9933;
+  --saffron-dim: rgba(255, 153, 51, 0.15);
+
+  /* Data accents — meanings preserved:
      cyan = tie / info · lime (gold) = win / positive · pink + rose = loss ·
      amber (orange) = mid / caution */
   --cyan: #5fd4ff;
@@ -45,8 +53,8 @@
   --amber-dim: rgba(251, 146, 60, 0.14);
 
   /* Ambient field glow (decorative backdrop only) */
-  --field-glow-1: #103a6b;
-  --field-glow-2: #0b2a55;
+  --field-glow-1: #1f6bff;
+  --field-glow-2: #ff9933;
 
   /* Radii + elevation */
   --radius-panel: 16px;
@@ -147,8 +155,8 @@ table {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
 }
 
 :focus-visible {
@@ -157,7 +165,7 @@ table {
   border-radius: 4px;
 }
 
-/* Decorative Blue Hour glow — fixed behind content, never animated. */
+/* Decorative India Blue glow — fixed behind content, never animated. */
 .field-backdrop {
   position: fixed;
   inset: 0;
@@ -165,9 +173,9 @@ table {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 65% 46% at 50% -12%, rgba(16, 58, 107, 0.92), transparent 72%),
-    radial-gradient(ellipse 42% 36% at 88% 8%, rgba(11, 42, 85, 0.6), transparent 70%),
-    linear-gradient(180deg, rgba(77, 159, 255, 0.04), transparent 42%);
+    radial-gradient(ellipse 55% 38% at 50% -10%, rgba(31, 107, 255, 0.3), transparent 70%),
+    radial-gradient(32% 26% at 88% 3%, rgba(255, 153, 51, 0.09), transparent 72%),
+    linear-gradient(180deg, rgba(31, 107, 255, 0.035), transparent 38%);
 }
 
 @media print {
@@ -238,7 +246,7 @@ table {
 
 /* Heading text gradient — brand sheen only */
 .grad-text {
-  background: linear-gradient(180deg, #ffffff 0%, #b9c8e8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #d3deee 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -336,9 +344,9 @@ table {
 /* Lead card in a bento/hero composition — subtle azure sheen only. */
 .panel-focal {
   background:
-    radial-gradient(120% 100% at 0% 0%, rgba(77, 159, 255, 0.1), transparent 44%),
+    radial-gradient(120% 100% at 0% 0%, rgba(59, 130, 246, 0.1), transparent 44%),
     var(--surface-1);
-  border-color: rgba(77, 159, 255, 0.26);
+  border-color: rgba(59, 130, 246, 0.26);
   box-shadow: var(--elev-1), var(--elev-focal);
 }
 
@@ -348,7 +356,7 @@ table {
 }
 
 .panel-interactive:hover {
-  border-color: rgba(77, 159, 255, 0.34);
+  border-color: rgba(59, 130, 246, 0.34);
   background: var(--surface-2);
   transform: translateY(-2px);
 }
@@ -375,12 +383,14 @@ table {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .btn-primary:hover {
-  background: var(--accent-hover);
+  background: var(--accent-fill-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(31, 107, 255, 0.3);
 }
 
 .btn-secondary {
@@ -468,7 +478,7 @@ table {
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(77, 159, 255, 0.24);
+  border: 1px solid rgba(59, 130, 246, 0.24);
   background: var(--accent-dim);
   padding: 6px 12px;
   color: var(--text-1);
@@ -483,7 +493,7 @@ table {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--lime);
+  background: var(--saffron);
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
@@ -539,7 +549,7 @@ table {
 .select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(77, 159, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
 }
 
 .input::placeholder {
@@ -549,7 +559,7 @@ table {
 .select {
   appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23a9bad4'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23aab6ca'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   cursor: pointer;
@@ -605,7 +615,7 @@ table {
   right: 12px;
   bottom: -1px;
   height: 2px;
-  background: var(--accent);
+  background: var(--accent-fill);
   border-radius: 2px;
   transform: scaleX(0);
   transform-origin: left;
@@ -654,7 +664,7 @@ table {
 .seg-btn-active {
   background: var(--accent-dim);
   color: var(--text-1);
-  box-shadow: inset 0 0 0 1px rgba(77, 159, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.28);
 }
 
 /* ------------------------------------------------------------------ */
@@ -758,7 +768,7 @@ table {
 
 a.feature-tile:hover,
 .feature-tile-link:hover .feature-tile {
-  border-color: rgba(77, 159, 255, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
   transform: translateY(-2px);
 }
 
@@ -770,7 +780,7 @@ a.feature-tile:hover,
   height: 40px;
   border-radius: 10px;
   background: var(--accent-dim);
-  border: 1px solid rgba(77, 159, 255, 0.24);
+  border: 1px solid rgba(59, 130, 246, 0.24);
   color: var(--accent);
   margin-bottom: 16px;
 }
@@ -939,8 +949,8 @@ a.feature-tile:hover,
   height: var(--nav-h);
   padding: 0 8px 0 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(77, 159, 255, 0.14);
-  background: rgba(10, 17, 32, 0.78);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  background: rgba(13, 16, 23, 0.82);
   box-shadow: var(--elev-1);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -953,8 +963,8 @@ a.feature-tile:hover,
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1036,7 +1046,7 @@ a.feature-tile:hover,
 }
 
 .nav-search-btn:hover {
-  border-color: rgba(77, 159, 255, 0.45);
+  border-color: rgba(59, 130, 246, 0.45);
   background: var(--surface-2);
   color: var(--accent-hover);
 }
@@ -1058,7 +1068,7 @@ a.feature-tile:hover,
   justify-content: center;
   align-items: flex-start;
   padding: 76px 16px 16px;
-  background: rgba(2, 5, 12, 0.72);
+  background: rgba(3, 4, 8, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
@@ -1178,12 +1188,12 @@ a.feature-tile:hover,
 .palette-option:hover,
 .palette-option-active {
   background: var(--surface-2);
-  border-color: rgba(77, 159, 255, 0.22);
+  border-color: rgba(59, 130, 246, 0.22);
 }
 
 .palette-option-active {
   background:
-    linear-gradient(90deg, rgba(77, 159, 255, 0.1), transparent 62%),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.1), transparent 62%),
     var(--surface-2);
 }
 
@@ -1265,7 +1275,7 @@ a.feature-tile:hover,
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(4, 7, 15, 0.96);
+  background: rgba(7, 9, 14, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: 96px 24px 40px;
@@ -1378,8 +1388,8 @@ a.feature-tile:hover,
   top: -48px;
   left: 16px;
   z-index: 100;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 14px;
@@ -1452,10 +1462,10 @@ a.feature-tile:hover,
 /* Accent rail on the primary stat only (opt-in via KpiGrid primary). */
 .kpi-primary {
   background:
-    linear-gradient(90deg, rgba(77, 159, 255, 0.09), transparent 34%),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.09), transparent 34%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 72%),
     var(--surface-1);
-  border-color: rgba(77, 159, 255, 0.24);
+  border-color: rgba(59, 130, 246, 0.24);
 }
 
 .kpi-primary::before {
@@ -1466,7 +1476,7 @@ a.feature-tile:hover,
   bottom: 12px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 
 .kpi-value {
@@ -1511,7 +1521,7 @@ a.feature-tile:hover,
 
 .quick-link:hover {
   color: var(--text-1);
-  border-color: rgba(77, 159, 255, 0.4);
+  border-color: rgba(59, 130, 246, 0.4);
 }
 
 .quick-link:active {
