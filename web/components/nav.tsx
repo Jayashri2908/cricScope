@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { GlobalSearch } from "./GlobalSearch";
 import { GITHUB_URL, NAV_LINKS, isActivePath } from "./nav-links";
+import { ThemeToggle } from "./theme";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
@@ -123,6 +124,7 @@ export function Nav() {
 
         <div className="nav-actions">
           <GlobalSearch onOpen={closeMenu} />
+          <ThemeToggle />
           <div className="nav-meta">
             <a className="quick-link" href={GITHUB_URL} target="_blank" rel="noreferrer">
               <GithubLogo size={14} weight="bold" aria-hidden />

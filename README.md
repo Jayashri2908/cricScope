@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="https://cricscope.vercel.app"><img src="https://img.shields.io/badge/LIVE_DEMO-cricscope.vercel.app-2dd4bf?style=flat-square&labelColor=0b1a17" alt="Live demo"></a>
-  <img src="https://img.shields.io/badge/Next.js-16-0b1a17?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React-19-0b1a17?style=flat-square&logo=react&logoColor=61dafb" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5.9-0b1a17?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript">
-  <img src="https://img.shields.io/badge/DuckDB-WASM-a3e635?style=flat-square&labelColor=0b1a17&logo=duckdb&logoColor=fff000" alt="DuckDB-WASM">
-  <img src="https://img.shields.io/badge/Python-3.13-0b1a17?style=flat-square&logo=python&logoColor=ffd43b" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/Deploy-Vercel-0b1a17?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
+  <a href="https://cricscope.vercel.app"><img src="https://img.shields.io/badge/LIVE_DEMO-cricscope.vercel.app-1f6bff?style=flat-square&labelColor=0d1017" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-0d1017?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-0d1017?style=flat-square&logo=react&logoColor=61dafb" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-0d1017?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript">
+  <img src="https://img.shields.io/badge/DuckDB-WASM-facc15?style=flat-square&labelColor=0d1017&logo=duckdb&logoColor=fff000" alt="DuckDB-WASM">
+  <img src="https://img.shields.io/badge/Python-3.13-0d1017?style=flat-square&logo=python&logoColor=ffd43b" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-0d1017?style=flat-square&logo=vercel&logoColor=white" alt="Vercel">
 </p>
 
 <p align="center">
@@ -85,17 +85,18 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 - ⚡ **Zero-server analytics** — DuckDB-WASM boots locally and queries Parquet snapshots in the browser.
 - 🔁 **Regulation by default** — career views exclude Super Overs; flip the toggle (or use the `*_with_super_over` views) to include them.
 - 🎯 **Context-aware profiles** — rolling form curves, venue splits and batter-vs-bowler matchups on every player.
-- 📊 **Power BI companion** — a versioned PBIP report and semantic model built from the same DuckDB marts.
+- 📊 **Power BI companion** - a versioned PBIP report and semantic model built from the same DuckDB marts.
+- **Two appearances** - **India Blue v2** (default dark) and **Warm Paper** (light) share one royal-blue brand; flip themes with the sun / moon button in the nav, remembered per browser.
 
 ---
 
 ## 📊 Coverage at a glance
 
 <p align="center">
-  <img src="https://img.shields.io/badge/6,293-matches-22d3ee?style=for-the-badge&labelColor=0b1a17" alt="6,293 matches">
-  <img src="https://img.shields.io/badge/1.44M-deliveries-a3e635?style=for-the-badge&labelColor=0b1a17" alt="1.44M deliveries">
-  <img src="https://img.shields.io/badge/19,033-players-f472b6?style=for-the-badge&labelColor=0b1a17" alt="19,033 players">
-  <img src="https://img.shields.io/badge/6-competitions-eefaf6?style=for-the-badge&labelColor=0b1a17" alt="6 competitions">
+  <img src="https://img.shields.io/badge/6,293-matches-5fd4ff?style=for-the-badge&labelColor=0d1017" alt="6,293 matches">
+  <img src="https://img.shields.io/badge/1.44M-deliveries-facc15?style=for-the-badge&labelColor=0d1017" alt="1.44M deliveries">
+  <img src="https://img.shields.io/badge/19,033-players-f472b6?style=for-the-badge&labelColor=0d1017" alt="19,033 players">
+  <img src="https://img.shields.io/badge/6-competitions-f4f7fc?style=for-the-badge&labelColor=0d1017" alt="6 competitions">
 </p>
 
 | Snapshot metric | Value |
@@ -136,9 +137,9 @@ flowchart LR
     H --> I["DuckDB-WASM<br/>in the browser"]
     G --> J["Power BI companion<br/>PBIP report"]
 
-    classDef source fill:#0b1a17,stroke:#2dd4bf,color:#eefaf6;
-    classDef store fill:#0b1a17,stroke:#a3e635,color:#eefaf6;
-    classDef consumer fill:#0b1a17,stroke:#22d3ee,color:#eefaf6;
+    classDef source fill:#0d1017,stroke:#4d9fff,color:#f4f7fc;
+    classDef store fill:#0d1017,stroke:#facc15,color:#f4f7fc;
+    classDef consumer fill:#0d1017,stroke:#5fd4ff,color:#f4f7fc;
     class A source;
     class F,G,H store;
     class I,J consumer;
@@ -322,7 +323,7 @@ No database secrets or tokens are needed on Vercel. See [`docs/deployment.md`](d
 
 ## 🎨 Design direction
 
-**Option C — Modern Sports Analytics:** a dark canvas with glass surfaces, cyan/lime accents, Geist type with Geist Mono numerals, phase radar and percentile visuals. The same language carries into the Power BI companion.
+**India Blue v2 (default dark)** pairs a near-black ink canvas and neutral charcoal surfaces with royal jersey blue for fills, azure for text and icons, saffron warmth and gold for wins. A **Warm Paper** light theme swaps in an alabaster canvas, espresso ink and deeper data inks tuned for contrast on paper - same brand, one toggle away. Geist type with Geist Mono numerals, phase radar and percentile visuals carry into the Power BI companion, whose `CricScopeDark` theme matches the web app.
 
 Accessibility and motion are part of the build: WCAG AA text tokens, keyboard-accessible Recharts layers, a focus-trapped mobile nav dialog, polite live-region skeletons, and `prefers-reduced-motion` collapse across CSS and charts. The home hero's Field Lines visual is a dependency-free Canvas 2D layer that draws once under reduced motion and pauses when offscreen.
 

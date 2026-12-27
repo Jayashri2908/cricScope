@@ -7,7 +7,9 @@
 
 import { useId } from "react";
 import { useReducedMotion } from "@/components/hooks";
+import { useTheme } from "@/components/theme";
 import styles from "@/components/pages/player/player.module.css";
+import { CHART_PALETTES } from "@/lib/chart-palette";
 import type { FormBattingInnings, FormBowlingSpell } from "@/lib/types";
 import { CHART_REVEAL } from "@/lib/chart-motion";
 import {
@@ -26,15 +28,15 @@ import {
   YAxis,
 } from "recharts";
 
-const CYAN = "#5fd4ff";
-const AZURE = "#4d9fff";
-const LIME = "#facc15";
-const PINK = "#f472b6";
-const AMBER = "#fb923c";
-const AXIS_LINE = "#38465f";
-const TEXT2 = "#aab6ca";
-const TEXT3 = "#8f9db3";
-const SURFACE = "#0d1017";
+const CYAN = "var(--cyan)";
+const AZURE = "var(--accent)";
+const LIME = "var(--lime)";
+const PINK = "var(--pink)";
+const AMBER = "var(--amber)";
+const AXIS_LINE = "var(--chart-axis)";
+const TEXT2 = "var(--text-2)";
+const TEXT3 = "var(--text-3)";
+const SURFACE = "var(--surface-1)";
 
 const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
 
@@ -235,14 +237,14 @@ export function FormBarsLineChart({
           />
           <Tooltip
             content={<CurveTip mode={mode} kind="volume" />}
-            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "var(--chart-cursor-fill)" }}
           />
           <Bar dataKey="value" radius={[2, 2, 0, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
             {points.map((point, index) => (
               <Cell
                 key={point.index}
                 fill={resultFill(point.result)}
-                stroke={index === bestIndex ? "#f4f7fc" : undefined}
+                stroke={index === bestIndex ? "var(--text-1)" : undefined}
                 strokeWidth={index === bestIndex ? 1.5 : undefined}
               />
             ))}
@@ -301,7 +303,7 @@ export function FormRateChart({
         />
         <Tooltip
           content={<CurveTip mode={mode} kind="rate" />}
-          cursor={{ stroke: "rgba(255,255,255,0.12)" }}
+          cursor={{ stroke: "var(--chart-cursor-stroke)" }}
         />
         {baseline > 0 ? (
           <ReferenceLine
@@ -392,16 +394,19 @@ export function HorizontalBarsChart({
   data,
   suffix,
   valueFormat,
-  stops = ["#1f6bff", CYAN, "#e0f2fe"],
+  rampKind = "runs",
   labelWidth = 136,
 }: {
   data: HorizontalBarDatum[];
   suffix?: string;
   valueFormat?: (value: number) => string;
-  stops?: [string, string, string];
+  /** Semantic ramp so light and dark themes pick their own contrast-safe stops. */
+  rampKind?: "runs" | "wickets" | "phase";
   labelWidth?: number;
 }) {
   const reduced = useReducedMotion();
+  const { theme } = useTheme();
+  const stops = CHART_PALETTES[theme][rampKind];
   const max = Math.max(...data.map((d) => d.value), 0);
   const height = Math.max(190, data.length * 36 + 24);
   return (
@@ -424,7 +429,7 @@ export function HorizontalBarsChart({
         />
         <Tooltip
           content={<HorizontalTip suffix={suffix} valueFormat={valueFormat} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "var(--chart-cursor-fill)" }}
         />
         <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((point) => (

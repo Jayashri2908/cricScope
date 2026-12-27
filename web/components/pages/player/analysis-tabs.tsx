@@ -295,9 +295,6 @@ export function FormTab({
 /* Venues tab                                                          */
 /* ------------------------------------------------------------------ */
 
-const PINK_BAR = "#f472b6";
-const LIME_BAR = "#facc15";
-
 function venueSubtitle(city: string | null): string | undefined {
   return city && city.trim() !== "" ? city : undefined;
 }
@@ -664,7 +661,7 @@ export function VenuesTab({
                         data={bowlBars.slice(1)}
                         suffix="wkts"
                         valueFormat={formatCount}
-                        stops={["#9d174d", PINK_BAR, LIME_BAR]}
+                        rampKind="wickets"
                       />
                     </div>
                   ) : null}
@@ -1234,7 +1231,7 @@ export function MatchupsTab({
                     data={headToHeadBars(data.bowling, "bowling")}
                     suffix="wkts"
                     valueFormat={formatCount}
-                    stops={["#9d174d", PINK_BAR, LIME_BAR]}
+                    rampKind="wickets"
                   />
                 </Panel>
               </div>

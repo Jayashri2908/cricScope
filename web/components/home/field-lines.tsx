@@ -1,12 +1,55 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Theme } from "@/lib/theme";
 import { useReducedMotion } from "../hooks";
+import { useTheme } from "../theme";
 import styles from "./field-lines.module.css";
 
 const TAU = Math.PI * 2;
 const DRAW_SECONDS = 4;
 const REDUCED_TIME = 6;
+
+type FieldPalette = {
+  outerGlow: string;
+  outer: string;
+  inner: string;
+  pitchFill: string;
+  crease: string;
+  scan: (alpha: number) => string;
+  sweep: (alpha: number) => string;
+  headRing: (alpha: number) => string;
+  headGlow: string;
+  headDot: (alpha: number) => string;
+};
+
+/** Field-line inks tuned for each canvas: luminous on ink, inked on paper. */
+const FIELD_PALETTES: Record<Theme, FieldPalette> = {
+  dark: {
+    outerGlow: "rgba(31, 107, 255, 0.14)",
+    outer: "rgba(59, 130, 246, 0.9)",
+    inner: "rgba(77, 159, 255, 0.42)",
+    pitchFill: "rgba(31, 107, 255, 0.08)",
+    crease: "rgba(77, 159, 255, 0.62)",
+    scan: (a) => `rgba(186, 230, 253, ${a})`,
+    sweep: (a) => `rgba(125, 211, 252, ${a})`,
+    headRing: (a) => `rgba(255, 183, 77, ${a})`,
+    headGlow: "rgba(255, 153, 51, 0.95)",
+    headDot: (a) => `rgba(255, 214, 153, ${a})`,
+  },
+  light: {
+    outerGlow: "rgba(31, 95, 224, 0.08)",
+    outer: "rgba(31, 95, 224, 0.82)",
+    inner: "rgba(31, 95, 224, 0.34)",
+    pitchFill: "rgba(31, 95, 224, 0.07)",
+    crease: "rgba(31, 95, 224, 0.5)",
+    scan: (a) => `rgba(194, 65, 12, ${a})`,
+    sweep: (a) => `rgba(31, 95, 224, ${a})`,
+    headRing: (a) => `rgba(194, 65, 12, ${a})`,
+    headGlow: "rgba(217, 119, 6, 0.55)",
+    headDot: (a) => `rgba(180, 83, 9, ${a})`,
+  },
+};
 
 /**
  * Decorative field-lines visual for the home hero.
@@ -20,12 +63,14 @@ const REDUCED_TIME = 6;
 export function FieldLines() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
+  const { theme } = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    const palette = FIELD_PALETTES[theme];
 
     let width = 0;
     let height = 0;
@@ -59,13 +104,13 @@ export function FieldLines() {
       ctx.lineJoin = "round";
 
       // Soft outer glow + main outer ring.
-      ctx.strokeStyle = "rgba(31, 107, 255, 0.14)";
+      ctx.strokeStyle = palette.outerGlow;
       ctx.lineWidth = 9 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(59, 130, 246, 0.9)";
+      ctx.strokeStyle = palette.outer;
       ctx.lineWidth = 1.6 * lineScale;
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, arc);
@@ -74,7 +119,7 @@ export function FieldLines() {
       // Dashed inner ring, counter-rotating against the slow base rotation.
       ctx.save();
       ctx.rotate(-time * 0.18);
-      ctx.strokeStyle = "rgba(77, 159, 255, 0.42)";
+      ctx.strokeStyle = palette.inner;
       ctx.lineWidth = 1.3 * lineScale;
       ctx.setLineDash([4 * lineScale, 9 * lineScale]);
       ctx.beginPath();
@@ -87,13 +132,13 @@ export function FieldLines() {
       const pitchHeight = radius * 0.48 * progress;
       const pitchWidth = radius * 0.17;
       if (pitchHeight > 1) {
-        ctx.fillStyle = "rgba(31, 107, 255, 0.08)";
+        ctx.fillStyle = palette.pitchFill;
         ctx.fillRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
-        ctx.strokeStyle = "rgba(59, 130, 246, 0.9)";
+        ctx.strokeStyle = palette.outer;
         ctx.lineWidth = 1.5 * lineScale;
         ctx.strokeRect(-pitchWidth / 2, -pitchHeight / 2, pitchWidth, pitchHeight);
 
-        ctx.strokeStyle = "rgba(77, 159, 255, 0.62)";
+        ctx.strokeStyle = palette.crease;
         ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
         for (const side of [-0.34, 0.34]) {
@@ -106,13 +151,13 @@ export function FieldLines() {
         if (progress > 0.6) {
           const scanY = Math.sin(time * 1.15) * pitchHeight * 0.32;
           const scan = Math.min((progress - 0.6) / 0.4, 1);
-          ctx.strokeStyle = `rgba(186, 230, 253, ${0.6 * scan})`;
+          ctx.strokeStyle = palette.scan(0.6 * scan);
           ctx.lineWidth = 1.4 * lineScale;
           ctx.beginPath();
           ctx.moveTo(-pitchWidth * 0.42, scanY);
           ctx.lineTo(pitchWidth * 0.42, scanY);
           ctx.stroke();
-          ctx.fillStyle = `rgba(186, 230, 253, ${0.85 * scan})`;
+          ctx.fillStyle = palette.scan(0.85 * scan);
           for (const x of [-pitchWidth * 0.42, pitchWidth * 0.42]) {
             ctx.beginPath();
             ctx.arc(x, scanY, 2 * lineScale, 0, TAU);
@@ -135,7 +180,7 @@ export function FieldLines() {
           let a1 = (((head - tail * (1 - t1)) % TAU) + TAU) % TAU;
           if (a1 < a0) a1 += TAU;
           const alpha = (0.05 + 0.56 * Math.pow(t0, 2.2)) * sweep;
-          ctx.strokeStyle = `rgba(125, 211, 252, ${alpha})`;
+          ctx.strokeStyle = palette.sweep(alpha);
           ctx.beginPath();
           ctx.arc(0, 0, radius, a0, a1);
           ctx.stroke();
@@ -143,15 +188,15 @@ export function FieldLines() {
 
         const hx = Math.cos(head) * radius;
         const hy = Math.sin(head) * radius;
-        ctx.strokeStyle = `rgba(255, 183, 77, ${0.45 * sweep})`;
+        ctx.strokeStyle = palette.headRing(0.45 * sweep);
         ctx.lineWidth = 1.2 * lineScale;
         ctx.beginPath();
         ctx.arc(hx, hy, 7 * lineScale, 0, TAU);
         ctx.stroke();
         ctx.save();
-        ctx.shadowColor = "rgba(255, 153, 51, 0.95)";
+        ctx.shadowColor = palette.headGlow;
         ctx.shadowBlur = 14 * lineScale;
-        ctx.fillStyle = `rgba(255, 214, 153, ${sweep})`;
+        ctx.fillStyle = palette.headDot(sweep);
         ctx.beginPath();
         ctx.arc(hx, hy, 3.2 * lineScale, 0, TAU);
         ctx.fill();
@@ -227,7 +272,7 @@ export function FieldLines() {
       stop();
       resize.disconnect();
     };
-  }, [reduced]);
+  }, [reduced, theme]);
 
   return (
     <div className={styles.field} aria-hidden="true">

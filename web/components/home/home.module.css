@@ -355,7 +355,7 @@
 }
 
 .leaderItem:not(:first-child) .leaderFill {
-  background: rgba(250, 204, 21, 0.42);
+  background: var(--gold-bar-muted);
 }
 
 .leaderSkeleton {

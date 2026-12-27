@@ -1,13 +1,17 @@
 /* =====================================================================
-   CricScope design system — "India Blue", rebuilt flat.
-   Canvas: near-black ink. Surfaces: neutral charcoal #0d1017 → #222b3d.
-   Brand: royal jersey blue for fills; azure for text/icons on dark.
-   Saffron is the warm accent; cyan / gold / pink / rose / orange stay
-   reserved for data meaning. Type: Geist (+ Geist Mono for data).
-   Conventions documented in web/components/README.md.
+   CricScope design system — two themes, one royal-blue brand.
+   Default (dark): "India Blue v2" — near-black ink canvas, neutral
+   charcoal surfaces, royal jersey blue fills, azure text/icons, saffron
+   warmth, gold for wins.
+   Optional (light): "Warm Paper" — alabaster canvas, warm white cards,
+   espresso ink, the same royal blue brand and deeper data inks tuned
+   for contrast on paper.
+   Type: Geist (+ Geist Mono for data). Conventions in web/components/README.md.
    ===================================================================== */
 
 :root {
+  color-scheme: dark;
+
   /* Neutral ink surfaces — flat, faint cool undertone, never gradients */
   --bg-0: #07090e;
   --surface-1: #0d1017;
@@ -40,6 +44,7 @@
      cyan = tie / info · lime (gold) = win / positive · pink + rose = loss ·
      amber (orange) = mid / caution */
   --cyan: #5fd4ff;
+  --cyan-rgb: 95, 212, 255;
   --cyan-ink: #03202e;
   --cyan-dim: rgba(95, 212, 255, 0.14);
   --lime: #facc15;
@@ -52,6 +57,53 @@
   --amber: #fb923c;
   --amber-dim: rgba(251, 146, 60, 0.14);
 
+  /* Badge hairline tints (match the data accents) */
+  --badge-cyan-border: rgba(95, 212, 255, 0.25);
+  --badge-lime-border: rgba(250, 204, 21, 0.25);
+  --badge-pink-border: rgba(244, 114, 182, 0.25);
+  --badge-rose-border: rgba(251, 113, 133, 0.25);
+  --badge-amber-border: rgba(251, 146, 60, 0.25);
+
+  /* Generated team identity accents (index 1-5) */
+  --team-1: #5fd4ff;
+  --team-1-rgb: 95, 212, 255;
+  --team-2: #facc15;
+  --team-2-rgb: 250, 204, 21;
+  --team-3: #f472b6;
+  --team-3-rgb: 244, 114, 182;
+  --team-4: #a78bfa;
+  --team-4-rgb: 167, 139, 250;
+  --team-5: #fb923c;
+  --team-5-rgb: 251, 146, 60;
+
+  /* Chart chrome + themed chart stops (ramps live in lib/chart-palette.ts) */
+  --chart-grid: #38465f;
+  --chart-axis: #38465f;
+  --chart-slate: #64748b;
+  --chart-cursor-fill: rgba(255, 255, 255, 0.04);
+  --chart-cursor-stroke: rgba(255, 255, 255, 0.12);
+
+  /* Decorative surfaces + chrome */
+  --backdrop:
+    radial-gradient(ellipse 55% 38% at 50% -10%, rgba(31, 107, 255, 0.3), transparent 70%),
+    radial-gradient(32% 26% at 88% 3%, rgba(255, 153, 51, 0.09), transparent 72%),
+    linear-gradient(180deg, rgba(31, 107, 255, 0.035), transparent 38%);
+  --grad-text-from: #ffffff;
+  --grad-text-to: #d3deee;
+  --nav-bg: rgba(13, 16, 23, 0.82);
+  --toolbar-bg: rgba(13, 16, 23, 0.92);
+  --menu-bg: rgba(7, 9, 14, 0.96);
+  --scrim: rgba(3, 4, 8, 0.72);
+  --hover-tint: rgba(255, 255, 255, 0.06);
+  --row-stripe: rgba(255, 255, 255, 0.012);
+  --inset-hi: rgba(255, 255, 255, 0.06);
+
+  /* Semantic pieces used by page-local CSS */
+  --gold-bar-muted: rgba(250, 204, 21, 0.42);
+  --win-border: rgba(250, 204, 21, 0.28);
+  --win-wash: rgba(250, 204, 21, 0.06);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23aab6ca'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
+
   /* Ambient field glow (decorative backdrop only) */
   --field-glow-1: #1f6bff;
   --field-glow-2: #ff9933;
@@ -62,6 +114,10 @@
   --radius-pill: 999px;
   --elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --elev-focal: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.28);
+  --shadow-tip: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --btn-glow: 0 6px 18px rgba(31, 107, 255, 0.3);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -77,6 +133,106 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* ------------------------------------------------------------------ */
+/* Warm Paper — optional light theme                                   */
+/* Same royal-blue brand, warm alabaster surfaces and espresso ink.    */
+/* Data inks are darkened so labels and chips stay AA on light cards.  */
+/* ------------------------------------------------------------------ */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-0: #f7f2e8;
+  --surface-1: #fffdf8;
+  --surface-2: #fbf6ec;
+  --surface-3: #f3eadb;
+  --surface-4: #e9dcc7;
+  --line: #e6d9c4;
+  --line-strong: #d3c1a4;
+  --line-hover: #b8a27f;
+
+  --text-1: #1e1812;
+  --text-2: #574c3e;
+  --text-3: #6b5e4c;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1a43b8;
+  --accent-dim: rgba(29, 78, 216, 0.09);
+  --accent-ink: #ffffff;
+  --accent-fill: #1f5fe0;
+  --accent-fill-hover: #194dbb;
+  --accent-fill-ink: #ffffff;
+
+  --saffron: #b45309;
+  --saffron-dim: rgba(180, 83, 9, 0.12);
+
+  --cyan: #0e7490;
+  --cyan-rgb: 14, 116, 144;
+  --cyan-ink: #ffffff;
+  --cyan-dim: rgba(14, 116, 144, 0.1);
+  --lime: #a16207;
+  --lime-ink: #ffffff;
+  --lime-dim: rgba(161, 98, 7, 0.11);
+  --pink: #be185d;
+  --pink-dim: rgba(190, 24, 93, 0.1);
+  --rose: #be123c;
+  --rose-dim: rgba(190, 18, 60, 0.1);
+  --amber: #c2410c;
+  --amber-dim: rgba(194, 65, 12, 0.1);
+
+  --badge-cyan-border: rgba(14, 116, 144, 0.28);
+  --badge-lime-border: rgba(161, 98, 7, 0.28);
+  --badge-pink-border: rgba(190, 24, 93, 0.28);
+  --badge-rose-border: rgba(190, 18, 60, 0.28);
+  --badge-amber-border: rgba(194, 65, 12, 0.28);
+
+  --team-1: #0e7490;
+  --team-1-rgb: 14, 116, 144;
+  --team-2: #9a6700;
+  --team-2-rgb: 154, 103, 0;
+  --team-3: #be185d;
+  --team-3-rgb: 190, 24, 93;
+  --team-4: #6d28d9;
+  --team-4-rgb: 109, 40, 217;
+  --team-5: #c2410c;
+  --team-5-rgb: 194, 65, 12;
+
+  --chart-grid: #e6dac6;
+  --chart-axis: #cdbda3;
+  --chart-slate: #8a7a64;
+  --chart-cursor-fill: rgba(60, 45, 25, 0.05);
+  --chart-cursor-stroke: rgba(60, 45, 25, 0.22);
+
+  --backdrop:
+    radial-gradient(ellipse 58% 40% at 50% -12%, rgba(31, 95, 224, 0.12), transparent 70%),
+    radial-gradient(34% 28% at 88% 3%, rgba(234, 122, 44, 0.14), transparent 72%),
+    linear-gradient(180deg, rgba(255, 248, 235, 0.6), transparent 42%);
+  --grad-text-from: #1e1812;
+  --grad-text-to: #6b5440;
+  --nav-bg: rgba(255, 253, 248, 0.86);
+  --toolbar-bg: rgba(255, 253, 248, 0.92);
+  --menu-bg: rgba(247, 242, 232, 0.97);
+  --scrim: rgba(45, 33, 18, 0.34);
+  --hover-tint: rgba(60, 45, 25, 0.07);
+  --row-stripe: rgba(60, 45, 25, 0.022);
+  --inset-hi: rgba(255, 255, 255, 0.75);
+
+  --gold-bar-muted: rgba(161, 98, 7, 0.38);
+  --win-border: rgba(161, 98, 7, 0.3);
+  --win-wash: rgba(202, 138, 4, 0.09);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%236b5e4c'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
+
+  --field-glow-1: #1f5fe0;
+  --field-glow-2: #e07a2f;
+
+  --elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(72, 50, 20, 0.06);
+  --elev-focal: 0 18px 42px rgba(72, 50, 20, 0.14);
+  --shadow-pop: 0 14px 34px rgba(72, 50, 20, 0.16), 0 2px 6px rgba(72, 50, 20, 0.06);
+  --shadow-float: 0 10px 26px rgba(72, 50, 20, 0.1);
+  --shadow-tip: 0 10px 26px rgba(72, 50, 20, 0.18);
+  --btn-glow: 0 6px 16px rgba(31, 95, 224, 0.24);
 }
 
 /* ------------------------------------------------------------------ */
@@ -172,10 +328,7 @@ table {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 38% at 50% -10%, rgba(31, 107, 255, 0.3), transparent 70%),
-    radial-gradient(32% 26% at 88% 3%, rgba(255, 153, 51, 0.09), transparent 72%),
-    linear-gradient(180deg, rgba(31, 107, 255, 0.035), transparent 38%);
+  background: var(--backdrop);
 }
 
 @media print {
@@ -246,7 +399,7 @@ table {
 
 /* Heading text gradient — brand sheen only */
 .grad-text {
-  background: linear-gradient(180deg, #ffffff 0%, #d3deee 100%);
+  background: linear-gradient(180deg, var(--grad-text-from) 0%, var(--grad-text-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -390,7 +543,7 @@ table {
 
 .btn-primary:hover {
   background: var(--accent-fill-hover);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px rgba(31, 107, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--btn-glow);
 }
 
 .btn-secondary {
@@ -444,11 +597,11 @@ table {
   border: 1px solid transparent;
 }
 
-.badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(95, 212, 255, 0.25); }
-.badge-lime { background: var(--lime-dim); color: var(--lime); border-color: rgba(250, 204, 21, 0.25); }
-.badge-pink { background: var(--pink-dim); color: var(--pink); border-color: rgba(244, 114, 182, 0.25); }
-.badge-rose { background: var(--rose-dim); color: var(--rose); border-color: rgba(251, 113, 133, 0.25); }
-.badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(251, 146, 60, 0.25); }
+.badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: var(--badge-cyan-border); }
+.badge-lime { background: var(--lime-dim); color: var(--lime); border-color: var(--badge-lime-border); }
+.badge-pink { background: var(--pink-dim); color: var(--pink); border-color: var(--badge-pink-border); }
+.badge-rose { background: var(--rose-dim); color: var(--rose); border-color: var(--badge-rose-border); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); border-color: var(--badge-amber-border); }
 .badge-neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--line-strong); }
 
 .result-chip {
@@ -475,6 +628,7 @@ table {
 
 .eyebrow {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-pill);
@@ -559,7 +713,7 @@ table {
 .select {
   appearance: none;
   padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256' fill='%23aab6ca'%3E%3Cpath d='M213.7,101.7l-80,80a8.2,8.2,0,0,1-11.4,0l-80-80A8.1,8.1,0,0,1,48,88H208a8.1,8.1,0,0,1,5.7,13.7Z'/%3E%3C/svg%3E");
+  background-image: var(--select-chevron);
   background-repeat: no-repeat;
   background-position: right 12px center;
   cursor: pointer;
@@ -714,7 +868,7 @@ table {
 }
 
 .data-table tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.012);
+  background: var(--row-stripe);
 }
 
 .data-table tbody tr:hover {
@@ -854,7 +1008,7 @@ a.feature-tile:hover,
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 8px 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-tip);
   font-size: 12px;
   line-height: 16px;
 }
@@ -950,7 +1104,7 @@ a.feature-tile:hover,
   padding: 0 8px 0 8px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(59, 130, 246, 0.22);
-  background: rgba(13, 16, 23, 0.82);
+  background: var(--nav-bg);
   box-shadow: var(--elev-1);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -994,7 +1148,7 @@ a.feature-tile:hover,
 
 .nav-link:hover {
   color: var(--text-1);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--hover-tint);
 }
 
 .nav-link-active {
@@ -1068,7 +1222,7 @@ a.feature-tile:hover,
   justify-content: center;
   align-items: flex-start;
   padding: 76px 16px 16px;
-  background: rgba(3, 4, 8, 0.72);
+  background: var(--scrim);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
@@ -1275,7 +1429,7 @@ a.feature-tile:hover,
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(7, 9, 14, 0.96);
+  background: var(--menu-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: 96px 24px 40px;

@@ -6,6 +6,8 @@
  */
 
 import { useReducedMotion } from "@/components/hooks";
+import { useTheme } from "@/components/theme";
+import { CHART_PALETTES } from "@/lib/chart-palette";
 import {
   Bar,
   BarChart,
@@ -27,16 +29,16 @@ import {
 import type { PhaseRates, RecentBatting, RecentBowling, SeasonValue } from "@/lib/types";
 import { CHART_REVEAL } from "@/lib/chart-motion";
 
-const CYAN = "#5fd4ff";
-const LIME = "#facc15";
-const PINK = "#f472b6";
-const AMBER = "#fb923c";
-const ROSE = "#fb7185";
-const SLATE = "#64748b";
-const GRID = "#38465f";
-const AXIS_LINE = "#38465f";
-const TEXT2 = "#aab6ca";
-const TEXT3 = "#8f9db3";
+const CYAN = "var(--cyan)";
+const LIME = "var(--lime)";
+const PINK = "var(--pink)";
+const AMBER = "var(--amber)";
+const ROSE = "var(--rose)";
+const SLATE = "var(--chart-slate)";
+const GRID = "var(--chart-grid)";
+const AXIS_LINE = "var(--chart-axis)";
+const TEXT2 = "var(--text-2)";
+const TEXT3 = "var(--text-3)";
 
 const DONUT_COLORS = [CYAN, LIME, PINK, AMBER, ROSE, SLATE];
 
@@ -162,7 +164,7 @@ function SeasonBars({
         <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
         <Tooltip
           content={<ChartTip suffix={suffix} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "var(--chart-cursor-fill)" }}
         />
         <Bar dataKey={dataKey} radius={[3, 3, 0, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry, i) => (
@@ -198,12 +200,14 @@ function SeasonBars({
 
 export function RunsBySeasonChart({ data }: { data: SeasonValue[] }) {
   const reduced = useReducedMotion();
-  return <SeasonBars data={data} dataKey="runs" rampStops={["#1f6bff", CYAN, "#e0f2fe"]} averageLine reduced={reduced} />;
+  const { theme } = useTheme();
+  return <SeasonBars data={data} dataKey="runs" rampStops={CHART_PALETTES[theme].runs} averageLine reduced={reduced} />;
 }
 
 export function WicketsBySeasonChart({ data }: { data: SeasonValue[] }) {
   const reduced = useReducedMotion();
-  return <SeasonBars data={data} dataKey="wickets" rampStops={["#9d174d", PINK, LIME]} reduced={reduced} />;
+  const { theme } = useTheme();
+  return <SeasonBars data={data} dataKey="wickets" rampStops={CHART_PALETTES[theme].wickets} reduced={reduced} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -218,6 +222,7 @@ export function PhaseBarsChart({
   label: "Strike rate" | "Economy";
 }) {
   const reduced = useReducedMotion();
+  const { theme } = useTheme();
   const data = [
     { phase: "Powerplay", value: values.Powerplay },
     { phase: "Middle", value: values.Middle },
@@ -244,11 +249,11 @@ export function PhaseBarsChart({
         />
         <Tooltip
           content={<ChartTip suffix={label === "Economy" ? "runs per over" : "runs per 100 balls"} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "var(--chart-cursor-fill)" }}
         />
         <Bar dataKey="value" radius={[0, 3, 3, 0]} {...CHART_REVEAL} isAnimationActive={!reduced}>
           {data.map((entry) => (
-            <Cell key={entry.phase} fill={ramp(entry.value, max, [PINK, CYAN, "#e0f2fe"])} />
+            <Cell key={entry.phase} fill={ramp(entry.value, max, CHART_PALETTES[theme].phase)} />
           ))}
           <LabelList
             dataKey="value"
@@ -349,7 +354,7 @@ export function DonutChart({ slices }: { slices: DonutSlice[] }) {
             nameKey="name"
             innerRadius="62%"
             outerRadius="88%"
-            stroke="#0d1017"
+            stroke="var(--surface-1)"
             strokeWidth={2}
             {...CHART_REVEAL}
             isAnimationActive={!reduced}
@@ -415,7 +420,7 @@ function resultFill(result: string): string {
   if (r === "W") return LIME;
   if (r === "T") return CYAN;
   if (r === "L") return PINK;
-  return "#4b5563";
+  return SLATE;
 }
 
 export function RecentFormChart({
@@ -444,7 +449,7 @@ export function RecentFormChart({
         <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
         <Tooltip
           content={<RecentTip suffix={mode === "batting" ? "runs" : "wkts"} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "var(--chart-cursor-fill)" }}
         />
         <Bar dataKey="value" radius={[3, 3, 0, 0]} {...CHART_REVEAL} isAnimationActive={!anim}>
           {data.map((entry, i) => (

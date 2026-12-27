@@ -89,8 +89,8 @@
 }
 
 .scoreTeamWin {
-  border-color: rgba(250, 204, 21, 0.28);
-  background: linear-gradient(90deg, rgba(250, 204, 21, 0.06), var(--surface-2) 42%);
+  border-color: var(--win-border);
+  background: linear-gradient(90deg, var(--win-wash), var(--surface-2) 42%);
 }
 
 .scoreBar {

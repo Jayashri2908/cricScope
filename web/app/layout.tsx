@@ -27,13 +27,18 @@ export const metadata: Metadata = {
     "Player-first T20 cricket analytics built on the Cricsheet ball-by-ball record. Career profiles, phase analysis, leaderboards, comparisons and match scorecards across T20Is and five franchise leagues.",
 };
 
-/** Adds the `js` class before paint so scroll reveals only run when JS is live. */
-const revealScript = `document.documentElement.classList.add("js");`;
+/**
+ * Adds the `js` class before paint so scroll reveals only run when JS is live,
+ * and restores a saved warm-light preference before first paint to avoid a
+ * dark flash. Blue (dark) remains the default when nothing is stored.
+ */
+const revealScript = `(function(){try{var t=localStorage.getItem("cricscope-theme");if(t==="light"){document.documentElement.dataset.theme="light";}}catch(e){}document.documentElement.classList.add("js");})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
+      data-theme="dark"
       className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >

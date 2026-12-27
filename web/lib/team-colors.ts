@@ -5,12 +5,16 @@
  */
 export type TeamAccent = { color: string; rgb: string };
 
+/**
+ * Values point at theme tokens in globals.css so accents stay legible on both
+ * the dark India Blue canvas and the warm light paper canvas.
+ */
 const TEAM_PALETTE: TeamAccent[] = [
-  { color: "#5fd4ff", rgb: "95, 212, 255" },
-  { color: "#facc15", rgb: "250, 204, 21" },
-  { color: "#f472b6", rgb: "244, 114, 182" },
-  { color: "#a78bfa", rgb: "167, 139, 250" },
-  { color: "#fb923c", rgb: "251, 146, 60" },
+  { color: "var(--team-1)", rgb: "var(--team-1-rgb)" },
+  { color: "var(--team-2)", rgb: "var(--team-2-rgb)" },
+  { color: "var(--team-3)", rgb: "var(--team-3-rgb)" },
+  { color: "var(--team-4)", rgb: "var(--team-4-rgb)" },
+  { color: "var(--team-5)", rgb: "var(--team-5-rgb)" },
 ];
 
 export function teamAccent(name: string): TeamAccent {
