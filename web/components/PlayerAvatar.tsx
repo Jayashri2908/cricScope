@@ -9,7 +9,8 @@ export type PlayerAvatarProps = {
 
 /**
  * Generated-initials monogram — the only player imagery in CricScope
- * (no copyrighted logos or photographs, per the data policy).
+ * (no copyrighted logos; profile hero photos are openly licensed and
+ * credited separately via PLAYER_MEDIA).
  */
 export function PlayerAvatar({ name, size = "md", title }: PlayerAvatarProps) {
   return (

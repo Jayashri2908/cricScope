@@ -163,8 +163,9 @@ export function AboutView() {
                 </div>
                 <p className="body-6 muted">
                   Data provided by Cricsheet. No Cricbuzz, ESPNcricinfo or other site is scraped.
-                  No copyrighted logos or player photographs are used; avatars are generated
-                  initials.
+                  No copyrighted logos are used. Player avatars are generated initials; the
+                  few player photos that appear on profiles are openly licensed images
+                  credited in the image itself.
                 </p>
               </div>
             </Panel>

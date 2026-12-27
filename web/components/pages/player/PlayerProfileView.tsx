@@ -23,6 +23,9 @@ import { PlayerSkeleton } from "@/components/pages/player/PlayerSkeleton";
 import { FormTab, MatchupsTab, VenuesTab } from "@/components/pages/player/analysis-tabs";
 import { PHASE_BENCHMARKS, SignalCards } from "@/components/pages/player/signal-cards";
 import styles from "@/components/pages/player/player.module.css";
+import heroStyles from "@/components/pages/player/player-hero.module.css";
+import { PlayerHeroStage } from "@/components/pages/player/PlayerHeroStage";
+import { PLAYER_MEDIA } from "@/lib/player-media";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { EmptyState, ErrorState } from "@/components/States";
@@ -424,6 +427,7 @@ function PlayerProfileInner() {
   );
   const shirtNumber = PLAYER_META[profile.id]?.shirtNumber;
   const monogram = initials(profile.name);
+  const heroMedia = PLAYER_MEDIA[profile.id];
   const heroStats = isBatting
     ? [
         { label: "Runs", value: fmtInt(toInt(split.runs)), primary: true },
@@ -453,22 +457,31 @@ function PlayerProfileInner() {
       </span>
       {/* Hero ------------------------------------------------------- */}
       <section
-        className={`panel panel-focal ${styles.hero} ${busy ? styles.updating : ""}`.trim()}
+        className={`panel panel-focal ${styles.hero} ${busy ? styles.updating : ""} ${heroMedia ? heroStyles.photoHero : ""}`.trim()}
         aria-label="Player summary"
       >
         <div className={styles.heroGrid}>
-          <div className={styles.heroIdentity}>
-            <div className={styles.identityMark} aria-hidden="true">
-              {shirtNumber !== undefined ? (
-                <>
-                  <span className={styles.jerseyInitials}>{monogram}</span>
-                  <span className={styles.jerseyNo}>{shirtNumber}</span>
-                </>
-              ) : (
-                <span className={styles.jerseyMonogram}>{monogram}</span>
-              )}
-            </div>
-            <div className="stack-8">
+          <div className={`${styles.heroIdentity} ${heroMedia ? heroStyles.photoHeroIdentity : ""}`.trim()}>
+            {heroMedia ? (
+              <PlayerHeroStage
+                key={profile.id}
+                photo={heroMedia}
+                monogram={monogram}
+                shirtNumber={shirtNumber}
+              />
+            ) : (
+              <div className={styles.identityMark} aria-hidden="true">
+                {shirtNumber !== undefined ? (
+                  <>
+                    <span className={styles.jerseyInitials}>{monogram}</span>
+                    <span className={styles.jerseyNo}>{shirtNumber}</span>
+                  </>
+                ) : (
+                  <span className={styles.jerseyMonogram}>{monogram}</span>
+                )}
+              </div>
+            )}
+            <div className={`stack-8 ${heroMedia ? heroStyles.photoCopy : ""}`.trim()}>
               <div className="row-8 row-wrap">
                 <span className="eyebrow">Player profile · {split.format}</span>
                 <Badge tone={kindInfo.tone}>{kindInfo.label}</Badge>

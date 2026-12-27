@@ -1,0 +1,363 @@
+/* Animated photo stage for the player hero.
+   Layer order: watermark number → glow → orbit rings → floating cutout →
+   light sweep → photo credit. The cutout gets its own stacking context so
+   the pointer-tilt parallax never shifts the surrounding hero layout. */
+
+.heroStage {
+  position: relative;
+  width: 248px;
+  aspect-ratio: 568 / 668;
+  flex-shrink: 0;
+  margin: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  background:
+    radial-gradient(120% 80% at 50% 100%, var(--accent-dim), transparent 62%),
+    linear-gradient(165deg, var(--surface-3), var(--surface-2));
+  box-shadow: inset 0 1px 0 var(--inset-hi), var(--shadow-float);
+  perspective: 900px;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.heroStage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0.55) 0 4px,
+    transparent 4px 8px
+  );
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.stageWatermark {
+  position: absolute;
+  top: -28px;
+  right: -10px;
+  z-index: 0;
+  font-family: var(--font-mono);
+  font-size: 148px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  color: var(--text-1);
+  opacity: 0.08;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+  transition: transform var(--dur-move) var(--ease);
+}
+
+.heroStage:hover .stageWatermark {
+  transform: translate3d(
+    calc(var(--wx, 0px) * 0.4),
+    calc(var(--wy, 0px) * 0.4),
+    0
+  );
+}
+
+.stageGlow {
+  position: absolute;
+  inset: -18% -12% -30%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 46% at 50% 66%, rgba(31, 107, 255, 0.34), transparent 72%),
+    radial-gradient(circle at 72% 20%, rgba(255, 153, 51, 0.18), transparent 58%);
+  filter: blur(10px);
+  animation: stage-glow 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.stageRing {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 78%;
+  aspect-ratio: 1;
+  z-index: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(77, 159, 255, 0.42);
+  transform: translate(-50%, -50%);
+  animation: stage-spin 34s linear infinite;
+  pointer-events: none;
+}
+
+.stageRing::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: 0 0 12px 2px rgba(255, 153, 51, 0.6);
+}
+
+.stageRingInner {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 48%;
+  aspect-ratio: 1;
+  z-index: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(77, 159, 255, 0.26);
+  box-shadow: inset 0 0 18px rgba(31, 107, 255, 0.12);
+  transform: translate(-50%, -50%);
+  animation: stage-spin-rev 22s linear infinite;
+  pointer-events: none;
+}
+
+.stageFloat {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: 96%;
+  transform-origin: 50% 100%;
+  animation:
+    stage-rise 900ms var(--ease) both,
+    stage-bob 5.6s ease-in-out 950ms infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.stageParallax {
+  width: 100%;
+  transform: translate3d(var(--wx, 0px), var(--wy, 0px), 0)
+    rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+  will-change: transform;
+}
+
+.stagePhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 20px rgba(0, 0, 0, 0.45));
+}
+
+.stageSweep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(224, 242, 254, 0.24) 49%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: stage-sweep 6.5s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+
+.stageCredit {
+  position: absolute;
+  right: 7px;
+  bottom: 9px;
+  z-index: 4;
+  margin: 0;
+  max-width: calc(100% - 14px);
+  padding: 2px 7px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-3);
+  font-size: 9px;
+  line-height: 13px;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.86;
+  transition: opacity var(--dur-hover) ease;
+}
+
+.stageCredit:hover {
+  opacity: 1;
+}
+
+.stageCredit a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stageCredit a:hover {
+  text-decoration: underline;
+}
+
+@keyframes stage-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 28px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes stage-bob {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes stage-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes stage-spin-rev {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+}
+
+@keyframes stage-glow {
+  from {
+    opacity: 0.8;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes stage-sweep {
+  0% {
+    opacity: 0;
+    background-position: 130% 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    background-position: -30% 0;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    background-position: -30% 0;
+  }
+}
+
+/* Warm Paper (light) tuning: inked rings, softer sweeps, warm drop shadow. */
+:global([data-theme="light"]) .stageRing {
+  border-color: rgba(31, 95, 224, 0.42);
+}
+
+:global([data-theme="light"]) .stageRing::after {
+  box-shadow: 0 0 10px 1px rgba(180, 83, 9, 0.35);
+}
+
+:global([data-theme="light"]) .stageRingInner {
+  border-color: rgba(31, 95, 224, 0.24);
+  box-shadow: inset 0 0 18px rgba(31, 95, 224, 0.08);
+}
+
+:global([data-theme="light"]) .stageGlow {
+  opacity: 0.7;
+}
+
+:global([data-theme="light"]) .stagePhoto {
+  filter: drop-shadow(0 16px 18px rgba(72, 50, 20, 0.28));
+}
+
+:global([data-theme="light"]) .stageSweep {
+  background-image: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(31, 95, 224, 0.12) 49%,
+    transparent 60%
+  );
+  mix-blend-mode: normal;
+}
+
+/* Responsive: keep the stage beside the copy until the profile collapses. */
+@media (max-width: 1080px) {
+  .heroStage {
+    width: 216px;
+  }
+}
+
+@media (max-width: 960px) {
+  .heroStage {
+    width: 236px;
+  }
+}
+
+@media (max-width: 560px) {
+  .heroStage {
+    width: 200px;
+    border-radius: 18px;
+  }
+
+  .stageWatermark {
+    top: -20px;
+    font-size: 116px;
+  }
+
+  .photoHeroIdentity {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .photoCopy {
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stageFloat,
+  .stageGlow,
+  .stageRing,
+  .stageRingInner,
+  .stageSweep {
+    animation: none;
+  }
+
+  .stageSweep {
+    display: none;
+  }
+
+  .stageWatermark,
+  .stageParallax {
+    transition: none;
+  }
+}
