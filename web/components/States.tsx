@@ -2,6 +2,7 @@
 
 import { ArrowCounterClockwise, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
+import { BrandMark } from "./BrandMark";
 import { Button } from "./Button";
 
 /** Shimmer block. Give it layout-shaped sizing via className/inline styles. */
@@ -34,9 +35,7 @@ export function SkeletonLines({ n = 3 }: { n?: number }) {
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
     <div className="stack-8" role="status" aria-live="polite" style={{ padding: "48px 24px", alignItems: "center" }}>
-      <div className="brand-mark" style={{ width: 48, height: 48, borderRadius: 14, fontSize: 18 }}>
-        CS
-      </div>
+      <BrandMark size={48} radius={14} />
       <span className="caption-2 muted">{label}…</span>
     </div>
   );

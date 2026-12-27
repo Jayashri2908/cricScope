@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { BrandMark } from "./BrandMark";
 import { GlobalSearch } from "./GlobalSearch";
 import { GITHUB_URL, NAV_LINKS, isActivePath } from "./nav-links";
 import { ThemeToggle } from "./theme";
@@ -90,9 +91,7 @@ export function Nav() {
           style={{ alignItems: "center", flexShrink: 0 }}
           aria-label="CricScope home"
         >
-          <span className="brand-mark" aria-hidden>
-            CS
-          </span>
+          <BrandMark size={36} />
           <span
             style={{
               fontWeight: 600,

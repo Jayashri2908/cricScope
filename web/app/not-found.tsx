@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { BrandMark } from "@/components/BrandMark";
 import { LinkButton } from "@/components/Button";
 
 export const metadata: Metadata = {
   title: "Page not found",
 };
 
-/** Branded 404 — flat surface, CS mark, two recovery paths. */
+/** Branded 404 - flat surface, Seam C mark, two recovery paths. */
 export default function NotFound() {
   return (
     <div className="container section">
@@ -13,13 +14,7 @@ export default function NotFound() {
         className="stack-24"
         style={{ alignItems: "center", textAlign: "center", maxWidth: 680, margin: "0 auto" }}
       >
-        <span
-          className="brand-mark"
-          aria-hidden
-          style={{ width: 56, height: 56, borderRadius: 16, fontSize: 20 }}
-        >
-          CS
-        </span>
+        <BrandMark size={56} radius={16} />
         <div className="stack-16" style={{ alignItems: "center" }}>
           <span className="eyebrow">Error 404</span>
           <h1 className="heading-1">That page is not here.</h1>

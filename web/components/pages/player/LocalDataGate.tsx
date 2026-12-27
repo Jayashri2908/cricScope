@@ -3,6 +3,7 @@
 import { dataStatus } from "@/lib/data";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { useData } from "@/components/hooks";
 import { ErrorState, Skeleton, SkeletonLines } from "@/components/States";
 
@@ -49,9 +50,7 @@ export function LocalDataGate({
         <span className="sr-only">Loading CricScope data…</span>
         <div className="stack-24">
           <div className="stack-8" style={{ alignItems: "center", padding: "40px 0 8px" }}>
-            <div className="brand-mark" style={{ width: 56, height: 56, borderRadius: 16, fontSize: 20 }}>
-              CS
-            </div>
+            <BrandMark size={56} radius={16} />
             <span className="title-4 muted">{label}…</span>
             <span className="caption-4 faint">
               Ball-by-ball records · 6,293 matches · first load may take a few seconds

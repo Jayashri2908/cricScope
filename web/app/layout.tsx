@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { BrandMark } from "@/components/BrandMark";
 import { Nav } from "@/components/nav";
 import { GITHUB_URL, NAV_LINKS } from "@/components/nav-links";
 import "./globals.css";
@@ -59,9 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="footer-inner">
               <div className="stack-8">
                 <div className="row-8" style={{ alignItems: "center" }}>
-                  <span className="brand-mark" aria-hidden>
-                    CS
-                  </span>
+                  <BrandMark size={36} />
                   <span
                     style={{
                       fontWeight: 600,

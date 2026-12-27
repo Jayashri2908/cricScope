@@ -1111,18 +1111,13 @@ a.feature-tile:hover,
 }
 
 .brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--accent-fill);
-  color: var(--accent-fill-ink);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
   flex-shrink: 0;
+  object-fit: contain;
+  user-select: none;
 }
 
 .nav-links {
