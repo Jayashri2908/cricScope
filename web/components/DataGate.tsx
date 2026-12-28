@@ -2,13 +2,13 @@
 
 import { dataStatus } from "@/lib/data";
 import type { ReactNode } from "react";
-import { BrandMark } from "./BrandMark";
+import { CricketLoader } from "./CricketLoader";
 import { useData } from "./hooks";
 import { ErrorState, Skeleton, SkeletonLines } from "./States";
 
 type DataGateProps = {
   children: ReactNode;
-  /** Loading copy under the brand mark. */
+  /** Loading label shown by the cricket loader. */
   label?: string;
 };
 
@@ -44,13 +44,10 @@ export function DataGate({ children, label = "Preparing the CricScope database" 
       <div className="container section" role="status" aria-busy="true" aria-live="polite">
         <span className="sr-only">Loading CricScope data…</span>
         <div className="stack-24">
-          <div className="stack-8" style={{ alignItems: "center", padding: "40px 0 8px" }}>
-            <BrandMark size={56} radius={16} />
-            <span className="title-4 muted">{label}…</span>
-            <span className="caption-4 faint">
-              Ball-by-ball records · 6,293 matches · first load may take a few seconds
-            </span>
-          </div>
+          <CricketLoader
+            label={label}
+            caption="Ball-by-ball records · 6,293 matches · first load may take a few seconds"
+          />
           <div className="kpi-strip">
             {[0, 1, 2, 3].map((i) => (
               <div className="kpi" key={i}>

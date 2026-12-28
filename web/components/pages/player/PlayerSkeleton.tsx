@@ -1,40 +1,26 @@
+import { CricketLoader } from "@/components/CricketLoader";
 import { Skeleton } from "@/components/States";
 import styles from "./player.module.css";
+
+const PLAYER_STEPS = [
+  "Waking the ball-by-ball database",
+  "Finding this player across 6,293 matches",
+  "Shaping career and phase splits",
+  "Drawing the charts",
+  "Almost ready",
+] as const;
 
 /** Loading skeleton shaped like the player profile layout. */
 export function PlayerSkeleton() {
   return (
     <div className="container section-tight stack-24" role="status" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading player profile…</span>
-      {/* Hero identity card */}
-      <div className="panel panel-focal">
-        <div className={styles.heroGrid}>
-          <div className={styles.heroIdentity}>
-            <Skeleton style={{ width: 104, height: 104, borderRadius: 22, flexShrink: 0 }} />
-            <div className="stack-8 grow">
-              <Skeleton style={{ width: 190, height: 24, borderRadius: 999 }} />
-              <Skeleton className="skeleton-text" style={{ width: "48%", height: 30 }} />
-              <Skeleton className="skeleton-text" style={{ width: "40%" }} />
-              <div className="row-8 row-wrap">
-                {[84, 76, 60].map((w, i) => (
-                  <Skeleton key={i} style={{ width: w, height: 24, borderRadius: 999 }} />
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className={styles.heroSide}>
-            <div className={styles.heroStats}>
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} style={{ height: 58, borderRadius: 0 }} />
-              ))}
-            </div>
-            <div className={styles.heroQuiet}>
-              <Skeleton style={{ width: 104, height: 32, borderRadius: 999 }} />
-              <Skeleton style={{ width: 132, height: 24, borderRadius: 999 }} />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Hero identity card: themed cricket loader takes the hero slot */}
+      <CricketLoader
+        label="Loading player profile"
+        steps={PLAYER_STEPS}
+        caption="Reading this player’s innings from the ball-by-ball database. The first load takes a few seconds."
+      />
 
       {/* Sticky toolbar */}
       <div className="panel stack-8">

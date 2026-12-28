@@ -3,6 +3,7 @@
 import { useCallback, useRef, type PointerEvent } from "react";
 import { useReducedMotion } from "@/components/hooks";
 import type { PlayerMedia } from "@/lib/player-media";
+import { PlayerRoleMotion } from "./PlayerRoleMotion";
 import styles from "./player-hero.module.css";
 
 /**
@@ -13,9 +14,11 @@ import styles from "./player-hero.module.css";
  * CricScope crest from the player's monogram and shirt number, so all 19,000+
  * players get the same animated hero without inventing photographs.
  *
- * Everything is CSS driven; pointer movement adds a light tilt and parallax on
- * hover-capable devices, and the whole motion set collapses under
- * prefers-reduced-motion.
+ * A role-specific motion layer (batting, bowling, or alternating for
+ * all-rounders) is drawn above the photo/crest, so every profile also moves
+ * the way that player plays. Everything is CSS driven; pointer movement adds a
+ * light tilt and parallax on hover-capable devices, and the whole motion set
+ * collapses to a still pose under prefers-reduced-motion.
  */
 export function PlayerHeroStage({
   photo,
@@ -99,6 +102,7 @@ export function PlayerHeroStage({
           )}
         </div>
       </div>
+      <PlayerRoleMotion kind={kind} />
       <span className={styles.stageSweep} aria-hidden="true" />
       <figcaption
         className={`${styles.stageCredit} ${photo ? "" : styles.stageCreditStatic}`.trim()}

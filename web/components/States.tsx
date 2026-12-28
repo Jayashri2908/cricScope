@@ -2,8 +2,8 @@
 
 import { ArrowCounterClockwise, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
-import { BrandMark } from "./BrandMark";
 import { Button } from "./Button";
+import { CricketLoader } from "./CricketLoader";
 
 /** Shimmer block. Give it layout-shaped sizing via className/inline styles. */
 export function Skeleton({
@@ -31,12 +31,11 @@ export function SkeletonLines({ n = 3 }: { n?: number }) {
   );
 }
 
-/** Full-panel branded loading state (used while DuckDB initialises). */
+/** Full-panel themed loading state (used while DuckDB initialises). */
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="stack-8" role="status" aria-live="polite" style={{ padding: "48px 24px", alignItems: "center" }}>
-      <BrandMark size={48} radius={14} />
-      <span className="caption-2 muted">{label}…</span>
+    <div role="status" aria-live="polite" style={{ padding: "24px 0" }}>
+      <CricketLoader label={label} />
     </div>
   );
 }

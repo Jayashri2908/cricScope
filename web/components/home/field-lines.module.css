@@ -1,11 +1,16 @@
-/* Decorative Field lines visual: hero's right-hand column on desktop, stacked below copy on narrow screens. */
+/* Decorative match vignette: hero's right-hand column on desktop, stacked below copy on narrow screens.
+   A looping canvas over (deliveries, shots, wickets) sits under a small scoreboard HUD.
+   Fine pointers tilt the canvas like a tabletop; reduced motion freezes the frame. */
 
 .field {
   position: relative;
   width: 100%;
   min-height: 360px;
-  pointer-events: none;
+  pointer-events: auto;
+  touch-action: pan-y;
   opacity: 0.95;
+  perspective: 900px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .canvas {
@@ -15,6 +20,199 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transform: translate3d(var(--tilt-x, 0px), var(--tilt-y, 0px), 0)
+    rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transform-origin: 50% 50%;
+  transition: transform 320ms var(--ease);
+  will-change: transform;
+}
+
+/* — Scoreboard HUD (outside the tilt, floats above the top of the field) — */
+.hud {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hudHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(59, 130, 246, 0.24);
+  background: rgba(13, 16, 23, 0.72);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.hudKicker {
+  color: var(--text-3);
+}
+
+.hudOver {
+  color: var(--text-1);
+}
+
+.hudScore {
+  padding-left: 9px;
+  border-left: 1px solid rgba(148, 163, 184, 0.28);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--saffron);
+  font-variant-numeric: tabular-nums;
+}
+
+.hudWickets {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.hudBalls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1px dashed rgba(125, 211, 252, 0.28);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.chipFilled {
+  border-style: solid;
+  border-color: rgba(148, 163, 184, 0.34);
+  background: rgba(34, 43, 61, 0.9);
+  color: var(--text-1);
+}
+
+.chipOne.chipFilled {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(31, 107, 255, 0.24);
+  color: #bfe0ff;
+}
+
+.chipFour.chipFilled {
+  border-color: rgba(95, 212, 255, 0.75);
+  background: rgba(95, 212, 255, 0.16);
+  color: var(--cyan);
+}
+
+.chipSix.chipFilled {
+  border-color: rgba(255, 153, 51, 0.85);
+  background: rgba(255, 153, 51, 0.2);
+  color: #ffc078;
+}
+
+.chipW.chipFilled {
+  border-color: rgba(251, 113, 133, 0.78);
+  background: rgba(251, 113, 133, 0.18);
+  color: #fda4af;
+}
+
+.chipActive {
+  border-style: solid;
+  border-color: rgba(186, 230, 253, 0.62);
+  animation: chip-pulse 2.9s ease-in-out infinite;
+}
+
+.chipActive.chipFour,
+.chipActive.chipSix,
+.chipActive.chipW {
+  animation-name: chip-pulse-strong;
+}
+
+@keyframes chip-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(186, 230, 253, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(186, 230, 253, 0);
+  }
+}
+
+@keyframes chip-pulse-strong {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 214, 153, 0.5);
+  }
+  55% {
+    box-shadow: 0 0 0 6px rgba(255, 214, 153, 0);
+  }
+}
+
+/* — Warm Paper tuning — */
+:global([data-theme="light"]) .hudHead {
+  border-color: rgba(31, 95, 224, 0.2);
+  background: rgba(255, 253, 248, 0.82);
+  box-shadow: 0 6px 16px rgba(72, 50, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:global([data-theme="light"]) .hudScore {
+  border-left-color: rgba(120, 100, 70, 0.24);
+}
+
+:global([data-theme="light"]) .chip {
+  border-color: rgba(31, 95, 224, 0.24);
+}
+
+:global([data-theme="light"]) .chipFilled {
+  border-color: rgba(87, 76, 62, 0.32);
+  background: #f3eadb;
+  color: var(--text-1);
+}
+
+:global([data-theme="light"]) .chipOne.chipFilled {
+  border-color: rgba(31, 95, 224, 0.42);
+  background: rgba(31, 95, 224, 0.12);
+  color: var(--accent);
+}
+
+:global([data-theme="light"]) .chipFour.chipFilled {
+  border-color: rgba(14, 116, 144, 0.6);
+  background: rgba(14, 116, 144, 0.12);
+  color: var(--cyan);
+}
+
+:global([data-theme="light"]) .chipSix.chipFilled {
+  border-color: rgba(180, 83, 9, 0.65);
+  background: rgba(180, 83, 9, 0.13);
+  color: var(--saffron);
+}
+
+:global([data-theme="light"]) .chipW.chipFilled {
+  border-color: rgba(190, 18, 60, 0.55);
+  background: rgba(190, 18, 60, 0.1);
+  color: #be123c;
 }
 
 @media (max-width: 1020px) {
@@ -26,14 +224,47 @@
 
 @media (max-width: 720px) {
   .field {
-    height: 240px;
+    height: 250px;
   }
 }
 
 @media (max-width: 560px) {
   .field {
-    height: 220px;
-    opacity: 0.92;
+    height: 232px;
+    opacity: 0.94;
+  }
+
+  .hudHead {
+    gap: 7px;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+
+  .chip {
+    width: 21px;
+    height: 21px;
+    font-size: 10px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .canvas {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    transform: none;
+    transition: none;
+  }
+
+  .chip,
+  .chipActive,
+  .chipActive.chipFour,
+  .chipActive.chipSix,
+  .chipActive.chipW {
+    animation: none;
   }
 }
 
