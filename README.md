@@ -45,17 +45,17 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 ## 📸 Product tour
 
 <p align="center">
-  <a href="https://cricscope.vercel.app"><img src="docs/assets/home.png" alt="CricScope home page with animated field-lines hero" width="100%"></a>
+  <a href="https://cricscope.vercel.app"><img src="docs/assets/home.png" alt="CricScope home page with the looping match-vignette hero and scoreboard" width="100%"></a>
   <br>
-  <sub><b>Home</b> — animated field-lines hero, quick player search, featured profiles, run leaders and latest results.</sub>
+  <sub><b>Home</b> — a looping match vignette with a live scoreboard, quick player search, featured profiles, run leaders and latest results.</sub>
 </p>
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/assets/player.png" alt="Virat Kohli player profile">
+      <img src="docs/assets/player.png" alt="Virat Kohli player profile with an animated batting hero stage over his licensed portrait">
       <br>
-      <sub><b>Player Profile</b> — signal cards, phase radar, season charts, rolling form, venues and matchups, with a Super Over toggle.</sub>
+      <sub><b>Player Profile</b> — an animated role-specific hero over a licensed portrait or generated crest, signal cards, phase radar, season charts, rolling form, venues and matchups, with a Super Over toggle.</sub>
     </td>
     <td width="50%">
       <img src="docs/assets/leaderboards.png" alt="CricScope leaderboards">
@@ -69,8 +69,8 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 
 | Route | What you get |
 |---|---|
-| [`/`](https://cricscope.vercel.app/) | Hero with animated field lines, global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
-| [`/player?player=<id>`](https://cricscope.vercel.app/player?player=ba607b88) | Format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form — plus **Form / Venues / Matchups** tabs with rolling-rate curves, ground splits, head-to-head dominance and collapsible opponent splits |
+| [`/`](https://cricscope.vercel.app/) | Hero with a looping canvas match vignette and live scoreboard, global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
+| [`/player?player=<id>`](https://cricscope.vercel.app/player?player=ba607b88) | Animated hero stage (licensed portrait on a role-specific batter, bowler or all-rounder motion layer, or a generated crest), format splits, Super Over toggle, signal cards (form pulse, milestone watch, phase edge), season and phase charts, recent form — plus **Form / Venues / Matchups** tabs with rolling-rate curves, ground splits, head-to-head dominance and collapsible opponent splits |
 | [`/leaderboards?metric=<metric>`](https://cricscope.vercel.app/leaderboards) | Top-3 podium with a focal No. 1 card and a complete sortable top 10 table; switch between runs, average, strike rate and wickets |
 | `/compare?players=<id,id,id>` | Side-by-side identity cards, metric deltas table, indexed radar and head-to-head table |
 | `/scorecard?match=<match_id>` | Scoreboard hero with team colour bars, innings pills, batting and bowling cards, fall-of-wickets and partnerships |
@@ -86,6 +86,8 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 - 🔁 **Regulation by default** — career views exclude Super Overs; flip the toggle (or use the `*_with_super_over` views) to include them.
 - 🎯 **Context-aware profiles** — rolling form curves, venue splits and batter-vs-bowler matchups on every player.
 - 📊 **Power BI companion** - a versioned PBIP report and semantic model built from the same DuckDB marts.
+- 🎬 **Motion with restraint** — a looping match vignette on the home hero (run-up, bat swing, fours, sixes, bowled, live scoreboard), role-specific hero motion for batters, bowlers and all-rounders, and a themed cricket loader while DuckDB-WASM boots. Pure CSS, SVG and Canvas 2D — no animation library; pauses offscreen or in hidden tabs and collapses to a still frame under `prefers-reduced-motion`.
+- 🖼️ **A hero for every player** — 174 top-register players carry openly licensed Wikimedia Commons portraits with visible credit and licence links; every other Cricsheet player gets a generated animated CricScope crest, so no profile is a blank box and no photo is invented.
 - **Two appearances** - **India Blue v2** (default dark) and **Warm Paper** (light) share one royal-blue brand; flip themes with the sun / moon button in the nav, remembered per browser.
 
 ---
@@ -180,7 +182,7 @@ Nothing is queried on a server: every page is static HTML that loads the DuckDB-
 |---|---|
 | **Pipeline** | Python 3.13, requests, pandas, PyArrow, DuckDB |
 | **Storage** | DuckDB + Parquet |
-| **Web app** | Next.js 16 (App Router, static export), React 19, TypeScript, DuckDB-WASM 1.32, Recharts, Phosphor Icons |
+| **Web app** | Next.js 16 (App Router, static export), React 19, TypeScript, DuckDB-WASM 1.32, Recharts, Phosphor Icons, CSS/SVG/Canvas 2D motion (no animation library) |
 | **BI companion** | Power BI PBIP — 4 report pages, 10-table semantic model, 36 DAX measures |
 | **Tests** | pytest, ruff, `tsc --noEmit`, Next.js static build, GitHub Actions |
 | **Deployment** | Vercel (static export in `web/`) |
@@ -247,10 +249,11 @@ t20-player-intelligence/
 ├── web/                      # Next.js 16 static-export app
 │   ├── app/                  # routes: /, /player, /leaderboards, /compare,
 │   │                         #         /scorecard, /teams, /tournament, /about
-│   ├── components/           # shared UI + page components
-│   ├── lib/                  # DuckDB-WASM engine, typed data API, constants
+│   ├── components/           # shared UI + page components (CricketLoader, PlayerHeroStage,
+│   │                         #         PlayerRoleMotion, home FieldLines match vignette)
+│   ├── lib/                  # DuckDB-WASM engine, typed data API, constants, player-media credits
 │   ├── scripts/              # export_web_data.py
-│   └── public/               # generated Parquet + WASM assets (gitignored)
+│   └── public/               # generated Parquet + WASM (gitignored); /players licensed cutouts
 ├── powerbi/                  # CricScope.pbip, 4-page report, 10-table model
 ├── tests/                    # parser, scoring rules, reconciliation, views
 ├── docs/                     # plan, data dictionary, validation, deployment
@@ -267,7 +270,9 @@ t20-player-intelligence/
 ## 🗄️ Data & validation
 
 All raw data comes from **Cricsheet** ball-by-ball JSON under its open licence.
-**Required attribution: "Data provided by Cricsheet."** No scraping of Cricbuzz or ESPNcricinfo; no copyrighted logos or player photos.
+**Required attribution: "Data provided by Cricsheet."** No scraping of Cricbuzz or ESPNcricinfo, and no copyrighted logos.
+
+Player portraits are not scraped either. 174 top-register players have openly licensed Wikimedia Commons photos, cut out from their backgrounds and committed as transparent WebP files under `web/public/players/`. Every portrait keeps its author credit, licence and source link beneath the hero stage, and the manifest in `web/lib/player-media.ts` records them (CC BY, CC BY-SA, CC0, public domain and GODL-India). Players without a suitable photo — the vast majority of the 19,000+ register — get a generated CricScope crest built from their initials and shirt number, so no photo is borrowed without a recorded licence or invented.
 
 The parser is tested against known scorecards and every match reconciles at delivery, innings and match level:
 
@@ -325,7 +330,11 @@ No database secrets or tokens are needed on Vercel. See [`docs/deployment.md`](d
 
 **India Blue v2 (default dark)** pairs a near-black ink canvas and neutral charcoal surfaces with royal jersey blue for fills, azure for text and icons, saffron warmth and gold for wins. A **Warm Paper** light theme swaps in an alabaster canvas, espresso ink and deeper data inks tuned for contrast on paper - same brand, one toggle away. Geist type with Geist Mono numerals, phase radar and percentile visuals carry into the Power BI companion, whose `CricScopeDark` theme matches the web app.
 
-Accessibility and motion are part of the build: WCAG AA text tokens, keyboard-accessible Recharts layers, a focus-trapped mobile nav dialog, polite live-region skeletons, and `prefers-reduced-motion` collapse across CSS and charts. The home hero's Field Lines visual is a dependency-free Canvas 2D layer that draws once under reduced motion and pauses when offscreen.
+Accessibility and motion are part of the build: WCAG AA text tokens, keyboard-accessible Recharts layers, a focus-trapped mobile nav dialog, polite live-region loading states, and `prefers-reduced-motion` collapse across CSS, SVG, charts and canvas. Motion is dependency-free — CSS keyframes, inline SVG and one Canvas 2D loop, no animation library:
+
+- **Home match vignette** — the hero's right-hand column plays a looping top-down over on canvas: run-up, bounce on a good length, bat swing, then 0, 1, 4, W, 6, 1 with a ticking `Match moment` scoreboard pill. A four flashes the rope cyan, a six bursts gold, a wicket breaks the stumps and sends the bails flying, and a single swaps the runners' ends. A fine pointer tilts the field slightly; offscreen or hidden tabs pause the single `requestAnimationFrame` loop, and reduced motion shows one composed still frame. The over is illustrative, not a real match — Cricsheet has no shot coordinates, so no wagon wheel or shot map is invented.
+- **Role-specific player heroes** — every profile layers a batter rhythm (crease pulse, bat swing, delivery and boundary traces), a bowler rhythm (run-up dashes, stumps and bails, release ripple, spinning seam ball), or for all-rounders an alternation of both, over the licensed portrait or generated crest.
+- **Cricket loader** — while DuckDB-WASM initialises and the player profile is being fetched, a themed SVG pitch draws in, the ball comes down the pitch, the bat swings, and status lines and a progress bar track the wait. It follows the active theme, collapses to a still pose under reduced motion, and carries polite live-region labels for assistive tech.
 
 Explore the five design options and interactive previews in [`docs/design-options.md`](docs/design-options.md) and [`docs/mockups/`](docs/mockups/).
 
@@ -345,6 +354,7 @@ Explore the five design options and interactive previews in [`docs/design-option
 | 7 | BBL, CPL, SA20 and ILT20 (PSL excluded by request) | ✅ |
 | 8 | Advanced analytics | ⬜ Optional |
 | 9 | Deployment and portfolio packaging | ✅ Live on Vercel |
+| 10 | Motion and player identity: match-vignette hero, role-specific player motion, cricket loader, licensed portrait heroes | ✅ |
 
 Full plan: [`docs/plan.md`](docs/plan.md).
 
@@ -353,6 +363,7 @@ Full plan: [`docs/plan.md`](docs/plan.md).
 ## 📄 Licence & attribution
 
 - **Data:** [Cricsheet](https://cricsheet.org/) open data — *"Data provided by Cricsheet."*
+- **Player portraits:** openly licensed Wikimedia Commons files (CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0, CC0, public domain, GODL-India). Per-file author, licence and source URL are listed in [`web/lib/player-media.ts`](web/lib/player-media.ts) and linked beneath each portrait. Players without a licensed photo use the generated CricScope crest.
 - **Code licence:** to be added.
 - **Legacy files:** the original 2024 PBIX, CSV and images live in [`legacy/2024/`](legacy/2024/) as reference material, not production data.
 - **Exclusions:** the Pakistan Super League is intentionally excluded; no PSL data is downloaded, parsed or displayed.
