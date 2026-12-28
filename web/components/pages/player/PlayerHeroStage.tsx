@@ -6,20 +6,27 @@ import type { PlayerMedia } from "@/lib/player-media";
 import styles from "./player-hero.module.css";
 
 /**
- * Animated photo stage for the player hero.
- * Only rendered when an openly licensed, background-free portrait exists for
- * the player (see lib/player-media.ts). Everything is CSS driven; pointer
- * movement adds a light tilt and parallax on hover-capable devices, and the
- * whole motion set collapses under prefers-reduced-motion.
+ * Animated hero stage used by every player profile.
+ *
+ * When an openly licensed, background-free portrait exists it floats on the
+ * stage with a credit link. Otherwise the same stage renders a generated
+ * CricScope crest from the player's monogram and shirt number, so all 19,000+
+ * players get the same animated hero without inventing photographs.
+ *
+ * Everything is CSS driven; pointer movement adds a light tilt and parallax on
+ * hover-capable devices, and the whole motion set collapses under
+ * prefers-reduced-motion.
  */
 export function PlayerHeroStage({
   photo,
   monogram,
   shirtNumber,
+  kind,
 }: {
-  photo: PlayerMedia;
+  photo?: PlayerMedia;
   monogram: string;
   shirtNumber?: number;
+  kind?: string;
 }) {
   const stageRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -57,7 +64,8 @@ export function PlayerHeroStage({
   return (
     <figure
       ref={stageRef}
-      className={styles.heroStage}
+      className={`${styles.heroStage} ${photo ? "" : styles.heroStageCrest}`.trim()}
+      data-kind={kind ?? "batting"}
       onPointerMove={handleMove}
       onPointerLeave={reset}
       onPointerCancel={reset}
@@ -70,27 +78,43 @@ export function PlayerHeroStage({
       <span className={styles.stageRingInner} aria-hidden="true" />
       <div className={styles.stageFloat} aria-hidden="true">
         <div className={styles.stageParallax}>
-          <img
-            className={styles.stagePhoto}
-            src={photo.src}
-            alt=""
-            width={568}
-            height={668}
-            draggable={false}
-            decoding="async"
-          />
+          {photo ? (
+            <img
+              className={styles.stagePhoto}
+              src={photo.src}
+              alt=""
+              width={568}
+              height={668}
+              draggable={false}
+              decoding="async"
+            />
+          ) : (
+            <div className={styles.stageCrest}>
+              <span className={styles.stageCrestSeam} />
+              <span className={styles.stageCrestMonogram}>{monogram}</span>
+              {shirtNumber !== undefined ? (
+                <span className={styles.stageCrestNumber}>{shirtNumber}</span>
+              ) : null}
+            </div>
+          )}
         </div>
       </div>
       <span className={styles.stageSweep} aria-hidden="true" />
-      <figcaption className={styles.stageCredit}>
-        <a
-          href={photo.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          title={`${photo.alt} — ${photo.credit}, ${photo.license}`}
-        >
-          Photo: {photo.credit} · {photo.license}
-        </a>
+      <figcaption
+        className={`${styles.stageCredit} ${photo ? "" : styles.stageCreditStatic}`.trim()}
+      >
+        {photo ? (
+          <a
+            href={photo.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            title={`${photo.alt} — ${photo.credit}, ${photo.license}`}
+          >
+            Photo: {photo.credit} · {photo.license}
+          </a>
+        ) : (
+          <span>CricScope crest</span>
+        )}
       </figcaption>
     </figure>
   );

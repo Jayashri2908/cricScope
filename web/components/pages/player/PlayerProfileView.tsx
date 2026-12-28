@@ -457,31 +457,19 @@ function PlayerProfileInner() {
       </span>
       {/* Hero ------------------------------------------------------- */}
       <section
-        className={`panel panel-focal ${styles.hero} ${busy ? styles.updating : ""} ${heroMedia ? heroStyles.photoHero : ""}`.trim()}
+        className={`panel panel-focal ${styles.hero} ${busy ? styles.updating : ""} ${heroStyles.photoHero}`.trim()}
         aria-label="Player summary"
       >
         <div className={styles.heroGrid}>
-          <div className={`${styles.heroIdentity} ${heroMedia ? heroStyles.photoHeroIdentity : ""}`.trim()}>
-            {heroMedia ? (
-              <PlayerHeroStage
-                key={profile.id}
-                photo={heroMedia}
-                monogram={monogram}
-                shirtNumber={shirtNumber}
-              />
-            ) : (
-              <div className={styles.identityMark} aria-hidden="true">
-                {shirtNumber !== undefined ? (
-                  <>
-                    <span className={styles.jerseyInitials}>{monogram}</span>
-                    <span className={styles.jerseyNo}>{shirtNumber}</span>
-                  </>
-                ) : (
-                  <span className={styles.jerseyMonogram}>{monogram}</span>
-                )}
-              </div>
-            )}
-            <div className={`stack-8 ${heroMedia ? heroStyles.photoCopy : ""}`.trim()}>
+          <div className={`${styles.heroIdentity} ${heroStyles.photoHeroIdentity}`.trim()}>
+            <PlayerHeroStage
+              key={profile.id}
+              photo={heroMedia}
+              monogram={monogram}
+              shirtNumber={shirtNumber}
+              kind={kind}
+            />
+            <div className={`stack-8 ${heroStyles.photoCopy}`.trim()}>
               <div className="row-8 row-wrap">
                 <span className="eyebrow">Player profile · {split.format}</span>
                 <Badge tone={kindInfo.tone}>{kindInfo.label}</Badge>
