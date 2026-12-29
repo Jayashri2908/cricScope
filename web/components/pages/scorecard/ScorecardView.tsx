@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Panel } from "@/components/Panel";
 import { SearchInput } from "@/components/SearchInput";
+import { LiveScores } from "@/components/live/LiveScores";
 import { Select, type SelectOption } from "@/components/Select";
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/States";
 import { useData, useDebouncedValue } from "@/components/hooks";
@@ -97,6 +98,8 @@ export function ScorecardView() {
             </p>
           </div>
         </header>
+
+        <LiveScores />
 
         <Panel title="Find a match" hint="Filter by competition, then search by team, venue or competition name">
           <div className="stack-16">

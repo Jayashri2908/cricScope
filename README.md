@@ -38,7 +38,7 @@ CricScope answers the questions a T20 analyst actually asks — across **6,293 m
 - How does a player compare with another player — or against every opponent they've faced?
 - What do a **venue**, a **team** or a **tournament** look like across seasons?
 
-The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, validates the results against known scorecards and builds a DuckDB star schema. The web app then ships **Parquet snapshots** and runs the whole analytics workload **client-side with DuckDB-WASM** — no server, no database token, no API keys.
+The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, validates the results against known scorecards and builds a DuckDB star schema. The web app then ships **Parquet snapshots** and runs the whole analytics workload **client-side with DuckDB-WASM** — no database server, no database token. The only server code is one small, cached `/api/live` proxy that powers the live-score strip from CricketData.org.
 
 ---
 
@@ -69,11 +69,11 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 
 | Route | What you get |
 |---|---|
-| [`/`](https://cricscope.vercel.app/) | Hero with a looping canvas match vignette and live scoreboard, global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
+| [`/`](https://cricscope.vercel.app/) | Hero with a looping canvas match vignette and live scoreboard, **live scores** strip (matches in progress, padded with recent results, auto-refresh), global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
 | [`/player?player=<id>`](https://cricscope.vercel.app/player?player=ba607b88) | Animated hero stage (licensed portrait on a role-specific batter, bowler or all-rounder motion layer, or a generated crest), format splits, Super Over toggle, signal cards (form meter, milestone watch, phase edge), season and phase charts, recent form — plus **Form / Venues / Matchups** tabs with rolling-rate curves, ground splits, head-to-head dominance and collapsible opponent splits |
 | [`/leaderboards?metric=<metric>`](https://cricscope.vercel.app/leaderboards) | Top-3 podium with a focal No. 1 card and a complete sortable top 10 table; switch between runs, average, strike rate and wickets |
 | `/compare?players=<id,id,id>` | Side-by-side identity cards, metric deltas table, indexed radar and head-to-head table |
-| `/scorecard?match=<match_id>` | Scoreboard hero with team colour bars, innings pills, batting and bowling cards, fall-of-wickets and partnerships |
+| `/scorecard?match=<match_id>` | Live scores strip plus the match centre: scoreboard hero with team colour bars, innings pills, batting and bowling cards, fall-of-wickets and partnerships |
 | `/teams?team=<team_id>` | Team crest, record bar and win rate, top batters, top wicket-takers and recent results |
 | `/tournament?tournament=<key>` | Nine tournament presets across **Overview, Teams, Venues, Matches** and an optional Power BI tab |
 | `/about` | Coverage, metric definitions and data caveats |
@@ -83,6 +83,7 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 - 🏏 **Six competitions** — men's T20Is, IPL, BBL, CPL, SA20 and ILT20.
 - ⏱️ **Phase intelligence** — Powerplay (overs 1–6), Middle (7–15) and Death (16–20) splits for batters and bowlers.
 - ⚡ **Zero-server analytics** — DuckDB-WASM boots locally and queries Parquet snapshots in the browser.
+- 🟠 **Live scores** — matches in progress from CricketData.org, T20s listed first, refreshed through one cached route with quota-aware polling (60s → 30min) and a "show all live" toggle; kept separate from the Cricsheet career record until a match lands in the snapshot.
 - 🔁 **Regulation by default** — career views exclude Super Overs; flip the toggle (or use the `*_with_super_over` views) to include them.
 - 🎯 **Context-aware profiles** — rolling form curves, venue splits and batter-vs-bowler matchups on every player.
 - 📊 **Power BI companion** - a versioned PBIP report and semantic model built from the same DuckDB marts.
@@ -123,7 +124,7 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
   <img src="docs/assets/architecture.svg" alt="CricScope system architecture: Cricsheet → Python pipeline → DuckDB + Parquet → Next.js web app and Power BI companion" width="100%">
 </p>
 
-The pipeline turns raw ball-by-ball JSON into a DuckDB star schema and Parquet marts. The same marts feed two consumers: a statically exported Next.js app that queries Parquet **in the browser** via DuckDB-WASM, and a Power BI companion report.
+The pipeline turns raw ball-by-ball JSON into a DuckDB star schema and Parquet marts. The same marts feed two consumers: a statically prerendered Next.js app that queries Parquet **in the browser** via DuckDB-WASM, and a Power BI companion report. A single Next.js route handler (`/api/live`) proxies live scores from CricketData.org; it never touches the career analytics.
 
 ### Pipeline flow
 
@@ -153,7 +154,7 @@ flowchart LR
 sequenceDiagram
     autonumber
     participant U as Browser
-    participant A as Next.js static export
+    participant A as Next.js static pages
     participant D as DuckDB-WASM
     participant P as Parquet snapshots
     U->>A: GET /player?player=ba607b88
@@ -165,7 +166,7 @@ sequenceDiagram
     D-->>U: Result rows → charts and tables
 ```
 
-Nothing is queried on a server: every page is static HTML that loads the DuckDB-WASM engine and registers each Parquet snapshot as a view with the same name as the exported table. `web/lib/data.ts` is the typed data API; `web/lib/db.ts` manages the engine.
+Career analytics never touch a server: every page is prerendered HTML that loads the DuckDB-WASM engine and registers each Parquet snapshot as a view with the same name as the exported table. `web/lib/data.ts` is the typed data API; `web/lib/db.ts` manages the engine. The one exception is the live-score strip, which calls `GET /api/live` — a cached proxy that holds `CRICKETDATA_API_KEY` server-side and polls the provider only as often as the free daily quota allows.
 
 ### Data model
 
@@ -182,10 +183,10 @@ Nothing is queried on a server: every page is static HTML that loads the DuckDB-
 |---|---|
 | **Pipeline** | Python 3.13, requests, pandas, PyArrow, DuckDB |
 | **Storage** | DuckDB + Parquet |
-| **Web app** | Next.js 16 (App Router, static export), React 19, TypeScript, DuckDB-WASM 1.32, Recharts, Phosphor Icons, CSS/SVG/Canvas 2D motion (no animation library) |
+| **Web app** | Next.js 16 (App Router, prerendered pages + one `/api/live` route handler), React 19, TypeScript, DuckDB-WASM 1.32, Recharts, Phosphor Icons, CSS/SVG/Canvas 2D motion (no animation library) |
 | **BI companion** | Power BI PBIP — 4 report pages, 10-table semantic model, 36 DAX measures |
-| **Tests** | pytest, ruff, `tsc --noEmit`, Next.js static build, GitHub Actions |
-| **Deployment** | Vercel (static export in `web/`) |
+| **Tests** | pytest, ruff, `tsc --noEmit`, Next.js production build, GitHub Actions |
+| **Deployment** | Vercel (Next.js app in `web/`; env var `CRICKETDATA_API_KEY` for live scores) |
 
 ---
 
@@ -246,12 +247,13 @@ t20-player-intelligence/
 │   ├── aggregate.py          # DuckDB star schema, views, 29 marts
 │   └── validate_aggregate.py # 48 aggregate checks
 ├── data/                     # raw, interim, processed, enrichment (gitignored)
-├── web/                      # Next.js 16 static-export app
+├── web/                      # Next.js 16 app (prerendered pages + /api/live route)
 │   ├── app/                  # routes: /, /player, /leaderboards, /compare,
-│   │                         #         /scorecard, /teams, /tournament, /about
+│   │   ├── api/live/         #         /scorecard, /teams, /tournament, /about
+│   │                         #         + cached live-score proxy (CricketData.org)
 │   ├── components/           # shared UI + page components (CricketLoader, PlayerHeroStage,
-│   │                         #         PlayerRoleMotion, home FieldLines match vignette)
-│   ├── lib/                  # DuckDB-WASM engine, typed data API, constants, player-media credits
+│   │                         #         PlayerRoleMotion, home FieldLines match vignette, LiveScores)
+│   ├── lib/                  # DuckDB-WASM engine, typed data API, constants, player-media credits, live feed normaliser
 │   ├── scripts/              # export_web_data.py
 │   └── public/               # generated Parquet + WASM (gitignored); /players licensed cutouts
 ├── powerbi/                  # CricScope.pbip, 4-page report, 10-table model
@@ -269,8 +271,8 @@ t20-player-intelligence/
 
 ## 🗄️ Data & validation
 
-All raw data comes from **Cricsheet** ball-by-ball JSON under its open licence.
-**Required attribution: "Data provided by Cricsheet."** No scraping of Cricbuzz or ESPNcricinfo, and no copyrighted logos.
+All career and match-centre data comes from **Cricsheet** ball-by-ball JSON under its open licence.
+**Required attribution: "Data provided by Cricsheet."** No scraping of Cricbuzz or ESPNcricinfo, and no copyrighted logos. The live-score strip is the one exception to the Cricsheet-only rule: it reads current matches from the CricketData.org API (via the cached `/api/live` proxy) and is labelled as such, with team crests loaded from the provider and hidden cleanly if unavailable. Live scores never feed career statistics — those update only when the next Cricsheet snapshot is built.
 
 Player portraits are not scraped either. 174 top-register players have openly licensed Wikimedia Commons photos, cut out from their backgrounds and committed as transparent WebP files under `web/public/players/`. Every portrait keeps its author credit, licence and source link beneath the hero stage, and the manifest in `web/lib/player-media.ts` records them (CC BY, CC BY-SA, CC0, public domain and GODL-India). Players without a suitable photo — the vast majority of the 19,000+ register — get a generated CricScope crest built from their initials and shirt number, so no photo is borrowed without a recorded licence or invented.
 
@@ -311,7 +313,7 @@ See [`powerbi/README.md`](powerbi/README.md) and [`powerbi/model.md`](powerbi/mo
 
 Live at **[cricscope.vercel.app](https://cricscope.vercel.app)**.
 
-`web/` is a statically exported Next.js app. Because the Parquet snapshots and WASM assets are generated locally and gitignored, the Vercel project's Ignore Command is set to `exit 0` — **pushes to GitHub do not create deployments**. Production updates come from the CLI:
+`web/` is a Next.js app whose pages are statically prerendered; only `/api/live` runs on demand. Because the Parquet snapshots and WASM assets are generated locally and gitignored, the Vercel project's Ignore Command is set to `exit 0` — **pushes to GitHub do not create deployments**. Production updates come from the CLI:
 
 ```bash
 # from the repo root, with .venv and the DuckDB database available
@@ -322,7 +324,7 @@ npm run typecheck
 vercel --prod --yes
 ```
 
-No database secrets or tokens are needed on Vercel. See [`docs/deployment.md`](docs/deployment.md) and [`web/README.md`](web/README.md) for details.
+Set one Vercel environment variable before deploying: `CRICKETDATA_API_KEY` (free key from [cricketdata.org](https://cricketdata.org); 100 hits/day). Without it, pages still work and the live strip shows a quiet unavailable state. No database secrets or tokens are needed. See [`docs/deployment.md`](docs/deployment.md) and [`web/README.md`](web/README.md) for details.
 
 ---
 

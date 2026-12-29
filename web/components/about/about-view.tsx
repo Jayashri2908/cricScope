@@ -67,6 +67,7 @@ const CAVEATS = [
   "2026 World Cup published leaders are present and reconcile with the data.",
   "Identities follow Cricsheet IDs. Duplicate names resolve to the highest-volume identity.",
   "League and international totals combine only under All T20s.",
+  "Live scores are separate: matches in progress come from CricketData.org and never feed career totals.",
 ];
 
 type MetricRow = { metric: string; definition: string };
@@ -89,7 +90,10 @@ const METRICS: MetricRow[] = [
 const STACK = [
   { label: "Pipeline", text: "Python 3.13 with requests, pandas and PyArrow." },
   { label: "Storage", text: "DuckDB star schema, with Parquet marts for the Power BI companion." },
-  { label: "Web app", text: "Next.js App Router, React 19, Recharts and DuckDB-WASM running in the browser." },
+  {
+    label: "Web app",
+    text: "Next.js App Router, React 19, Recharts and DuckDB-WASM in the browser, plus one cached proxy route for live scores.",
+  },
   { label: "Tests", text: "19 parser checks and 35 aggregate checks pass before data ships." },
 ];
 
@@ -163,7 +167,10 @@ export function AboutView() {
                 </div>
                 <p className="body-6 muted">
                   Data provided by Cricsheet. No Cricbuzz, ESPNcricinfo or other site is scraped.
-                  No copyrighted logos are used. Player avatars are generated initials.
+                  The one exception is the live-score strip on Home and Match centre: those
+                  scores come from the CricketData.org API through a cached server route and stay
+                  separate from career numbers. No copyrighted logos are used. Player avatars are
+                  generated initials.
                   Profile heroes show openly licensed Wikimedia Commons portraits (credited
                   beneath the image) where one exists; every other player gets a generated
                   CricScope crest.

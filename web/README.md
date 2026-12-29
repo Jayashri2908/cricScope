@@ -1,8 +1,8 @@
 # CricScope web app (Next.js on Vercel)
 
-The Vercel-native edition of CricScope, live at <https://cricscope.vercel.app>. It is a statically exported Next.js App Router app that runs the full T20 analytics workload in the browser with DuckDB-WASM over Parquet snapshots.
+The Vercel-native edition of CricScope, live at <https://cricscope.vercel.app>. It is a Next.js App Router app whose pages are statically prerendered and run the full T20 analytics workload in the browser with DuckDB-WASM over Parquet snapshots. The only server code is `app/api/live/route.ts`, a cached proxy for the live-score strip.
 
-- **Framework:** Next.js 16 (App Router, `output: "export"`), React 19, TypeScript
+- **Framework:** Next.js 16 (App Router, prerendered pages + one dynamic route handler), React 19, TypeScript
 - **Analytics engine:** `@duckdb/duckdb-wasm` 1.32.0, loaded from local static assets (no CDN)
 - **Charts and icons:** Recharts, Phosphor Icons
 - **Data source:** [Cricsheet](https://cricsheet.org/) ball-by-ball T20 data, prepared by `pipeline/` into `data/processed/t20.duckdb`
@@ -12,7 +12,8 @@ The Vercel-native edition of CricScope, live at <https://cricscope.vercel.app>. 
 1. `web/scripts/export_web_data.py` reads `data/processed/t20.duckdb` and writes Parquet snapshots to `web/public/data/`. It also copies the DuckDB-WASM engine files to `web/public/duckdb/`.
 2. `web/lib/db.ts` boots DuckDB-WASM in the browser and registers each Parquet file as a view with the same name as the exported table.
 3. `web/lib/data.ts` holds the typed data API. It queries those views and returns snake_case keys with consistent rounding and null handling.
-4. Pages are statically exported HTML that load data in the browser. No server or runtime database is required.
+4. Pages are prerendered HTML that load data in the browser. No runtime database is required.
+5. The live-score strip calls `GET /api/live`, which proxies CricketData.org (CricAPI) `currentMatches` with an in-memory + CDN cache and a quota-aware TTL (60s while the free 100 hits/day budget is healthy, stretching to 30 minutes as it runs low). The key stays server-side in `CRICKETDATA_API_KEY`. Live scores never feed career statistics.
 
 Generated assets are not committed:
 
@@ -28,11 +29,12 @@ Committed static assets live alongside them: `web/public/players/*` holds the 17
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: asymmetric hero with a looping Canvas match vignette (delivery, bat swing, 0/1/4/W/6 scoreboard), global player search palette (Ctrl/Cmd+K), bento of player search, featured players, run leaders, latest results |
+| `/` | Home: asymmetric hero with a looping Canvas match vignette (delivery, bat swing, 0/1/4/W/6 scoreboard), live-score strip (matches in progress, padded with recent results, auto-refresh, show-all toggle), global player search palette (Ctrl/Cmd+K), bento of player search, featured players, run leaders, latest results |
+| `/api/live` | Cached JSON proxy for live scores (CricketData.org); `Cache-Control: s-maxage` tied to the remaining daily quota |
 | `/player?player=<id>` | Player profile: animated hero stage (licensed Wikimedia Commons portrait when available, otherwise a generated CricScope crest) with role-specific batter, bowler or all-rounder motion; format splits, Super Over toggle, signal cards (form meter, milestone watch, phase edge), season and phase charts, recent form, plus Form / Venues / Matchups analytics tabs with insight strips, highlighted best innings, azure rolling-rate area, focal top-ground card, two-tone head-to-head dominance bar and collapsible opponent splits |
 | `/leaderboards?metric=<metric>` | Leaderboards: top-3 podium (focal No. 1), complete top 10 sortable table, metric filter, profile launcher |
 | `/compare?players=<id,id,id>` | Compare players: side-by-side identity cards, metric deltas table, indexed radar and head to head table |
-| `/scorecard?match=<match_id>` | Match scorecard: scoreboard hero with team colour bars, innings pills, batting, bowling, fall-of-wickets cards, partnerships |
+| `/scorecard?match=<match_id>` | Match scorecard: live-score strip, scoreboard hero with team colour bars, innings pills, batting, bowling, fall-of-wickets cards, partnerships |
 | `/teams?team=<team_id>` | Team profile: identity header with initials crest and generated team accent, record bar and win rate, top batters, top wicket takers, recent results |
 | `/tournament?tournament=<key>` | Tournament report: phase bento (champion, final, teams, matches), overview, teams, venues, matches timeline + table, Power BI tab |
 | `/about` | About and data: coverage, metric definitions, caveats |
@@ -69,15 +71,15 @@ npm run dev
 
 Open `http://localhost:3000`. The first page load downloads the DuckDB-WASM runtime and Parquet snapshots, then queries run in the browser.
 
-To test the static export exactly as deployed:
+For live scores locally, copy `.env.example` to `.env.local` and set `CRICKETDATA_API_KEY` (free key from <https://cricketdata.org>, 100 hits/day). Without it the strip quietly shows “Live scores are not configured.”
+
+To test the production build exactly as deployed (pages plus `/api/live`):
 
 ```powershell
 cd web
 npm run build
-npx serve out
+npx next start -p 3000
 ```
-
-`npm run build` writes the static site to `web/out/`.
 
 ## Deployment on Vercel
 
@@ -93,13 +95,13 @@ Recommended project settings if linking manually:
 - Root directory: `web`
 - Framework preset: Next.js
 - Build command: `npm run build`
-- Output directory: `out`
 
-Optional environment variable:
+Environment variables:
 
+- `CRICKETDATA_API_KEY`: **live scores** (server-side only; free plan 100 hits/day). Without it, pages still work and the live strip shows a quiet unavailable state.
 - `NEXT_PUBLIC_PBI_EMBED_URL`: published Power BI report embed URL for the Tournament Report Power BI tab. When unset, the tab shows the documented native fallback.
 
-Because the export runs client-side, there is no database token or secret on Vercel. The repository can stay private.
+Because the analytics run client-side, there is no database token or secret on Vercel. The repository can stay private.
 
 ## Updating data
 
@@ -115,8 +117,8 @@ The `meta.json` counts shown on the Home and About pages come from this export.
 
 ## Verification
 
-- `npm run typecheck` checks the TypeScript data layer and pages.
-- `npm run build` verifies the static export.
+- `npm run typecheck` checks the TypeScript data layer, pages and the `/api/live` route.
+- `npm run build` verifies the production build (prerendered pages + dynamic `/api/live`).
 
 ## Accessibility and motion
 

@@ -60,8 +60,13 @@
 /* Bento layout                                                        */
 /* ------------------------------------------------------------------ */
 
+.liveSection {
+  padding: 32px 0 0;
+  min-width: 0;
+}
+
 .bentoSection {
-  padding: 36px 0 0;
+  padding: 16px 0 0;
 }
 
 .bento {
@@ -554,8 +559,12 @@
     padding-top: 16px;
   }
 
+  .liveSection {
+    padding-top: 24px;
+  }
+
   .bentoSection {
-    padding-top: 28px;
+    padding-top: 16px;
   }
 
   .leadersPanel {
