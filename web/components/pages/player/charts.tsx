@@ -139,6 +139,7 @@ function SeasonBars({
   suffix,
   averageLine,
   reduced,
+  fill = false,
 }: {
   data: SeasonValue[];
   dataKey: "runs" | "wickets";
@@ -146,13 +147,15 @@ function SeasonBars({
   suffix?: string;
   averageLine?: boolean;
   reduced: boolean;
+  /** Stretch to the parent's height instead of a fixed 300px. */
+  fill?: boolean;
 }) {
   const values = data.map((d) => d[dataKey] ?? 0);
   const max = Math.max(...values, 0);
   const avg = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
   const showLabels = data.length <= 14;
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer width="100%" height={fill ? "100%" : 300}>
       <BarChart accessibilityLayer data={data} margin={{ top: 24, right: 8, bottom: 0, left: -16 }} barGap={0}>
         <XAxis
           dataKey="season"
@@ -198,16 +201,16 @@ function SeasonBars({
   );
 }
 
-export function RunsBySeasonChart({ data }: { data: SeasonValue[] }) {
+export function RunsBySeasonChart({ data, fill }: { data: SeasonValue[]; fill?: boolean }) {
   const reduced = useReducedMotion();
   const { theme } = useTheme();
-  return <SeasonBars data={data} dataKey="runs" rampStops={CHART_PALETTES[theme].runs} averageLine reduced={reduced} />;
+  return <SeasonBars data={data} dataKey="runs" rampStops={CHART_PALETTES[theme].runs} averageLine reduced={reduced} fill={fill} />;
 }
 
-export function WicketsBySeasonChart({ data }: { data: SeasonValue[] }) {
+export function WicketsBySeasonChart({ data, fill }: { data: SeasonValue[]; fill?: boolean }) {
   const reduced = useReducedMotion();
   const { theme } = useTheme();
-  return <SeasonBars data={data} dataKey="wickets" rampStops={CHART_PALETTES[theme].wickets} reduced={reduced} />;
+  return <SeasonBars data={data} dataKey="wickets" rampStops={CHART_PALETTES[theme].wickets} reduced={reduced} fill={fill} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -443,7 +446,7 @@ export function RecentFormChart({
         accessibilityLayer
         data={data}
         margin={{ top: 24, right: 8, bottom: 0, left: -24 }}
-        barCategoryGap="42%"
+        barCategoryGap="38%"
       >
         <XAxis dataKey="opp" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval={0} />
         <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />

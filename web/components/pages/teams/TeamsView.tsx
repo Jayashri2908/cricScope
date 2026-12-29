@@ -40,8 +40,15 @@ export function TeamsView() {
 
   const teamsData = useMemo(() => teams.data ?? [], [teams.data]);
   const teamParam = searchParams.get("team");
-  const requested =
-    teamParam && teamsData.some((team) => team.team_id === teamParam) ? teamParam : null;
+  const requested = useMemo(() => {
+    if (!teamParam) return null;
+    const byId = teamsData.find((team) => team.team_id === teamParam);
+    if (byId) return byId.team_id;
+    const byName = teamsData.find(
+      (team) => team.team.toLowerCase() === teamParam.toLowerCase()
+    );
+    return byName?.team_id ?? null;
+  }, [teamParam, teamsData]);
   const teamId = requested ?? teamsData[0]?.team_id ?? "";
 
   const loadTeam = useCallback(

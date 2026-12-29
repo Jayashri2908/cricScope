@@ -20,6 +20,7 @@ import {
 import type { PlayerSplit } from "@/lib/types";
 import { toFloat } from "@/lib/data";
 import { CHART_REVEAL } from "@/lib/chart-motion";
+import styles from "./compare.module.css";
 
 const SERIES_COLORS = ["var(--cyan)", "var(--lime)", "var(--pink)"];
 const GRID = "var(--chart-grid)";
@@ -113,7 +114,7 @@ function RadarTip({
   );
 }
 
-export function CompareRadar({ series }: { series: IndexedSeries[] }) {
+export function CompareRadar({ series, fill = false }: { series: IndexedSeries[]; fill?: boolean }) {
   const reduced = useReducedMotion();
   const data = COMPARE_CATEGORIES.map((category) => {
     const row: Record<string, string | number> = { category };
@@ -124,8 +125,8 @@ export function CompareRadar({ series }: { series: IndexedSeries[] }) {
   });
 
   return (
-    <div>
-      <ResponsiveContainer width="100%" height={360}>
+    <div className={fill ? styles.radarFill : undefined}>
+      <ResponsiveContainer width="100%" height={fill ? "100%" : 360}>
         <RadarChart
           accessibilityLayer
           data={data}

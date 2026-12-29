@@ -539,17 +539,38 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* Career KPI grid: all ten tiles in one balanced 5 x 2 block */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiGridAuto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
 /* Overview bento */
 .bento {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .bentoLead {
   grid-column: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.seasonChart {
+  position: relative;
+  flex: 1 1 300px;
+  min-height: 300px;
 }
 
 .bentoCol {
@@ -562,6 +583,57 @@
 .bentoWide {
   grid-column: 1 / -1;
   min-width: 0;
+}
+
+/* Recent form: bars on the left, derived summary on the right */
+.formSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.formChart {
+  min-width: 0;
+}
+
+.formSide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.formStat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+}
+
+.formStat dt {
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.formStat dd {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .insightCaption {
@@ -1270,6 +1342,10 @@
   .toolbar {
     position: static;
   }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 960px) {
@@ -1304,12 +1380,25 @@
     grid-column: auto;
   }
 
+  .formSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .formSide {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .chartGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 560px) {
+  .formSide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hero {
     padding: 20px;
   }

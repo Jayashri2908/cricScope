@@ -135,7 +135,7 @@ export function PlayerMultiSelect({
         </ul>
       ) : null}
 
-      <div className="row-8" style={{ position: "relative" }}>
+      <div className={styles.searchWrap}>
         <SearchInput
           value={query}
           onChange={(value) => {

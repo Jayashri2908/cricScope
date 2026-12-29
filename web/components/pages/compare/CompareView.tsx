@@ -184,6 +184,35 @@ function CompareInner() {
     };
   }, [profiles]);
 
+  /* Group best by category (same splits as the radar and table) ------- */
+  const groupLeaders = useMemo(() => {
+    const list = profiles ?? [];
+    if (list.length === 0) return [];
+    const top = (pick: (p: PlayerSplit) => number) =>
+      list.reduce((a, b) => (pick(b) > pick(a) ? b : a));
+    const mostRuns = top((p) => toFloat(p.runs));
+    const bestAverage = top((p) => toFloat(p.average));
+    const bestSr = top((p) => toFloat(p.strike_rate));
+    const mostWickets = top((p) => toFloat(p.wickets));
+    const mostMatches = top((p) => toFloat(p.matches));
+    const bowlers = list.filter((p) => toFloat(p.wickets) > 0 && toFloat(p.economy) > 0);
+    const bestEcon = bowlers.length
+      ? bowlers.reduce((a, b) => (toFloat(b.economy) < toFloat(a.economy) ? b : a))
+      : null;
+    return [
+      { label: "Runs", name: mostRuns.name, value: fmtInt(toInt(mostRuns.runs)) },
+      { label: "Average", name: bestAverage.name, value: fmtDec(toFloat(bestAverage.average)) },
+      { label: "Strike rate", name: bestSr.name, value: fmtDec(toFloat(bestSr.strike_rate)) },
+      { label: "Wickets", name: mostWickets.name, value: fmtInt(toInt(mostWickets.wickets)) },
+      {
+        label: "Economy",
+        name: bestEcon ? bestEcon.name : "—",
+        value: bestEcon ? fmtDec(toFloat(bestEcon.economy), 2) : "—",
+      },
+      { label: "Matches", name: mostMatches.name, value: fmtInt(toInt(mostMatches.matches)) },
+    ];
+  }, [profiles]);
+
   type DeltaRow = {
     key: string;
     label: string;
@@ -496,10 +525,18 @@ function CompareInner() {
           </Panel>
 
           <div className={styles.split}>
-            <Panel title="Shape of the career" hint={`${format} · indexed to the selected group`}>
-              <CompareRadar series={series} />
+            <Panel
+              className={styles.splitPanel}
+              title="Shape of the career"
+              hint={`${format} · indexed to the selected group`}
+            >
+              <CompareRadar series={series} fill />
             </Panel>
-            <Panel title="Head to head" hint={`${format} career totals`}>
+            <Panel
+              className={styles.splitPanel}
+              title="Head to head"
+              hint={`${format} career totals`}
+            >
               <DataTable
                 columns={h2hColumns}
                 rows={profiles}
@@ -507,6 +544,22 @@ function CompareInner() {
                 compact
                 ariaLabel="Head to head comparison"
               />
+              {groupLeaders.length > 0 ? (
+                <div className={styles.groupBest}>
+                  <span className="caption-3 muted">Group best in each category</span>
+                  <dl className={styles.groupBestGrid}>
+                    {groupLeaders.map((row) => (
+                      <div key={row.label}>
+                        <dt>{row.label}</dt>
+                        <dd>
+                          <span className={styles.groupBestName}>{row.name}</span>
+                          <span className="num">{row.value}</span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : null}
             </Panel>
           </div>
 

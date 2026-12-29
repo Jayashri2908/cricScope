@@ -43,7 +43,7 @@ export function OverviewPanel({ detail }: { detail: TournamentDetail }) {
 
   return (
     <div className="stack-24">
-      <div className="grid-2">
+      <div className="grid grid-2">
         <Panel title="Leading run scorers" hint="Tournament runs · top eight">
           <RankList
             items={batterItems}
@@ -66,7 +66,7 @@ export function OverviewPanel({ detail }: { detail: TournamentDetail }) {
         <PhaseChart phases={detail.phases} />
       </Panel>
 
-      <div className="grid-3">
+      <div className="grid grid-3">
         <div className="feature-tile">
           <div className="feature-icon">
             <Trophy size={20} weight="duotone" />
@@ -144,7 +144,7 @@ export function TeamsPanel({ detail }: { detail: TournamentDetail }) {
   }));
 
   return (
-    <div className="grid-2">
+    <div className="grid grid-2">
       <Panel title="Win rate by team" hint="Top ten · share of decided matches won">
         <RankList
           items={winRateItems}

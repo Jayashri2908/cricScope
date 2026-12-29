@@ -117,7 +117,7 @@ export function AboutView() {
           <AboutStats />
         </div>
 
-        <section className="section" aria-labelledby="covers-title">
+        <section className="section section-tight" aria-labelledby="covers-title">
           <div id="covers-title">
             <SectionHeading
               title="What the app covers"
@@ -125,7 +125,7 @@ export function AboutView() {
               as="h2"
             />
           </div>
-          <div className="grid grid-2">
+          <div className="grid grid-4">
             {COVERS.map((item) => {
               const Icon = item.icon;
               return (
@@ -141,7 +141,7 @@ export function AboutView() {
           </div>
         </section>
 
-        <section className="section" aria-label="Data source and caveats">
+        <section className="section section-tight" aria-label="Data source and caveats">
           <div className="split-15">
             <Panel title="Data source" hint="Open licence, open JSON">
               <div className="stack-16">
@@ -182,7 +182,7 @@ export function AboutView() {
           </div>
         </section>
 
-        <section className="section" aria-labelledby="metrics-title">
+        <section className="section section-tight" aria-labelledby="metrics-title">
           <div id="metrics-title">
             <SectionHeading
               title="How the metrics are built"
@@ -198,21 +198,21 @@ export function AboutView() {
           />
         </section>
 
-        <section className="section" aria-labelledby="stack-title">
+        <section className="section section-tight" aria-labelledby="stack-title">
           <div id="stack-title">
             <SectionHeading title="Stack" hint="What the project runs on" as="h2" />
           </div>
-          <div className="panel">
+          <div className="grid grid-4">
             {STACK.map((row) => (
-              <div className="def-row" key={row.label}>
-                <span className="body-4">{row.label}</span>
+              <div className="panel panel-tight stack-4" key={row.label}>
+                <span className="title-4">{row.label}</span>
                 <span className="body-6 muted">{row.text}</span>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="section">
+        <div className="section-tight">
           <div className="note">
             <Info size={18} weight="duotone" aria-hidden className="note-icon" />
             <span>

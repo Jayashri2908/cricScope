@@ -224,7 +224,7 @@ export function InningsBlock({ innings, match }: InningsBlockProps) {
         />
       </div>
 
-      <div className="grid-2">
+      <div className="grid grid-2">
         <Panel title="Fall of wickets" hint="Score at each dismissal · newest last" level={2}>
           {fowRows.length > 0 ? (
             <ol

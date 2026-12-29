@@ -29,7 +29,7 @@ import { PLAYER_MEDIA } from "@/lib/player-media";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { EmptyState, ErrorState } from "@/components/States";
-import { KpiGrid, type StatCardProps } from "@/components/Kpi";
+import { StatCard, type StatCardProps } from "@/components/Kpi";
 import { Panel } from "@/components/Panel";
 import { PlayerPicker } from "@/components/pages/player/PlayerPicker";
 import { SectionHeading } from "@/components/PageHeader";
@@ -607,9 +607,10 @@ function PlayerProfileInner() {
         aria-label="Career statistics"
         className={busy ? styles.updating : undefined}
       >
-        <div className="stack-16">
-          <KpiGrid primary items={kpis.primary} />
-          <KpiGrid items={kpis.secondary} />
+        <div className={styles.kpiGrid}>
+          {[...kpis.primary, ...kpis.secondary].map((item, index) => (
+            <StatCard key={index} {...item} primary={index === 0} />
+          ))}
         </div>
       </section>
 
@@ -716,6 +717,62 @@ function OverviewTab({
     (row) => ((pureBowler ? row.wickets : row.runs) ?? 0) > 0
   ).length;
 
+  const recentCount = mode === "bowling" ? split.recent_bowling.length : split.recent.length;
+  const recentWins = (mode === "bowling" ? split.recent_bowling : split.recent).filter(
+    (row) => row.result === "W"
+  ).length;
+  const winRate = recentCount > 0 ? Math.round((100 * recentWins) / recentCount) : 0;
+  const formStats =
+    mode === "bowling"
+      ? [
+          {
+            label: "Wickets",
+            value: fmtInt(split.recent_bowling.reduce((sum, row) => sum + toInt(row.wickets), 0)),
+          },
+          {
+            label: "Best spell",
+            value: fmtInt(
+              split.recent_bowling.reduce((top, row) => Math.max(top, toInt(row.wickets)), 0)
+            ),
+          },
+          {
+            label: "Avg economy",
+            value: fmtDec(
+              split.recent_bowling.length
+                ? split.recent_bowling.reduce((sum, row) => sum + toFloat(row.economy), 0) /
+                    split.recent_bowling.length
+                : 0,
+              2
+            ),
+          },
+          { label: "Win rate", value: `${winRate}%` },
+        ]
+      : [
+          {
+            label: "Runs",
+            value: fmtInt(split.recent.reduce((sum, row) => sum + toInt(row.runs), 0)),
+          },
+          {
+            label: "Best",
+            value: (() => {
+              const best = split.recent.reduce<(typeof split.recent)[number] | null>(
+                (top, row) => (!top || toInt(row.runs) > toInt(top.runs) ? row : top),
+                null
+              );
+              return best ? `${fmtInt(toInt(best.runs))}${best.not_out ? "*" : ""}` : "—";
+            })(),
+          },
+          {
+            label: "Avg SR",
+            value: fmtDec(
+              split.recent.length
+                ? split.recent.reduce((sum, row) => sum + toFloat(row.sr), 0) / split.recent.length
+                : 0
+            ),
+          },
+          { label: "Win rate", value: `${winRate}%` },
+        ];
+
   return (
     <div className={styles.bento}>
       <Panel
@@ -724,13 +781,15 @@ function OverviewTab({
         title={pureBowler ? "Wickets by season" : "Runs by season"}
         hint={`${split.format} season split`}
       >
-        {seasonRows.length === 0 ? (
-          <EmptyState title="No season data" message="No season records for this format yet." />
-        ) : pureBowler ? (
-          <WicketsBySeasonChart data={seasonRows} />
-        ) : (
-          <RunsBySeasonChart data={seasonRows} />
-        )}
+        <div className={styles.seasonChart}>
+          {seasonRows.length === 0 ? (
+            <EmptyState title="No season data" message="No season records for this format yet." />
+          ) : pureBowler ? (
+            <WicketsBySeasonChart data={seasonRows} fill />
+          ) : (
+            <RunsBySeasonChart data={seasonRows} fill />
+          )}
+        </div>
         {seasonBest ? (
           <p className={styles.insightCaption}>
             <strong>Best season: {seasonBest.season}</strong> · {fmtInt(seasonBest.value)}{" "}
@@ -772,7 +831,7 @@ function OverviewTab({
       <Panel
         className={styles.bentoWide}
         title="Recent form"
-        hint="Last five innings · gold = win, pink = loss"
+        hint={`Last five ${mode === "bowling" ? "spells" : "innings"} · gold = win, pink = loss`}
       >
         {formRows.length === 0 ? (
           <EmptyState
@@ -784,7 +843,19 @@ function OverviewTab({
             }
           />
         ) : (
-          <RecentFormChart rows={formRows} mode={mode} />
+          <div className={styles.formSplit}>
+            <div className={styles.formChart}>
+              <RecentFormChart rows={formRows} mode={mode} />
+            </div>
+            <dl className={styles.formSide} aria-label="Recent form summary">
+              {formStats.map((stat) => (
+                <div className={styles.formStat} key={stat.label}>
+                  <dt>{stat.label}</dt>
+                  <dd className="num">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         )}
       </Panel>
     </div>
@@ -893,15 +964,17 @@ function FieldingTab({ split }: { split: PlayerSplit }) {
   return (
     <div className="stack-16">
       <SectionHeading as="h3" title="Fielding" hint="Career fielding contribution" />
-      <KpiGrid
-        items={[
-          { label: "Catches", value: fmtInt(toInt(split.catches)), helper: split.format, accent: "cyan" },
+      <div className={styles.kpiGridAuto}>
+        {[
+          { label: "Catches", value: fmtInt(toInt(split.catches)), helper: split.format, accent: "cyan" as const },
           { label: "Stumpings", value: fmtInt(toInt(split.stumpings)), helper: split.format },
           { label: "Run outs", value: fmtInt(toInt(split.run_outs)), helper: split.format },
           { label: "Matches", value: fmtInt(toInt(split.matches)), helper: split.format },
           { label: "Innings", value: fmtInt(toInt(split.innings)), helper: split.format },
-        ]}
-      />
+        ].map((item) => (
+          <StatCard key={item.label} {...item} primary={false} />
+        ))}
+      </div>
       <p className="caption-2 muted">
         Fielding credits are derived from Cricsheet wicket records; run out assists are tracked
         separately.
