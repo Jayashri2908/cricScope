@@ -305,11 +305,11 @@ export function SignalCards({
 
   return (
     <div className={styles.signalGrid}>
-      {/* Form pulse */}
-      <Panel className={styles.signalCard} aria-label="Form pulse">
+      {/* Form meter */}
+      <Panel className={styles.signalCard} aria-label="Form meter">
         <div className={styles.signalHead}>
-          <span className={styles.signalLabel}>Form pulse</span>
-          <SignalTip label="How form pulse is calculated">
+          <span className={styles.signalLabel}>Form meter</span>
+          <SignalTip label="How form meter is calculated">
             Average of volume (60%) and rate (40%), each scored 50 + 50 × the capped gap from the
             career baseline. Batting uses runs/innings and strike rate over the last 10 innings
             against every batting innings in scope; bowling uses wickets/spell and economy (lower

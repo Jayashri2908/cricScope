@@ -227,7 +227,7 @@ They are analytical reads, not new warehouse columns.
 - **Signal mode:** batters use batting; bowlers use bowling; all-rounders use batting when
   they have a batting innings in scope, otherwise bowling. If the preferred sample is empty
   the other mode is used when available.
-- **Form pulse (0–100):** compare the last 10 innings (or spells) with the career baseline
+- **Form meter (0–100):** compare the last 10 innings (or spells) with the career baseline
   from every innings (or spell) in the same scope.
   - Batting: volume = runs per innings, rate = strike rate.
   - Bowling: volume = wickets per spell, rate = economy (lower is better).

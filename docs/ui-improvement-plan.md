@@ -96,7 +96,7 @@ Rules:
   - Move Copy link / data badge into a quiet overflow area, not competing with stats.
 - **Sticky profile toolbar:** merge player picker, global search trigger, format SegmentedControl, Super Over toggle and tabs into one rounded toolbar under the hero. Stays sticky on desktop; horizontal scroll for tabs at 390. Removes the orphaned controls gap.
 - **Three signal cards (computed, no invented metrics):**
-  1. **Form pulse** - 0-100 score from last 10 innings/spells vs career baseline (runs/SR or wickets/economy), with one-line comparison and info tooltip.
+  1. **Form meter** - 0-100 score from last 10 innings/spells vs career baseline (runs/SR or wickets/economy), with one-line comparison and info tooltip.
   2. **Milestone watch** - next boundary milestone (runs to next 1,000 / wickets to next 25 / 50) with marker and progress bar.
   3. **Phase edge** - best phase vs format benchmark, value + delta; lower is better for economy.
   - Add small `?` info popovers defining formulas. Document formulas in `docs/data_dictionary.md`.
