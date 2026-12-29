@@ -85,24 +85,9 @@ export function Nav() {
   return (
     <header className="nav-wrap" ref={headerRef}>
       <nav className="nav-pill" aria-label="Primary">
-        <Link
-          href="/"
-          className="row-8"
-          style={{ alignItems: "center", flexShrink: 0 }}
-          aria-label="CricScope home"
-        >
-          <BrandMark size={36} />
-          <span
-            style={{
-              fontWeight: 600,
-              fontSize: 15,
-              lineHeight: "20px",
-              letterSpacing: "-0.01em",
-              color: "var(--text-1)",
-            }}
-          >
-            CricScope
-          </span>
+        <Link href="/" className="nav-brand" aria-label="CricScope home">
+          <BrandMark size={44} radius={12} />
+          <span className="nav-brand-name">CricScope</span>
         </Link>
 
         <div className="nav-links">

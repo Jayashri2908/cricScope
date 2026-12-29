@@ -129,7 +129,7 @@
 
   /* Layout */
   --container: 1200px;
-  --nav-h: 52px;
+  --nav-h: 60px;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", monospace;
@@ -1099,7 +1099,9 @@ a.feature-tile:hover,
   align-items: center;
   gap: 8px;
   width: 100%;
-  max-width: var(--container);
+  /* Slightly wider than the 1200px content rail so the larger brand and all
+     eight links sit comfortably inside the pill. */
+  max-width: 1320px;
   height: var(--nav-h);
   padding: 0 8px 0 8px;
   border-radius: var(--radius-pill);
@@ -1120,6 +1122,25 @@ a.feature-tile:hover,
   user-select: none;
 }
 
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+  padding-right: 4px;
+  border-radius: 12px;
+}
+
+.nav-brand-name {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
 .nav-links {
   display: flex;
   align-items: center;
@@ -1132,7 +1153,7 @@ a.feature-tile:hover,
   align-items: center;
   gap: 6px;
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   color: var(--text-2);
   font-size: 14px;
   line-height: 20px;
@@ -1216,7 +1237,7 @@ a.feature-tile:hover,
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 76px 16px 16px;
+  padding: 84px 16px 16px;
   background: var(--scrim);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1554,7 +1575,7 @@ a.feature-tile:hover,
 .main-content {
   position: relative;
   z-index: 1;
-  padding-top: 96px;
+  padding-top: 104px;
   min-height: 60vh;
 }
 
@@ -1713,7 +1734,7 @@ a.feature-tile:hover,
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
-@media (max-width: 1120px) {
+@media (max-width: 1320px) {
   .nav-links {
     display: none;
   }
@@ -1781,7 +1802,7 @@ a.feature-tile:hover,
   }
 
   .main-content {
-    padding-top: 84px;
+    padding-top: 92px;
   }
 
   .panel {
