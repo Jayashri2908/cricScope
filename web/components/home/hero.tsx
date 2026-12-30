@@ -14,11 +14,9 @@ export function Hero() {
             <span className="eyebrow">Cricsheet ball-by-ball · Six competitions</span>
           </div>
           <h1 className={styles.heroTitle} id="home-title">
-            Every innings.
-            <br />
-            <span className="grad-text">Every phase.</span>
-            <br />
-            One profile.
+            <span className={styles.titleLine}>Every innings.</span>
+            <span className={`${styles.titleLine} ${styles.titleCool}`}>Every phase.</span>
+            <span className={`${styles.titleLine} ${styles.titleWarm}`}>One profile.</span>
           </h1>
           <p className={styles.proof}>
             T20 career, phase and form analytics, computed live in your browser from every
