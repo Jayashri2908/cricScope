@@ -22,7 +22,7 @@ export function CompareSkeleton() {
       </div>
       <div className="stack-4">
         <Skeleton className="skeleton-text" style={{ width: 52 }} />
-        <Skeleton style={{ height: 36, width: 340, borderRadius: 10 }} />
+        <Skeleton style={{ height: 36, width: "100%", maxWidth: 340, borderRadius: 10 }} />
       </div>
       <div className={styles.identities}>
         {[0, 1, 2].map((i) => (
