@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { useInView, useReducedMotion } from "./hooks";
 
 /**
@@ -24,21 +25,23 @@ export function TaglineReveal({ lines }: { lines: string[] }) {
           const delay = reduced ? 0 : Math.min(wordIndex * 45, 480);
           wordIndex += 1;
           return (
-            <span
-              key={`${li}-${wi}`}
-              className="word"
-              style={
-                reduced || !inView
-                  ? undefined
-                  : { transitionDelay: `${delay}ms`, display: "inline-block" }
-              }
-            >
-              {word}
-              {wi < words.length - 1 ? "\u00A0" : ""}
-            </span>
+            <Fragment key={`${li}-${wi}`}>
+              <span
+                className="word"
+                style={
+                  reduced || !inView
+                    ? undefined
+                    : { transitionDelay: `${delay}ms`, display: "inline-block" }
+                }
+              >
+                {word}
+              </span>
+              {/* A real space (outside the inline-block) keeps wrap opportunities at narrow widths. */}
+              {wi < words.length - 1 ? " " : ""}
+            </Fragment>
           );
         });
-        // Word-spacing per line, line breaks preserved
+        // Explicit line breaks preserved per line
         return (
           <span key={li}>
             {nodes}
