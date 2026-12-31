@@ -467,6 +467,8 @@ table {
 .grow { flex: 1; min-width: 0; }
 .clip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-head { flex-wrap: wrap; }
+.panel-actions { flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 
 /* ------------------------------------------------------------------ */
 /* Panels and cards — all-around borders or none                       */

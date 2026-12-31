@@ -19,6 +19,10 @@
   white-space: nowrap;
 }
 
+.pauseBtn {
+  min-height: 32px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

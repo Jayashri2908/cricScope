@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { CaretDown, CaretUp } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, CaretUp, Pause, Play } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Panel } from "../Panel";
@@ -137,12 +137,14 @@ export function LiveScores({ className = "" }: { className?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [now, setNow] = useState(0);
 
   const ttlRef = useRef(60);
   const lastFetchRef = useRef(0);
   const inFlightRef = useRef(false);
   const aliveRef = useRef(true);
+  const pausedRef = useRef(false);
   const gridId = useId();
 
   const load = useCallback(async (force = false) => {
@@ -182,6 +184,7 @@ export function LiveScores({ className = "" }: { className?: string }) {
     void load(true);
 
     const tick = () => {
+      if (pausedRef.current) return;
       if (document.visibilityState !== "visible") return;
       setNow(Date.now());
       void load();
@@ -194,6 +197,14 @@ export function LiveScores({ className = "" }: { className?: string }) {
       document.removeEventListener("visibilitychange", tick);
     };
   }, [load]);
+
+  const togglePaused = () => {
+    const next = !paused;
+    pausedRef.current = next;
+    setPaused(next);
+    setNow(Date.now());
+    if (!next) void load(true);
+  };
 
   const live = payload?.live ?? [];
   const recent = payload?.recent ?? [];
@@ -268,17 +279,21 @@ export function LiveScores({ className = "" }: { className?: string }) {
   const hint =
     liveCount > 0
       ? `${liveCount} ${liveCount === 1 ? "match" : "matches"} in progress${
-          error ? " · reconnecting…" : " · refreshes automatically"
+          paused ? " · auto-refresh paused" : error ? " · reconnecting…" : " · refreshes automatically"
         }`
       : recent.length > 0
-        ? "No match in progress right now · showing recent results"
-        : "No match in progress right now";
+        ? `No match in progress right now · showing recent results${
+            paused ? " · auto-refresh paused" : ""
+          }`
+        : `No match in progress right now${paused ? " · auto-refresh paused" : ""}`;
 
   const updatedMs = Date.parse(payload.updatedAt);
   const updatedLabel = Number.isFinite(updatedMs)
-    ? error
-      ? `Update paused · ${agoText(now - updatedMs)}`
-      : `Updated ${agoText(now - updatedMs)}`
+    ? paused
+      ? `Paused · updated ${agoText(now - updatedMs)}`
+      : error
+        ? `Update paused · ${agoText(now - updatedMs)}`
+        : `Updated ${agoText(now - updatedMs)}`
     : "";
 
   const title = (
@@ -294,14 +309,32 @@ export function LiveScores({ className = "" }: { className?: string }) {
       title={title}
       hint={hint}
       actions={
-        updatedLabel ? (
-          <span
-            className={`caption-4 faint ${styles.updated}`}
-            title={Number.isFinite(updatedMs) ? new Date(updatedMs).toLocaleTimeString() : undefined}
+        <>
+          {updatedLabel ? (
+            <span
+              className={`caption-4 faint ${styles.updated}`}
+              title={
+                Number.isFinite(updatedMs) ? new Date(updatedMs).toLocaleTimeString() : undefined
+              }
+            >
+              {updatedLabel}
+            </span>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            className={styles.pauseBtn}
+            aria-label={paused ? "Resume updates" : "Pause updates"}
+            title={paused ? "Resume updates" : "Pause updates"}
+            onClick={togglePaused}
           >
-            {updatedLabel}
-          </span>
-        ) : null
+            {paused ? (
+              <Play size={14} weight="fill" aria-hidden />
+            ) : (
+              <Pause size={14} weight="fill" aria-hidden />
+            )}
+          </Button>
+        </>
       }
     >
       {cards.length === 0 ? (

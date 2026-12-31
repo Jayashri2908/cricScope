@@ -50,12 +50,12 @@ export function Panel({
     .join(" ");
 
   const header = title || actions ? (
-    <div className="spread" style={{ marginBottom: 16, padding: flush ? "16px 16px 0" : 0 }}>
+    <div className="spread panel-head" style={{ marginBottom: 16, padding: flush ? "16px 16px 0" : 0 }}>
       <div className="stack-4">
         {title ? <Heading className="title-3">{title}</Heading> : null}
         {hint ? <p className="caption-4 faint">{hint}</p> : null}
       </div>
-      {actions ? <div className="row-8">{actions}</div> : null}
+      {actions ? <div className="row-8 panel-actions">{actions}</div> : null}
     </div>
   ) : null;
 
