@@ -237,6 +237,8 @@ function LeaderboardsInner() {
             />
             <div className={styles.openRow}>
               <Select
+                label="Player"
+                id="leaderboard-player"
                 value={openId}
                 onChange={setOpenId}
                 options={rows.map((row) => ({ value: row.id, label: row.name }))}
