@@ -4,8 +4,8 @@ import { Fragment } from "react";
 import { useInView, useReducedMotion } from "./hooks";
 
 /**
- * Tagline reveal — large type that starts at ~30% opacity and resolves
- * word by word in reading order when the section scrolls into view.
+ * Tagline reveal — large type stays at full opacity and resolves word by
+ * word from --text-2 to --text-1 when the section scrolls into view.
  * Reduced motion renders the final text immediately.
  */
 export function TaglineReveal({ lines }: { lines: string[] }) {

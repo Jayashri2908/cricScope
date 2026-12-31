@@ -1060,15 +1060,13 @@ a.feature-tile:hover,
   transform: translateY(0);
 }
 
-/* Tagline word reveal */
+/* Tagline word reveal — text stays fully opaque; only colour resolves. */
 .js .word-reveal .word {
-  opacity: 0.3;
-  transition: opacity 300ms ease, color 300ms ease;
-  color: var(--text-3);
+  color: var(--text-2);
+  transition: color 300ms ease;
 }
 
 .js .word-reveal.is-in .word {
-  opacity: 1;
   color: var(--text-1);
 }
 
