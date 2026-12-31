@@ -174,17 +174,6 @@
 .toolbarFormat {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.toolbarFormat::-webkit-scrollbar {
-  display: none;
-}
-
-.toolbarFormat :global(.seg) {
-  flex-wrap: nowrap;
-  width: max-content;
 }
 
 .toolbarTabs {
