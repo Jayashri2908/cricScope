@@ -8,7 +8,7 @@ import { Badge } from "@/components/Badge";
 import { KpiGrid } from "@/components/Kpi";
 import { Panel } from "@/components/Panel";
 import { Select, type SelectOption } from "@/components/Select";
-import { Tabs } from "@/components/Tabs";
+import { Tabs, tabId, tabPanelId } from "@/components/Tabs";
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/States";
 import { useData } from "@/components/hooks";
 import { fmtDec, fmtInt, initials } from "@/lib/format";
@@ -28,6 +28,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "bowling", label: "Top wicket takers" },
   { id: "recent", label: "Recent results" },
 ];
+const TEAM_TABS_ID = "team-sections";
 
 export function TeamsView() {
   const searchParams = useSearchParams();
@@ -240,11 +241,19 @@ function TeamProfile({
         active={tab}
         onChange={(id) => onTab(id as TabId)}
         ariaLabel="Team record sections"
+        idPrefix={TEAM_TABS_ID}
       />
 
-      {tab === "batting" ? <RunScorersPanel rows={team.top_batters} /> : null}
-      {tab === "bowling" ? <WicketTakersPanel rows={team.top_bowlers} /> : null}
-      {tab === "recent" ? <RecentResultsPanel team={team.team} rows={team.recent} /> : null}
+      <div
+        id={tabPanelId(TEAM_TABS_ID)}
+        role="tabpanel"
+        aria-labelledby={tabId(TEAM_TABS_ID, tab)}
+        tabIndex={0}
+      >
+        {tab === "batting" ? <RunScorersPanel rows={team.top_batters} /> : null}
+        {tab === "bowling" ? <WicketTakersPanel rows={team.top_bowlers} /> : null}
+        {tab === "recent" ? <RecentResultsPanel team={team.team} rows={team.recent} /> : null}
+      </div>
     </div>
   );
 }

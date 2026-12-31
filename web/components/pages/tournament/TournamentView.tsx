@@ -12,7 +12,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { Panel } from "@/components/Panel";
 import { Select, type SelectOption } from "@/components/Select";
-import { Tabs } from "@/components/Tabs";
+import { Tabs, tabId, tabPanelId } from "@/components/Tabs";
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/States";
 import { useData } from "@/components/hooks";
 import { fmtInt } from "@/lib/format";
@@ -38,6 +38,7 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 const TAB_IDS = new Set<string>(TABS.map((tab) => tab.id));
+const TOURNAMENT_TABS_ID = "tournament-sections";
 
 export function TournamentView() {
   const searchParams = useSearchParams();
@@ -230,13 +231,22 @@ function TournamentReport({
         active={tab}
         onChange={(id) => onTab(id as TabId)}
         ariaLabel="Tournament report sections"
+        idPrefix={TOURNAMENT_TABS_ID}
       />
 
-      {tab === "overview" ? <OverviewPanel detail={detail} /> : null}
-      {tab === "teams" ? <TeamsPanel detail={detail} /> : null}
-      {tab === "venues" ? <VenuesPanel detail={detail} /> : null}
-      {tab === "matches" ? <MatchesPanel detail={detail} /> : null}
-      {tab === "powerbi" ? <PowerBiPanel /> : null}
+      <div
+        id={tabPanelId(TOURNAMENT_TABS_ID)}
+        role="tabpanel"
+        aria-labelledby={tabId(TOURNAMENT_TABS_ID, tab)}
+        tabIndex={0}
+        className="stack-24"
+      >
+        {tab === "overview" ? <OverviewPanel detail={detail} /> : null}
+        {tab === "teams" ? <TeamsPanel detail={detail} /> : null}
+        {tab === "venues" ? <VenuesPanel detail={detail} /> : null}
+        {tab === "matches" ? <MatchesPanel detail={detail} /> : null}
+        {tab === "powerbi" ? <PowerBiPanel /> : null}
+      </div>
     </div>
   );
 }

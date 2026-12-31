@@ -34,7 +34,7 @@ import { Panel } from "@/components/Panel";
 import { PlayerPicker } from "@/components/pages/player/PlayerPicker";
 import { SectionHeading } from "@/components/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { Tabs } from "@/components/Tabs";
+import { Tabs, tabId, tabPanelId } from "@/components/Tabs";
 import { DataTable, type Column } from "@/components/DataTable";
 import { ResultChip } from "@/components/Badge";
 import { useData } from "@/components/hooks";
@@ -58,6 +58,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const DEFAULT_PLAYER_ID = "ba607b88";
+const PROFILE_TABS_ID = "profile-sections";
 
 const KIND_LABEL: Record<string, { label: string; tone: "cyan" | "lime" | "amber" }> = {
   batting: { label: "Batter", tone: "cyan" },
@@ -572,6 +573,7 @@ function PlayerProfileInner() {
 
         <div className={styles.toolbarTabs}>
           <Tabs
+            idPrefix={PROFILE_TABS_ID}
             tabs={[
               { id: "overview", label: "Overview" },
               { id: "form", label: "Form" },
@@ -619,7 +621,13 @@ function PlayerProfileInner() {
         aria-label="Profile detail"
         className={busy ? styles.updating : undefined}
       >
-        <div className="stack-24" role="tabpanel" aria-label={tab} tabIndex={0}>
+        <div
+          id={tabPanelId(PROFILE_TABS_ID)}
+          className="stack-24"
+          role="tabpanel"
+          aria-labelledby={tabId(PROFILE_TABS_ID, tab)}
+          tabIndex={0}
+        >
           {tab === "overview" ? (
             <OverviewTab split={split} pureBowler={pureBowler} isBatting={isBatting} />
           ) : null}
