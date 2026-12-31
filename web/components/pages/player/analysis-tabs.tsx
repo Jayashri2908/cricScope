@@ -219,7 +219,7 @@ export function FormTab({
       {isBatting ? (
         <section className="stack-16" aria-label="Batting form">
           {both ? (
-            <SectionHeading as="h3" title="Batting form" hint="Chronological innings with rolling averages" />
+            <SectionHeading as="h2" title="Batting form" hint="Chronological innings with rolling averages" />
           ) : null}
           <div className={styles.chartGrid}>
             <Panel
@@ -255,7 +255,7 @@ export function FormTab({
       {isBowling ? (
         <section className="stack-16" aria-label="Bowling form">
           {both ? (
-            <SectionHeading as="h3" title="Bowling form" hint="Chronological spells with rolling averages" />
+            <SectionHeading as="h2" title="Bowling form" hint="Chronological spells with rolling averages" />
           ) : null}
           <div className={styles.chartGrid}>
             <Panel
@@ -561,7 +561,7 @@ export function VenuesTab({
         <section className="stack-16" aria-label="Batting by venue">
           {both ? (
             <SectionHeading
-              as="h3"
+              as="h2"
               title="Batting by venue"
               hint={`${data.format} · ${data.batting.length} venues`}
             />
@@ -624,7 +624,7 @@ export function VenuesTab({
         <section className="stack-16" aria-label="Bowling by venue">
           {both ? (
             <SectionHeading
-              as="h3"
+              as="h2"
               title="Bowling by venue"
               hint={`${data.format} · ${data.bowling.length} venues`}
             />
@@ -948,7 +948,7 @@ function HeadToHeadCard({
         </span>
         <div className={styles.h2hIdentity}>
           <span className={styles.h2hKicker}>{roleLabel}</span>
-          <h4 className={styles.h2hName}>{row.name}</h4>
+          <h3 className={styles.h2hName}>{row.name}</h3>
           <span className={styles.h2hMeta}>
             {fmtInt(row.matches)} {row.matches === 1 ? "match" : "matches"} · {fmtInt(row.balls)}{" "}
             balls
@@ -1128,7 +1128,7 @@ export function MatchupsTab({
         <section className="stack-16" aria-label="Batter matchups">
           {both ? (
             <SectionHeading
-              as="h3"
+              as="h2"
               title="As a batter"
               hint="Head-to-head against bowlers and record by opponent"
             />
@@ -1199,7 +1199,7 @@ export function MatchupsTab({
         <section className="stack-16" aria-label="Bowler matchups">
           {both ? (
             <SectionHeading
-              as="h3"
+              as="h2"
               title="As a bowler"
               hint="Head-to-head against batters and record by opponent"
             />

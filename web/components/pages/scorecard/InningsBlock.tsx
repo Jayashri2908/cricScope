@@ -225,7 +225,7 @@ export function InningsBlock({ innings, match }: InningsBlockProps) {
       </div>
 
       <div className="grid grid-2">
-        <Panel title="Fall of wickets" hint="Score at each dismissal · newest last" level={2}>
+        <Panel title="Fall of wickets" hint="Score at each dismissal · newest last" level={2} headingLevel={4}>
           {fowRows.length > 0 ? (
             <ol
               className={styles.fowList}
@@ -250,7 +250,7 @@ export function InningsBlock({ innings, match }: InningsBlockProps) {
             <p className="caption-2 faint">No wickets fell.</p>
           )}
         </Panel>
-        <Panel title="Partnerships" hint="Runs added by each pair" level={2}>
+        <Panel title="Partnerships" hint="Runs added by each pair" level={2} headingLevel={4}>
           {partnershipRows.length > 0 ? (
             <DataTable
               columns={partnershipColumns}

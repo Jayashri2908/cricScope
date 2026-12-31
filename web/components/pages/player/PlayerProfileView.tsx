@@ -896,7 +896,7 @@ function BattingTab({ split, enabled }: { split: PlayerSplit; enabled: boolean }
         </Panel>
       </div>
       <div className="stack-8">
-        <SectionHeading as="h3" title="Recent batting" hint="Last five innings" />
+        <SectionHeading as="h2" title="Recent batting" hint="Last five innings" />
         <DataTable
           columns={battingColumns}
           rows={split.recent}
@@ -945,7 +945,7 @@ function BowlingTab({ split, enabled }: { split: PlayerSplit; enabled: boolean }
         </Panel>
       </div>
       <div className="stack-8">
-        <SectionHeading as="h3" title="Recent bowling" hint="Last five spells" />
+        <SectionHeading as="h2" title="Recent bowling" hint="Last five spells" />
         <DataTable
           columns={bowlingColumns}
           rows={split.recent_bowling}
@@ -963,7 +963,7 @@ function BowlingTab({ split, enabled }: { split: PlayerSplit; enabled: boolean }
 function FieldingTab({ split }: { split: PlayerSplit }) {
   return (
     <div className="stack-16">
-      <SectionHeading as="h3" title="Fielding" hint="Career fielding contribution" />
+      <SectionHeading as="h2" title="Fielding" hint="Career fielding contribution" />
       <div className={styles.kpiGridAuto}>
         {[
           { label: "Catches", value: fmtInt(toInt(split.catches)), helper: split.format, accent: "cyan" as const },
@@ -1001,7 +1001,7 @@ function RecentTab({
     <div className="stack-24">
       {isBatting ? (
         <section className="stack-8" aria-label="Recent batting">
-          <SectionHeading as="h3" title="Recent batting" hint="Last five innings" />
+          <SectionHeading as="h2" title="Recent batting" hint="Last five innings" />
           {battingRows.length === 0 ? (
             <EmptyState title="No recent innings" message="No batting innings in this format yet." />
           ) : (
@@ -1022,7 +1022,7 @@ function RecentTab({
       ) : null}
       {isBowling ? (
         <section className="stack-8" aria-label="Recent bowling">
-          <SectionHeading as="h3" title="Recent bowling" hint="Last five spells" />
+          <SectionHeading as="h2" title="Recent bowling" hint="Last five spells" />
           {bowlingRows.length === 0 ? (
             <EmptyState title="No recent spells" message="No bowling spells in this format yet." />
           ) : (
