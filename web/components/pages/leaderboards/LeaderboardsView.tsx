@@ -168,7 +168,6 @@ function LeaderboardsInner() {
                   <Link
                     href={`/player?player=${row.id}`}
                     className={styles.podiumLink}
-                    aria-label={`Number ${index + 1}: ${row.name}, ${fmtMetric(row.value, metric)} ${spec.label.toLowerCase()}`}
                   >
                     <Panel
                       as="article"

@@ -558,7 +558,7 @@ function PlayerProfileInner() {
             type="button"
             role="checkbox"
             aria-checked={shownSo === "1"}
-            aria-label="Include Super Over stats"
+            aria-label="Super Overs — include in stats"
             title="Super Over innings are excluded by default. Turn on to include them."
             className={`${styles.soToggle} ${shownSo === "1" ? styles.soToggleOn : ""}`.trim()}
             onClick={() => changeSo(shownSo === "1" ? "0" : "1")}
