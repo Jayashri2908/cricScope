@@ -95,7 +95,11 @@ function MatchCard({ match, live }: { match: LiveMatch; live: boolean }) {
         <span className={`${styles.status} ${live ? styles.statusLive : styles.statusDone}`}>
           {status}
         </span>
-        {match.venue ? <span className={styles.venue}>{match.venue}</span> : null}
+        {match.venue ? (
+          <span className={styles.venue} title={match.venue}>
+            {match.venue}
+          </span>
+        ) : null}
       </div>
     </article>
   );

@@ -95,7 +95,9 @@ export function LatestResults() {
                       match.winner === match.team1 ? styles.teamWinner : ""
                     }`.trim()}
                   >
-                    <span className={styles.teamName}>{match.team1}</span>
+                    <span className={styles.teamName} title={match.team1}>
+                      {match.team1}
+                    </span>
                     <span className={styles.teamScore}>
                       {scoreline(match.team1_runs, match.team1_wickets, match.team1_overs)}
                     </span>
@@ -105,7 +107,9 @@ export function LatestResults() {
                       match.winner === match.team2 ? styles.teamWinner : ""
                     }`.trim()}
                   >
-                    <span className={styles.teamName}>{match.team2}</span>
+                    <span className={styles.teamName} title={match.team2}>
+                      {match.team2}
+                    </span>
                     <span className={styles.teamScore}>
                       {scoreline(match.team2_runs, match.team2_wickets, match.team2_overs)}
                     </span>

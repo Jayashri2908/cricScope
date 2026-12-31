@@ -125,8 +125,13 @@ export function PlayerPicker({
             >
               <PlayerAvatar name={row.name} size="sm" />
               <span className="stack-4" style={{ minWidth: 0 }}>
-                <span className="title-4 clip-text">{row.name}</span>
-                <span className="caption-4 faint clip-text">
+                <span className="title-4 clip-text" title={row.name}>
+                  {row.name}
+                </span>
+                <span
+                  className="caption-4 faint clip-text"
+                  title={`${row.team ?? "—"} · ${row.matches.toLocaleString("en-US")} T20s`}
+                >
                   {row.team ?? "—"} · {row.matches.toLocaleString("en-US")} T20s
                 </span>
               </span>

@@ -50,7 +50,9 @@ export function RankList({
         <div className="rank-row" key={`${item.label}-${index}`}>
           <span className="caption-3 faint num">{index + 1}</span>
           <span className="caption-2 num rank-value">{item.display}</span>
-          <span className="caption-2 clip-text">{item.label}</span>
+          <span className="caption-2 clip-text" title={item.label}>
+            {item.label}
+          </span>
           <div className="rank-bar-track">
             <div
               className="rank-bar-fill is-in"
