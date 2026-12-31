@@ -62,7 +62,7 @@
   border-radius: var(--radius-pill);
   background: var(--saffron-dim);
   color: var(--saffron);
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -71,7 +71,7 @@
 }
 
 .finalPill {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -164,7 +164,7 @@
 }
 
 .venue {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;

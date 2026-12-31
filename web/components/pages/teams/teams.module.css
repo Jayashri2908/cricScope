@@ -65,7 +65,7 @@
 }
 
 .recordLabel {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -87,7 +87,7 @@
 
 .recordRateLabel {
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -130,7 +130,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-2);
 }

@@ -38,7 +38,7 @@ const TEXT2 = "var(--text-2)";
 const TEXT3 = "var(--text-3)";
 const SURFACE = "var(--surface-1)";
 
-const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
+const AXIS_TICK = { fill: TEXT2, fontSize: 12 } as const;
 
 const FORM_WINDOW = 10;
 
@@ -230,7 +230,7 @@ export function FormBarsLineChart({
             tickFormatter={(value: unknown) => (typeof value === "string" ? `#${value}` : "")}
           />
           <YAxis
-            tick={{ ...AXIS_TICK, fontSize: 10 }}
+            tick={{ ...AXIS_TICK, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
@@ -296,7 +296,7 @@ export function FormRateChart({
           tickFormatter={(value: unknown) => (typeof value === "string" ? `#${value}` : "")}
         />
         <YAxis
-          tick={{ ...AXIS_TICK, fontSize: 10 }}
+          tick={{ ...AXIS_TICK, fontSize: 12 }}
           tickLine={false}
           axisLine={false}
           domain={["auto", "auto"]}
@@ -313,7 +313,7 @@ export function FormRateChart({
             label={{
               value: `career ${rateLabel} ${baseline}`,
               fill: LIME,
-              fontSize: 10,
+              fontSize: 12,
               position: "insideTopRight",
             }}
           />
@@ -384,7 +384,7 @@ type CategoryTickProps = {
 function CategoryTick({ x, y, payload }: CategoryTickProps) {
   const value = String(payload?.value ?? "");
   return (
-    <text x={x} y={y} dx={-6} dy={4} textAnchor="end" fill={TEXT2} fontSize={11}>
+    <text x={x} y={y} dx={-6} dy={4} textAnchor="end" fill={TEXT2} fontSize={12}>
       {value}
     </text>
   );
@@ -439,7 +439,7 @@ export function HorizontalBarsChart({
             dataKey="value"
             position="right"
             fill={TEXT2}
-            fontSize={11}
+            fontSize={12}
             formatter={(value: unknown) =>
               typeof value === "number" ? (valueFormat ? valueFormat(value) : String(value)) : ""
             }

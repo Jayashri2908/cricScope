@@ -137,7 +137,7 @@ export function CompareRadar({ series, fill = false }: { series: IndexedSeries[]
           <PolarAngleAxis dataKey="category" tick={{ fill: TEXT2, fontSize: 12 }} />
           <PolarRadiusAxis
             domain={[0, 100]}
-            tick={{ fill: TEXT3, fontSize: 10 }}
+            tick={{ fill: TEXT3, fontSize: 12 }}
             tickLine={false}
             axisLine={false}
           />

@@ -61,7 +61,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -144,7 +144,7 @@
 }
 
 .timelineDate {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;
@@ -205,7 +205,7 @@
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;

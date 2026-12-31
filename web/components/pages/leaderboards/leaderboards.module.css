@@ -61,7 +61,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -135,7 +135,7 @@
 }
 
 .podiumUnit {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -145,7 +145,7 @@
 
 .podiumGap {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;

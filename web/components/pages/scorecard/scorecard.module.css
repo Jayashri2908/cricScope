@@ -38,7 +38,7 @@
 
 .scoreKicker {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -144,7 +144,7 @@
 }
 
 .scoreTeamOvers {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
 }
@@ -174,7 +174,7 @@
 }
 
 .inningsKicker {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -220,7 +220,7 @@
 }
 
 .fowSeq {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -248,7 +248,7 @@
 }
 
 .fowMeta {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;

@@ -277,7 +277,7 @@
 }
 
 .featureStat dt {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;
@@ -343,7 +343,7 @@
   flex-shrink: 0;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   transition: color var(--dur-hover) ease;
@@ -477,7 +477,7 @@
 .resultDate {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;

@@ -66,7 +66,7 @@
 
 .jerseyInitials {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -113,7 +113,7 @@
 }
 
 .heroStat dt {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;
@@ -481,7 +481,7 @@
   justify-content: space-between;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   color: var(--text-3);
 }
@@ -606,7 +606,7 @@
 }
 
 .formStat dt {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -723,7 +723,7 @@
 }
 
 .insightKicker {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -747,7 +747,7 @@
 }
 
 .insightMetric dt {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   white-space: nowrap;
@@ -784,7 +784,7 @@
 }
 
 .insightUnit {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -810,7 +810,7 @@
 }
 
 .insightNote {
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
   text-align: right;
@@ -824,7 +824,7 @@
   gap: 6px 12px;
   margin-bottom: 8px;
   padding: 0 2px;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-3);
 }
@@ -912,7 +912,7 @@
 }
 
 .venueFocalKicker {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -956,7 +956,7 @@
 }
 
 .venueFocalStat dt {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1024,7 +1024,7 @@
 }
 
 .h2hKicker {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1074,7 +1074,7 @@
 }
 
 .h2hStat dt {
-  font-size: 10px;
+  font-size: var(--font-size-meta);
   line-height: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1111,7 +1111,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -1158,7 +1158,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   line-height: 16px;
   color: var(--text-2);
 }

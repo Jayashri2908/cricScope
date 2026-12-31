@@ -53,7 +53,7 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(8px);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--font-size-meta);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.09em;
@@ -100,7 +100,7 @@
   border: 1px dashed rgba(125, 211, 252, 0.28);
   background: transparent;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--font-size-meta);
   font-weight: 600;
   line-height: 1;
   color: transparent;
@@ -237,13 +237,13 @@
   .hudHead {
     gap: 7px;
     padding: 5px 10px;
-    font-size: 10px;
+    font-size: var(--font-size-meta);
   }
 
   .chip {
     width: 21px;
     height: 21px;
-    font-size: 10px;
+    font-size: var(--font-size-meta);
   }
 }
 

@@ -126,7 +126,7 @@ function ChartTip({
   );
 }
 
-const AXIS_TICK = { fill: TEXT2, fontSize: 11 } as const;
+const AXIS_TICK = { fill: TEXT2, fontSize: 12 } as const;
 
 /* ------------------------------------------------------------------ */
 /* Season bars — runs (navy→sky→ice ramp) or wickets (pink→gold ramp)  */
@@ -164,7 +164,7 @@ function SeasonBars({
           axisLine={{ stroke: AXIS_LINE }}
           interval={data.length > 18 ? 2 : 0}
         />
-        <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <YAxis tick={{ ...AXIS_TICK, fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip
           content={<ChartTip suffix={suffix} />}
           cursor={{ fill: "var(--chart-cursor-fill)" }}
@@ -178,7 +178,7 @@ function SeasonBars({
               dataKey={dataKey}
               position="top"
               fill={TEXT3}
-              fontSize={10}
+              fontSize={12}
               formatter={(value: unknown) => (typeof value === "number" ? String(value) : "")}
             />
           ) : null}
@@ -191,7 +191,7 @@ function SeasonBars({
             label={{
               value: `avg ${Math.round(avg).toLocaleString("en-US")}`,
               fill: LIME,
-              fontSize: 10,
+              fontSize: 12,
               position: "insideTopRight",
             }}
           />
@@ -262,7 +262,7 @@ export function PhaseBarsChart({
             dataKey="value"
             position="right"
             fill={TEXT2}
-            fontSize={11}
+            fontSize={12}
             formatter={(value: unknown) => (typeof value === "number" ? value.toFixed(2) : "")}
           />
         </Bar>
@@ -302,7 +302,7 @@ export function PhaseRadarChart({
       >
         <PolarGrid stroke={GRID} />
         <PolarAngleAxis dataKey="phase" tick={{ fill: TEXT2, fontSize: 12 }} />
-        <PolarRadiusAxis tick={{ fill: TEXT3, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <PolarRadiusAxis tick={{ fill: TEXT3, fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip content={<ChartTip />} />
         <Radar
           name={label}
@@ -449,7 +449,7 @@ export function RecentFormChart({
         barCategoryGap="38%"
       >
         <XAxis dataKey="opp" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval={0} />
-        <YAxis tick={{ ...AXIS_TICK, fontSize: 10 }} tickLine={false} axisLine={false} />
+        <YAxis tick={{ ...AXIS_TICK, fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip
           content={<RecentTip suffix={mode === "batting" ? "runs" : "wkts"} />}
           cursor={{ fill: "var(--chart-cursor-fill)" }}
@@ -462,7 +462,7 @@ export function RecentFormChart({
             dataKey="value"
             position="top"
             fill="var(--text-1)"
-            fontSize={11}
+            fontSize={12}
             formatter={(value: unknown) => (typeof value === "number" ? String(value) : "")}
           />
         </Bar>
