@@ -266,9 +266,11 @@
     background-color var(--dur-color) ease;
 }
 
-.soToggle:hover {
-  color: var(--text-1);
-  border-color: var(--line-hover);
+@media (hover: hover) and (pointer: fine) {
+  .soToggle:hover {
+    color: var(--text-1);
+    border-color: var(--line-hover);
+  }
 }
 
 .soBox {
@@ -336,9 +338,14 @@
   transition: background-color var(--dur-color) ease;
 }
 
-.searchOption:hover,
 .searchOptionActive {
   background: var(--surface-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .searchOption:hover {
+    background: var(--surface-3);
+  }
 }
 
 .searchMsg {
@@ -361,9 +368,11 @@
   transition: border-color var(--dur-hover) ease, transform var(--dur-hover) var(--ease);
 }
 
-.signalCard:hover {
-  border-color: var(--line-hover);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .signalCard:hover {
+    border-color: var(--line-hover);
+    transform: translateY(-1px);
+  }
 }
 
 .signalHead {
@@ -506,10 +515,16 @@
   transition: color var(--dur-hover) ease, border-color var(--dur-hover) ease;
 }
 
-.tipButton:hover,
 .tipButton[aria-expanded="true"] {
   color: var(--text-1);
   border-color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tipButton:hover {
+    color: var(--text-1);
+    border-color: var(--accent);
+  }
 }
 
 .tipPop {
@@ -1215,8 +1230,10 @@
   display: none;
 }
 
-.splitSummary:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .splitSummary:hover {
+    background: var(--surface-2);
+  }
 }
 
 .splitSummary:focus-visible {
@@ -1248,9 +1265,11 @@
     border-color var(--dur-hover) ease;
 }
 
-.splitSummary:hover .splitToggle {
-  color: var(--accent);
-  border-color: rgba(59, 130, 246, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .splitSummary:hover .splitToggle {
+    color: var(--accent);
+    border-color: rgba(59, 130, 246, 0.4);
+  }
 }
 
 .splitDetails[open] .splitToggle {

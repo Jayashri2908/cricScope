@@ -57,12 +57,14 @@
   transition: transform var(--dur-move) var(--ease);
 }
 
-.heroStage:hover .stageWatermark {
-  transform: translate3d(
+@media (hover: hover) and (pointer: fine) {
+  .heroStage:hover .stageWatermark {
+    transform: translate3d(
     calc(var(--wx, 0px) * 0.4),
     calc(var(--wy, 0px) * 0.4),
     0
-  );
+    );
+  }
 }
 
 .stageGlow {
@@ -192,8 +194,10 @@
   transition: opacity var(--dur-hover) ease;
 }
 
-.stageCredit:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .stageCredit:hover {
+    opacity: 1;
+  }
 }
 
 .stageCredit a {
@@ -201,8 +205,10 @@
   text-decoration: none;
 }
 
-.stageCredit a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .stageCredit a:hover {
+    text-decoration: underline;
+  }
 }
 
 @keyframes stage-rise {

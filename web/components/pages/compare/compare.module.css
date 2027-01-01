@@ -39,9 +39,11 @@
     transform 200ms var(--ease);
 }
 
-.chipRemove:hover {
-  color: var(--rose);
-  background: var(--rose-dim);
+@media (hover: hover) and (pointer: fine) {
+  .chipRemove:hover {
+    color: var(--rose);
+    background: var(--rose-dim);
+  }
 }
 
 .chipRemove:active {
@@ -81,9 +83,14 @@
   cursor: not-allowed;
 }
 
-.optionRow:not(:disabled):hover,
 .optionActive {
   background: var(--surface-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .optionRow:not(:disabled):hover {
+    background: var(--surface-3);
+  }
 }
 
 .listMsg {

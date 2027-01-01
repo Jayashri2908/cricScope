@@ -198,11 +198,18 @@
     transform var(--dur-hover) var(--ease);
 }
 
-.featureCard:hover,
 .featureCard:focus-visible {
   border-color: rgba(59, 130, 246, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .featureCard:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: var(--surface-3);
+    transform: translateY(-2px);
+  }
 }
 
 .featureTop {
@@ -254,10 +261,16 @@
   transition: color var(--dur-hover) ease, transform var(--dur-hover) var(--ease);
 }
 
-.featureCard:hover .featureArrow,
 .featureCard:focus-visible .featureArrow {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .featureCard:hover .featureArrow {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
 }
 
 .featureStats {
@@ -334,8 +347,10 @@
   transition: background-color var(--dur-hover) ease;
 }
 
-.leaderLink:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .leaderLink:hover {
+    background: var(--surface-2);
+  }
 }
 
 .leaderRank {
@@ -349,8 +364,10 @@
   transition: color var(--dur-hover) ease;
 }
 
-.leaderLink:hover .leaderRank {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .leaderLink:hover .leaderRank {
+    color: var(--accent);
+  }
 }
 
 .leaderMain {
@@ -380,8 +397,10 @@
   transition: color var(--dur-hover) ease;
 }
 
-.leaderLink:hover .leaderName {
-  color: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .leaderLink:hover .leaderName {
+    color: var(--accent-hover);
+  }
 }
 
 .leaderValue {
@@ -459,11 +478,18 @@
     transform var(--dur-hover) var(--ease);
 }
 
-.resultCard:hover,
 .resultCard:focus-visible {
   border-color: rgba(59, 130, 246, 0.4);
   background: var(--surface-3);
   transform: translateY(-2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resultCard:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: var(--surface-3);
+    transform: translateY(-2px);
+  }
 }
 
 .resultTop {

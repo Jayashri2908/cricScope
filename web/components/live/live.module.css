@@ -41,9 +41,11 @@
   transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
 
-.card:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-3);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-3);
+  }
 }
 
 .cardSkeleton {
