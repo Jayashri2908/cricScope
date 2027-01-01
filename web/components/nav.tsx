@@ -157,6 +157,7 @@ export function Nav() {
                     href={item.href}
                     className={`menu-link${active ? " menu-link-active" : ""}`}
                     aria-current={active ? "page" : undefined}
+                    onClick={closeMenu}
                   >
                     {item.label}
                     <ArrowUpRight

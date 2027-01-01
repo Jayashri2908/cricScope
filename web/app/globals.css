@@ -1114,6 +1114,8 @@ table {
 }
 
 .nav-pill {
+  position: relative;
+  z-index: 50;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -1251,6 +1253,28 @@ table {
 
 .nav-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-1);
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease,
+    transform var(--dur-hover) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-toggle:hover {
+    border-color: rgba(59, 130, 246, 0.45);
+    background: var(--surface-2);
+  }
+}
+
+.nav-toggle:active {
+  transform: scale(0.96);
 }
 
 /* Global search palette — rendered in a portal above the nav */
@@ -1477,6 +1501,7 @@ table {
   position: fixed;
   inset: 0;
   z-index: 40;
+  pointer-events: auto;
   background: var(--menu-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1792,6 +1817,17 @@ table {
 
   .nav-meta {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-pill {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+
+  .nav-actions {
+    gap: 6px;
   }
 }
 
