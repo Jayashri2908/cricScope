@@ -1,9 +1,10 @@
 # UI Improvement Plan - Reference Study and Option C.2 "Deep Field"
 
 > **Created:** 2026-12-19
-> **Status:** Complete - Phases 0-5 done
+> **Status:** Complete - Phases 0-5 done (historical plan; palette superseded)
 > **Reference:** shared Behance-style cricket player dashboard mockup (dark green/teal, rich cards, profile card + widgets + side rail)
-> **Current baseline:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
+> **Palette note:** This plan records the Dec 2026 "Deep Field" redesign. The shipped app now uses the **India Blue v2** dark theme and optional **Warm Paper** light theme; current tokens live in `web/app/globals.css` and are documented in `docs/design-options.md` (Option C) and `web/README.md`. Token values and contrast figures below are kept as history; see "Follow-up review" at the end of Phase 5 for what changed in Jan 2027.
+> **Current baseline at time of writing:** Option C.2 "Deep Field" foundation (`web/app/globals.css`, `web/components/**`)
 
 ## What the reference gets right
 
@@ -28,11 +29,11 @@
 - **System:** panel radius/border/shadow are uniform; cyan is the only mood; no ambient brand colour; charts lack an at-a-glance insight header.
 - **Strength to protect:** dense sortable tables, Geist typography, real-data discipline, 390px no-overflow, accessible focus states, reduced-motion support.
 
-## Direction: Option C.2 "Deep Field"
+## Direction: Option C.2 "Deep Field" (historical proposal — superseded by India Blue v2)
 
-Evolve Option C rather than replace it: same fonts, data-first density, flat semantic colours and accessibility, with a warmer field palette and stronger composition.
+Evolve Option C rather than replace it: same fonts, data-first density, flat semantic colours and accessibility, with a warmer field palette and stronger composition. The table below is the original Dec 2026 proposal; the shipped India Blue v2 / Warm Paper tokens are in `docs/design-options.md`.
 
-| Token | Current | Proposed |
+| Token | Baseline before C.2 | Proposed C.2 (historical) |
 |---|---|---|
 | Canvas | `#000000` | `#050a09` with decorative field glows (`#0f3b34`, `#0a2d2b`) |
 | Surface 1/2/3 | `#181818` / `#1f1f1f` / `#272727` | `#0c1513` / `#111d1a` / `#172622` (green-tinted) |
@@ -66,7 +67,7 @@ Rules:
   - [x] `Badge.tsx`, `Button.tsx`, `DataTable.tsx`: align radius/line tokens; table header tinted surface, sticky header contrast.
 - [x] Update `docs/design-options.md` with the C.2 token evolution.
 
-**Acceptance:** contrast check (AA) on every text/background pair; focus-visible ring still visible on teal; 390px no overflow; no visual regression in empty/error/skeleton states. (Text-3 adjusted to `#7D9189` to keep AA on tinted surfaces.)
+**Acceptance:** contrast check (AA) on every text/background pair; focus-visible ring still visible on teal; 390px no overflow; no visual regression in empty/error/skeleton states. (Text-3 was adjusted to `#7D9189` during this phase for AA on tinted surfaces; the current values are `#8f9db3` dark / `#6b5e4c` light after later palette changes.)
 
 ## Phase 1 - App shell and Home bento (P0) - Done
 
@@ -94,7 +95,7 @@ Rules:
   - Left: enlarged monogram avatar with CSS jersey stripe/number treatment (e.g. `#18` for Kohli; use shirt number only when known in `PLAYER_META`, otherwise monogram).
   - Name, country/team/role, format badge; career primary numbers (Runs, SR, Matches, Wickets) as a compact right cluster.
   - Move Copy link / data badge into a quiet overflow area, not competing with stats.
-- **Sticky profile toolbar:** merge player picker, global search trigger, format SegmentedControl, Super Over toggle and tabs into one rounded toolbar under the hero. Stays sticky on desktop; horizontal scroll for tabs at 390. Removes the orphaned controls gap.
+- **Sticky profile toolbar:** merge player picker, global search trigger, format SegmentedControl, Super Over toggle and tabs into one rounded toolbar under the hero. Stays sticky on desktop. Tabs originally scrolled horizontally at 390px; they now wrap at narrow widths (see the Jan 2027 follow-up below). Removes the orphaned controls gap.
 - **Three signal cards (computed, no invented metrics):**
   1. **Form meter** - 0-100 score from last 10 innings/spells vs career baseline (runs/SR or wickets/economy), with one-line comparison and info tooltip.
   2. **Milestone watch** - next boundary milestone (runs to next 1,000 / wickets to next 25 / 50) with marker and progress bar.
@@ -140,7 +141,19 @@ Rules:
 - QA matrix: 390, 768, 1280, 1440 on production build; console error-free; `npm run typecheck`, `npm run build`.
 - Optional: add Playwright visual smoke script outside tracked app assets if repeatable screenshot checks are wanted.
 
-**Implemented:** Shared motion tokens cover 150-200ms card lifts, `--dur-tab: 120ms` tab/underline transitions, and `CHART_REVEAL` (180ms ease-out) on every Recharts Bar/Line/Area/Radar/Pie series with `isAnimationActive={!reduced}`; the global `prefers-reduced-motion` rule collapses animations and transitions (computed `1e-05s` verified). The mobile nav menu is a focus-trapped `role="dialog"` (`aria-modal="true"`, `aria-label="Site menu"`) locking scroll, focusing the first link, wrapping Tab/Shift+Tab across toggle and links, closing on Escape or route change, and restoring focus and scroll. `Tabs` adds Home/End keys and a polite `role="status"` announcement of the active section; loading skeletons on every route expose `role="status"`/`aria-live="polite"` with visually hidden status text; Global Search keeps its Ctrl/Cmd+K, Arrow, Enter and Escape keyboard path. Every Recharts root enables `accessibilityLayer` for focus plus arrow-key tooltips, chart grids/ticks use Deep Field tokens, and `--text-3` is `#879a92` so faint text clears WCAG AA on all four surfaces (4.56:1+). QA: `npm run typecheck` and `npm run build` passed (11 static routes; 28 JS files 1,792 KB raw / 517 KB gzip; 8 CSS files 76 KB raw / 18 KB gzip; no raster assets). A headless Chrome matrix at 390x844, 768x1024, 1280x900 and 1440x900 passed all 32 route loads with zero horizontal overflow, zero visible skeletons after settle and zero console errors, plus mobile menu dialog/focus/Escape assertions; keyboard chart tooltips, Tabs Home/End, global search keyboard navigation and reduced-motion collapse were verified locally on the static export.
+**Implemented:** Shared motion tokens cover 150-200ms card lifts, `--dur-tab: 120ms` tab/underline transitions, and `CHART_REVEAL` (180ms ease-out) on every Recharts Bar/Line/Area/Radar/Pie series with `isAnimationActive={!reduced}`; the global `prefers-reduced-motion` rule collapses animations and transitions (computed `1e-05s` verified). The mobile nav menu is a focus-trapped `role="dialog"` (`aria-modal="true"`, `aria-label="Site menu"`) locking scroll, focusing the first link, wrapping Tab/Shift+Tab across toggle and links, closing on Escape or route change, and restoring focus and scroll. `Tabs` adds Home/End keys and a polite `role="status"` announcement of the active section; loading skeletons on every route expose `role="status"`/`aria-live="polite"` with visually hidden status text; Global Search keeps its Ctrl/Cmd+K, Arrow, Enter and Escape keyboard path. Every Recharts root enables `accessibilityLayer` for focus plus arrow-key tooltips, chart grids/ticks use shared theme tokens, and `--text-3` cleared WCAG AA on all four surfaces at the time (`#879a92` in that era; now `#8f9db3` dark / `#6b5e4c` light). QA: `npm run typecheck` and `npm run build` passed (11 static routes; 28 JS files 1,792 KB raw / 517 KB gzip; 8 CSS files 76 KB raw / 18 KB gzip; no raster assets). A headless Chrome matrix at 390x844, 768x1024, 1280x900 and 1440x900 passed all 32 route loads with zero horizontal overflow, zero visible skeletons after settle and zero console errors, plus mobile menu dialog/focus/Escape assertions; keyboard chart tooltips, Tabs Home/End, global search keyboard navigation and reduced-motion collapse were verified locally on the static export.
+
+### Follow-up review — Jan 2027 (better-interface audit, phases 1–6)
+
+A read-only interface review of all eight routes (dark + light themes) found 8 HIGH, 4 MEDIUM and 2 LOW issues; all were fixed in 15 commits (`bf936b4..9ef7369`) on `main`:
+
+- **Layout at 320px:** home tagline wraps (normal spaces between word spans), grids use `minmax(0, 1fr)`, compare loading skeleton is fluid; all routes sweep to zero page-level horizontal scroll at 320 / 360 / 390 / 1280.
+- **Player toolbar:** tabs and the format segmented control wrap at narrow widths instead of hiding a horizontal scrollbar; tabs now carry `id`, `aria-controls`, `role="tabpanel"` and `aria-labelledby`.
+- **Contrast:** light-theme accents darkened (`--saffron #92400e`, `--lime #854d0e`, `--cyan #155e75`); home tagline reveal is colour-only from `--text-2` to `--text-1` at full opacity. Both themes measure zero failing flat text pairs.
+- **Accessibility semantics:** leaderboard `<Select>` labelled; truncated venue / team / player / rank text carries `title`; `Panel` heading level is configurable (h2 default, h4 inside innings); player section headings moved to h2/h3; podium link and Super Overs accessible names match visible text.
+- **Typography:** 10–11px UI metadata raised to a 12px floor via `--font-size-meta` (including chart ticks).
+- **Motion:** live-score strip has Pause / Resume updates; hover-only effects are gated behind `@media (hover: hover) and (pointer: fine)`.
+- **Verification:** `npm run typecheck` clean; Lighthouse accessibility / best practices / SEO 1.00 with zero failures on all eight routes; dark and light contrast audits clean; keyboard focus rings and reduced-motion collapse re-checked. Not verified: real screen readers, touch hardware, Firefox / Safari, injected network failures.
 
 ---
 
@@ -161,11 +174,11 @@ Rules:
 - Never commit generated `web/public/data`, `web/public/duckdb`, `web/.next`, `web/.vercel`.
 - Deploy only with `vercel --prod --yes` from `web/` (Git-triggered Vercel deploys disabled via Ignore Command).
 - No copyrighted player photos, league marks or mocked fitness/social data.
-- Keep single font family (Geist + Geist Mono), AA contrast, 390px no viewport overflow.
+- Keep single font family (Geist + Geist Mono), AA contrast in both themes, 320px no page-level viewport overflow.
 - Keep docs (`web/README.md`, `docs/design-options.md`, `docs/data_dictionary.md`) in step with code and any new metric definitions.
 
-## Open choices for approval
+## Open choices for approval (resolved)
 
-1. **Scope:** start with Phases 0-2 (global feel + home + player) or all phases?
-2. **Palette:** green/teal "Deep Field" or keep cyan-primary Option C but adopt the composition/depth improvements only?
-3. **Global search:** nav command-palette search, or keep search on the home/player pages only?
+1. **Scope:** Phases 0–5 were delivered in full.
+2. **Palette:** Option C.2 "Deep Field" was adopted, then evolved to India Blue v2 with an optional Warm Paper light theme.
+3. **Global search:** shipped as the nav command-palette search (`Ctrl/Cmd+K`, `GlobalSearch.tsx`).

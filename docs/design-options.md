@@ -1,6 +1,6 @@
 # UI Design Options
 
-> **Selected:** **Option C — Modern Sports Analytics** (2026-12-04). The Next.js web app and the Power BI companion use this direction. B + A remains the fallback if dense tables need a lighter treatment.
+> **Selected:** **Option C — Modern Sports Analytics** (2026-12-04). The Next.js web app and the Power BI companion use this direction. The web app's visual language later evolved from C.2 "Deep Field" to **"India Blue v2"** (dark default) with an optional **"Warm Paper"** light theme — see Option C below for the current tokens. B + A remains the fallback if dense tables need a lighter treatment.
 
 The app is a cricket analytics product, not a generic dashboard. The design must make dense stats easy to scan, work on mobile, and still look distinctive enough for a portfolio.
 
@@ -124,33 +124,40 @@ font = "sans serif"
 
 ---
 
-## Option C — Modern Sports Analytics (evolved as C.2 "Deep Field")
+## Option C — Modern Sports Analytics (C.2 "Deep Field" → "India Blue v2")
 
-**Status: Selected and evolved.** The app runs a static-export analytics front end in Geist / Geist Mono with dense real-data tables. The original pure-black + cyan Option C direction has evolved into **C.2 "Deep Field"**: a warm green-black canvas, flat green-tinted surfaces, teal for interactive chrome and focus, and cyan / lime / pink / amber reserved for data meaning. Gradients appear only as ambient field glow or subtle focal-card sheen, never on data surfaces.
+**Status: Selected, evolved, and implemented.** The app runs a static-export analytics front end in Geist / Geist Mono with dense real-data tables. The direction has been through two evolutions:
 
-**Mood:** Data product, calm, premium night-match broadcast.
+- **C.2 "Deep Field"** (Dec 2026) — warm green-black canvas, green-tinted surfaces, teal chrome, cyan / lime / pink / amber data accents.
+- **India Blue v2** (current) — a two-theme system built around one royal-blue brand: dark default ("India Blue v2": near-black ink canvas, neutral charcoal surfaces, royal jersey blue fills, azure text/icons, saffron warmth, gold for wins) plus an optional light theme ("Warm Paper": alabaster canvas, warm white cards, espresso ink, same royal blue and darker data inks tuned for contrast).
 
-| Token | Value |
-|---|---|
-| Canvas | Green-black `#050A09` + ambient teal field glows (`#0F3B34`, `#0A2D2B`) |
-| Surfaces | `#0C1513` / `#111D1A` / `#172622` / `#1E322D` |
-| Border lines | `#1E302B` / strong `#2B443D` / hover `#3A5A52` |
-| Brand accent | Teal `#2DD4BF` (ink `#042622`, hover `#5EEAD4`) for nav, primary buttons, active tabs, focus rings |
-| Data accents | Cyan `#22D3EE` (ties / links), Lime `#A3E635` (wins / positive), Pink `#F472B6`, Rose `#FB7185` (losses), Amber `#FBBF24` |
-| Text | `#F3F7F5` / muted `#A3B5AE` / faint `#7D9189` (AA on all surfaces) |
-| Radii + depth | Panels `16px`, inner tiles `12px`, pills `999px`; 1px top inner highlight, focal-card soft shadow |
-| Motion | 140–200ms hover/tab/chart transitions; all disabled under `prefers-reduced-motion` |
-| Type | Geist headings and body + Geist Mono tabular numerals (single family) |
+Gradients appear only as ambient backdrop fields or subtle focal-card sheen, never on data surfaces.
 
-**Layout:** Flat dark cards on an ambient green-black field, one focal lead card per view with a subtle top sheen, inset KPI tiles with a teal rail on the primary metric only, teal underline tabs and segmented pills, tinted sticky table headers, dense sortable tables, and 1px top highlights instead of glass.
+**Mood:** Data product, calm, premium match-day broadcast — night session by default, warm paper in daylight.
 
-**Signature components:** inset KPI tiles with primary rail, focal panels, teal underline tabs, teal segmented control, tinted sticky tables, radar / phase / form charts, horizontally scrollable tables at 390px.
+| Token | Dark "India Blue v2" (default) | Light "Warm Paper" (`[data-theme="light"]`) |
+|---|---|---|
+| Canvas | `#07090e` + ambient blue / saffron backdrop fields (`#1f6bff`, `#ff9933`) | `#f7f2e8` |
+| Surfaces | `#0d1017` / `#131822` / `#1a2130` / `#222b3d` | `#fffdf8` / `#fbf6ec` / `#f3eadb` / `#e9dcc7` |
+| Border lines | `#273144` / strong `#38465f` / hover `#4c5d7d` | `#e6d9c4` / strong `#d3c1a4` / hover `#b8a27f` |
+| Brand accent | Azure `#4d9fff` for text/icons; royal jersey blue `#1f6bff` for solid fills | Royal blue `#1d4ed8`; fill `#1f5fe0` |
+| Data accents | Cyan `#5fd4ff` (ties / info), lime-gold `#facc15` (wins / positive), pink `#f472b6` + rose `#fb7185` (losses), amber `#fb923c` (caution); saffron `#ff9933` for live / highlights | Cyan `#155e75`, lime `#854d0e`, pink `#be185d`, rose `#be123c`, amber `#c2410c`, saffron `#92400e` |
+| Text | `#f4f7fc` / muted `#aab6ca` / faint `#8f9db3` | `#1e1812` / muted `#574c3e` / faint `#6b5e4c` |
+| Radii + depth | Panels `16px`, inner tiles `12px`, pills `999px`; 1px top inner highlight, focal-card soft shadow | Same |
+| Motion | 120–500ms shared tokens; hover lifts / colour changes gated to hover-capable pointers; all collapsed under `prefers-reduced-motion` | Same |
+| Type | Geist headings and body + Geist Mono tabular numerals; 12px metadata floor via `--font-size-meta` | Same |
 
-**Design tokens live in `web/app/globals.css`** (`--bg-0`, `--surface-*`, `--line-*`, `--accent*`, `--text-*`, `--radius-*`, `--elev-*`, `--field-glow-*`, `--dur-*`). The earlier Option C sketch (Space Grotesk + Inter, glass cards, cyan primary) is superseded; the built app uses Geist and flat surfaces.
+Light accent tokens are deliberately darker than their dark-theme counterparts so small text on tinted badges, pills and chips keeps WCAG AA contrast (e.g. `.livePill` 5.6:1, `.inningsScore` 6.1:1, `.badge-lime` 5.6:1, field-lines "4" chip 5.3:1).
 
-**Pros:** Distinctive portfolio-grade sports feel; cohesive dark charts with readable dense tables; semantic data colours protected while brand chrome stays calm.
+**Layout:** Flat cards on the ambient backdrop, one focal lead card per view with a subtle top sheen, inset KPI tiles with an accent rail on the primary metric only, azure underline tabs and segmented pills, tinted sticky table headers, dense sortable tables, and 1px top highlights instead of glass. At narrow widths grids shrink with `minmax(0, 1fr)`, profile tabs and format controls wrap instead of hiding a horizontal scrollbar, and pages hold 320px without horizontal overflow.
 
-**Cons:** Dark analytics remain harder to read in bright environments; the embedded Power BI report is light-themed unless rebuilt dark.
+**Signature components:** inset KPI tiles with primary rail, focal panels, azure underline tabs with labelled tab panels, azure segmented control, tinted sticky tables, radar / phase / form charts, dense tables that scroll inside their own panel at narrow widths.
+
+**Design tokens live in `web/app/globals.css`** (`--bg-0`, `--surface-*`, `--line-*`, `--accent*`, `--text-*`, `--radius-*`, `--elev-*`, `--field-glow-*`, `--dur-*`, `--font-size-meta`). Theme switching is handled by `ThemeToggle` toggling `data-theme` on the document. The earlier Option C sketch (Space Grotesk + Inter, glass cards, cyan primary) and the green/teal Deep Field palette are both superseded; the built app uses Geist and flat themed surfaces.
+
+**Pros:** Distinctive portfolio-grade sports feel; cohesive dark and light themes with readable dense tables; semantic data colours protected while brand chrome stays calm; light theme covers bright-environment reading.
+
+**Cons:** Deploying a new palette requires verifying contrast in both themes (tinted badges and small metadata are the usual failures); the embedded Power BI report is light-themed unless rebuilt.
 
 **Best for:** Home, Player Profile, Compare Players, Advanced Analytics.
 
@@ -208,7 +215,7 @@ font = "serif"
 
 **Selected: Option C — Modern Sports Analytics.**
 
-The user selected C for maximum portfolio impact and a distinctive scouting-product feel. The app therefore leads with dark glass surfaces, cyan/lime accents, phase radars, percentile bars, and a dark chart theme. The main trade-off is readability and more CSS work; tables will stay high-contrast and the dense leaderboard views will borrow B's compact spacing.
+The user selected C for maximum portfolio impact and a distinctive scouting-product feel. The app therefore leads with flat, border-led panels on an ambient ink field, a royal-blue/azure brand with saffron highlights, cyan/lime data accents, phase radars, percentile bars, dense sortable tables borrowing B's compact spacing, and an optional warm-paper light theme for bright environments. The main trade-off is readability and more CSS work, so both themes are contrast-checked pair by pair.
 
 **Fallback:** B + A remains the recommended lighter alternative if the dark treatment proves hard to read on projectors, mobile, or inside the embedded Power BI tab. The visual comparison is in `docs/mockups/index.html`; C is previewed at `docs/mockups/preview.html?theme=c`.
 
