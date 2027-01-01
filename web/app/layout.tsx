@@ -75,6 +75,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p className="caption-2 muted" style={{ maxWidth: 420 }}>
                   Player-first T20 analytics built on the Cricsheet ball-by-ball record.
                 </p>
+                <p className="caption-2" style={{ maxWidth: 420 }}>
+                  Made with{" "}
+                  <span aria-hidden="true" style={{ color: "var(--saffron)" }}>
+                    ♥
+                  </span>
+                  <span className="sr-only">love</span> for cricket by{" "}
+                  <span style={{ color: "var(--text-1)", fontWeight: 600 }}>
+                    Jayashri Utrankar
+                  </span>
+                </p>
               </div>
               <nav className="footer-links" aria-label="Footer">
                 {NAV_LINKS.map((item) => (
