@@ -604,7 +604,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Latest now carousel                                                 */
+/* Spotlight carousel                                                  */
 /* ------------------------------------------------------------------ */
 
 .carouselPanel {
@@ -656,13 +656,6 @@
   min-width: 0;
 }
 
-.slideBadges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 .slideDate {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -712,12 +705,6 @@
   overflow-wrap: anywhere;
 }
 
-.slideNote {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--text-2);
-}
-
 .slideLinks {
   display: flex;
   flex-wrap: wrap;
@@ -725,66 +712,6 @@
   gap: 8px 16px;
   margin-top: 4px;
   min-width: 0;
-}
-
-.matchTeams {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 16px;
-  border-radius: var(--radius-inner);
-  border: 1px solid var(--line);
-  background: var(--surface-1);
-}
-
-.matchTeamRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-}
-
-.matchTeamRow + .matchTeamRow {
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-
-.matchTeamName {
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 600;
-  color: var(--text-2);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.matchTeamScore {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  line-height: 22px;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.matchTeamWinner .matchTeamName,
-.matchTeamWinner .matchTeamScore {
-  color: var(--text-1);
-}
-
-.matchTeamWinner .matchTeamName::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 7px;
-  border-radius: 999px;
-  background: var(--accent);
-  vertical-align: 2px;
 }
 
 .slideStat {
@@ -1037,7 +964,6 @@
     padding: 14px;
   }
 
-  .matchTeams,
   .slideStat {
     padding: 14px;
   }

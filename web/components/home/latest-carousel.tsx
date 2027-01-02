@@ -9,9 +9,7 @@ import { Panel } from "../Panel";
 import { EmptyState, ErrorState, Skeleton } from "../States";
 import { useData, useReducedMotion } from "../hooks";
 import { getLatestHighlights } from "@/lib/data";
-import { LEAGUE_LABELS } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
-import { resultText, scoreline } from "../pages/scorecard/helpers";
 import styles from "./home.module.css";
 
 const AUTOPLAY_MS = 6500;
@@ -26,8 +24,9 @@ function oversFromBalls(legalBalls: number): string {
 }
 
 /**
- * "Latest now" carousel: newest result, top innings, best bowling and the
- * busiest competition in the 30 days leading up to the newest match.
+ * "Spotlight" carousel: top innings, best bowling and the busiest competition
+ * in the 30 days leading up to the newest match. Match results stay in the
+ * Latest results grid so the two sections do not repeat each other.
  * Auto-advances unless the pointer or keyboard focus is inside, the tab is
  * hidden, or reduced motion is requested; every slide can also be reached
  * manually with the controls, arrow keys or a horizontal swipe.
@@ -52,95 +51,6 @@ export function LatestCarousel() {
   const slides: Slide[] = [];
 
   if (data) {
-    const latest = data.latest?.[0] ?? null;
-    if (latest) {
-      const leagueLabel =
-        (latest.league_id && LEAGUE_LABELS[latest.league_id]) ||
-        latest.competition ||
-        "T20";
-      const outcome = resultText(latest);
-      const pomHref = latest.player_of_match_id
-        ? `/player?player=${encodeURIComponent(latest.player_of_match_id)}`
-        : null;
-      const teams = [
-        {
-          name: latest.team1,
-          runs: latest.team1_runs,
-          wickets: latest.team1_wickets,
-          overs: latest.team1_overs,
-        },
-        {
-          name: latest.team2,
-          runs: latest.team2_runs,
-          wickets: latest.team2_wickets,
-          overs: latest.team2_overs,
-        },
-      ];
-      slides.push({
-        key: `match-${latest.match_id}`,
-        label: `${latest.team1} vs ${latest.team2}: ${outcome}`,
-        content: (
-          <>
-            <div className={styles.slideTop}>
-              <div className={styles.slideBadges}>
-                <Badge tone="cyan">Latest result</Badge>
-                {latest.super_over ? <Badge tone="pink">Super Over</Badge> : null}
-              </div>
-              <span className={styles.slideDate}>{fmtDate(latest.match_date)}</span>
-            </div>
-            <div className={styles.slideGrid}>
-              <div className={styles.slideCopy}>
-                <h3 className={styles.slideTitle}>{outcome}</h3>
-                <p className={styles.slideSub}>
-                  {leagueLabel}
-                  {latest.venue ? ` · ${latest.venue}` : ""}
-                </p>
-                <div className={styles.slideLinks}>
-                  {latest.player_of_match ? (
-                    pomHref ? (
-                      <Link href={pomHref} className="quick-link">
-                        {latest.player_of_match} · Player of the Match
-                      </Link>
-                    ) : (
-                      <span className={styles.slideNote}>
-                        Player of the Match: {latest.player_of_match}
-                      </span>
-                    )
-                  ) : null}
-                  <Link
-                    href={`/scorecard?match=${encodeURIComponent(latest.match_id)}`}
-                    className="quick-link"
-                  >
-                    Full scorecard
-                  </Link>
-                </div>
-              </div>
-              <div className={styles.matchTeams}>
-                {teams.map((team) => {
-                  const won = latest.winner === team.name;
-                  return (
-                    <div
-                      key={team.name}
-                      className={`${styles.matchTeamRow} ${
-                        won ? styles.matchTeamWinner : ""
-                      }`.trim()}
-                    >
-                      <span className={styles.matchTeamName} title={team.name}>
-                        {team.name}
-                      </span>
-                      <span className={styles.matchTeamScore}>
-                        {scoreline(team.runs, team.wickets, team.overs)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        ),
-      });
-    }
-
     const bat = data.batting?.[0] ?? null;
     if (bat) {
       const strikeRate =
@@ -359,8 +269,8 @@ export function LatestCarousel() {
   return (
     <Panel
       className={styles.carouselPanel}
-      title="Latest now"
-      hint="Newest result, top innings, best spell and busiest competition in the last 30 days"
+      title="Spotlight"
+      hint="Top innings, best spell and busiest competition from the latest 30 days"
     >
       {loading ? (
         <div
@@ -368,9 +278,9 @@ export function LatestCarousel() {
           role="status"
           aria-live="polite"
           aria-busy="true"
-          aria-label="Loading latest highlights"
+          aria-label="Loading spotlight highlights"
         >
-          <span className="sr-only">Loading latest highlights…</span>
+          <span className="sr-only">Loading spotlight highlights…</span>
           <div className={styles.slideTop}>
             <Skeleton style={{ width: 104, height: 22, borderRadius: 999 }} />
             <Skeleton className="skeleton-text" style={{ width: 72, height: 12 }} />
@@ -388,7 +298,7 @@ export function LatestCarousel() {
         </div>
       ) : error ? (
         <ErrorState
-          title="Latest highlights could not load"
+          title="Spotlight highlights could not load"
           message={error}
           onRetry={reload}
         />
@@ -402,7 +312,7 @@ export function LatestCarousel() {
           className={styles.carousel}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Latest cricket highlights"
+          aria-label="Cricket spotlight highlights"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onFocus={() => setFocused(true)}

@@ -538,7 +538,7 @@ export interface LatestCompetition {
   end_date: string;
 }
 
-/** Home "Latest now" carousel payload. */
+/** Home "Spotlight" carousel payload. */
 export interface LatestHighlights {
   latest: LatestMatchRow[];
   batting: LatestBattingHighlight[];

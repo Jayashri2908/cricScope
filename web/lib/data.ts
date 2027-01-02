@@ -1234,7 +1234,7 @@ export async function listMatches(
 }
 
 /**
- * Home "Latest now" carousel: the newest match plus the top innings, best
+ * Home "Spotlight" carousel: top innings, best bowling and the busiest
  * bowling and busiest competition in the 30 days leading up to that match.
  * Anchoring the window to the newest match keeps the widget meaningful even
  * when the snapshot is read months later.
