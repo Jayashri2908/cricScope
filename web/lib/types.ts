@@ -487,3 +487,62 @@ export interface DataStatus {
   deliveries: number;
   db_exists: boolean;
 }
+
+/** Newest match with the Player of the Match id resolved for profile links. */
+export interface LatestMatchRow extends MatchListRow {
+  player_of_match_id: string | null;
+}
+
+/** Highest-scoring innings in the latest 30-day window. */
+export interface LatestBattingHighlight {
+  player_id: string;
+  player_name: string;
+  team: string | null;
+  opponent: string | null;
+  runs: number;
+  balls_faced: number;
+  fours: number;
+  sixes: number;
+  is_out: boolean;
+  match_id: string;
+  match_date: string;
+  competition: string | null;
+  team1: string;
+  team2: string;
+  winner: string | null;
+}
+
+/** Best bowling figures in the latest 30-day window. */
+export interface LatestBowlingHighlight {
+  player_id: string;
+  player_name: string;
+  team: string | null;
+  opponent: string | null;
+  wickets: number;
+  runs_conceded: number;
+  legal_balls: number;
+  maidens: number;
+  match_id: string;
+  match_date: string;
+  competition: string | null;
+  team1: string;
+  team2: string;
+  winner: string | null;
+}
+
+/** Competition with the most matches in the latest 30-day window. */
+export interface LatestCompetition {
+  competition: string;
+  matches: number;
+  start_date: string;
+  end_date: string;
+}
+
+/** Home "Latest now" carousel payload. */
+export interface LatestHighlights {
+  latest: LatestMatchRow[];
+  batting: LatestBattingHighlight[];
+  bowling: LatestBowlingHighlight[];
+  competition: LatestCompetition | null;
+  window_start: string | null;
+}

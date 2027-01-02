@@ -27,6 +27,11 @@ import type {
   FormBattingInnings,
   FormBowlingSpell,
   InningsRow,
+  LatestBattingHighlight,
+  LatestBowlingHighlight,
+  LatestCompetition,
+  LatestHighlights,
+  LatestMatchRow,
   LeaderboardRow,
   MatchDetail,
   MatchListRow,
@@ -1225,6 +1230,100 @@ export async function listMatches(
       `,
       [...params, limit]
     );
+  });
+}
+
+/**
+ * Home "Latest now" carousel: the newest match plus the top innings, best
+ * bowling and busiest competition in the 30 days leading up to that match.
+ * Anchoring the window to the newest match keeps the widget meaningful even
+ * when the snapshot is read months later.
+ */
+export async function getLatestHighlights(): Promise<LatestHighlights> {
+  return memo("latest-highlights", async () => {
+    const latest = await query<LatestMatchRow>(
+      `
+        SELECT v.*, fm.league_id, fm.toss_winner, fm.toss_decision,
+               fm.scheduled_overs, fm.player_of_match_id
+        FROM v_match_summary v
+        JOIN fact_match fm USING (match_id)
+        ORDER BY v.match_date DESC, v.match_id DESC
+        LIMIT 3
+      `
+    );
+    const anchorRaw =
+      latest.length > 0 ? String(latest[0].match_date ?? "").slice(0, 10) : "";
+    const anchorDate = new Date(`${anchorRaw}T00:00:00Z`);
+    if (!anchorRaw || Number.isNaN(anchorDate.getTime())) {
+      return {
+        latest,
+        batting: [],
+        bowling: [],
+        competition: null,
+        window_start: null,
+      };
+    }
+    anchorDate.setUTCDate(anchorDate.getUTCDate() - 30);
+    const windowStart = anchorDate.toISOString().slice(0, 10);
+
+    const [batting, bowling, competitions] = await Promise.all([
+      query<LatestBattingHighlight>(
+        `
+          SELECT pm.player_id, pm.player_name, pm.team, pm.opponent,
+                 pm.runs, pm.balls_faced, pm.fours, pm.sixes, pm.is_out,
+                 pm.match_id, pm.match_date, pm.competition,
+                 fm.team1, fm.team2, fm.winner
+          FROM fact_player_match pm
+          JOIN fact_match fm USING (match_id)
+          WHERE pm.batting_innings > 0
+            AND pm.match_date >= CAST(? AS DATE)
+            AND pm.match_date <= CAST(? AS DATE)
+            AND pm.runs > 0 AND pm.balls_faced > 0
+          ORDER BY pm.runs DESC, pm.balls_faced ASC, pm.match_date DESC
+          LIMIT 1
+        `,
+        [windowStart, anchorRaw]
+      ),
+      query<LatestBowlingHighlight>(
+        `
+          SELECT pm.player_id, pm.player_name, pm.team, pm.opponent,
+                 pm.wickets, pm.runs_conceded, pm.legal_balls, pm.maidens,
+                 pm.match_id, pm.match_date, pm.competition,
+                 fm.team1, fm.team2, fm.winner
+          FROM fact_player_match pm
+          JOIN fact_match fm USING (match_id)
+          WHERE pm.bowling_innings > 0 AND pm.wickets > 0
+            AND pm.match_date >= CAST(? AS DATE)
+            AND pm.match_date <= CAST(? AS DATE)
+          ORDER BY pm.wickets DESC, pm.runs_conceded ASC, pm.legal_balls ASC,
+                   pm.match_date DESC
+          LIMIT 1
+        `,
+        [windowStart, anchorRaw]
+      ),
+      query<LatestCompetition>(
+        `
+          SELECT fm.competition, count(*) AS matches,
+                 min(fm.match_date) AS start_date, max(fm.match_date) AS end_date
+          FROM fact_match fm
+          WHERE fm.match_date >= CAST(? AS DATE)
+            AND fm.match_date <= CAST(? AS DATE)
+            AND fm.competition IS NOT NULL
+          GROUP BY fm.competition
+          ORDER BY matches DESC, end_date DESC
+          LIMIT 1
+        `,
+        [windowStart, anchorRaw]
+      ),
+    ]);
+
+    return {
+      latest,
+      batting,
+      bowling,
+      competition: competitions[0] ?? null,
+      window_start: windowStart,
+    };
   });
 }
 

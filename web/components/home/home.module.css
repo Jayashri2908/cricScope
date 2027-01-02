@@ -123,6 +123,11 @@
   min-width: 0;
 }
 
+.latestSection {
+  padding: 16px 0 0;
+  min-width: 0;
+}
+
 .bentoSection {
   padding: 16px 0 0;
 }
@@ -599,6 +604,338 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Latest now carousel                                                 */
+/* ------------------------------------------------------------------ */
+
+.carouselPanel {
+  min-width: 0;
+}
+
+.carousel {
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.carouselViewport {
+  display: grid;
+  min-width: 0;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms var(--ease),
+    visibility 0s linear 240ms;
+}
+
+.slideActive {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+  transition: opacity 240ms ease, transform 240ms var(--ease), visibility 0s;
+}
+
+.slideTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.slideBadges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.slideDate {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-meta);
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.slideGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: center;
+  min-width: 0;
+}
+
+.slideCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.slideTitle {
+  margin: 0;
+  max-width: 100%;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.slideTitleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.slideSub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.slideNote {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.slideLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.matchTeams {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.matchTeamRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.matchTeamRow + .matchTeamRow {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.matchTeamName {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--text-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.matchTeamScore {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.matchTeamWinner .matchTeamName,
+.matchTeamWinner .matchTeamScore {
+  color: var(--text-1);
+}
+
+.matchTeamWinner .matchTeamName::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  vertical-align: 2px;
+}
+
+.slideStat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+}
+
+.slideStatValue {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+}
+
+.slideStatUnit {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-meta);
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.slideStatMeta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.carouselLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.carouselFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.carouselCount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-meta);
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.carouselDots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline: auto;
+}
+
+.carouselDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+
+.carouselDotMark {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: width var(--dur-hover) var(--ease),
+    background-color var(--dur-hover) ease;
+}
+
+.carouselDotActive .carouselDotMark {
+  width: 22px;
+  background: var(--accent);
+}
+
+.carouselNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.carouselBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--text-2);
+  transition: border-color var(--dur-hover) ease,
+    background-color var(--dur-hover) ease, color var(--dur-hover) ease,
+    transform var(--dur-hover) var(--ease);
+}
+
+.carouselBtn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slideTitleLink:hover {
+    color: var(--accent-hover);
+  }
+
+  .carouselBtn:hover {
+    border-color: rgba(59, 130, 246, 0.45);
+    background: var(--surface-2);
+    color: var(--text-1);
+  }
+
+  .carouselDot:not(.carouselDotActive):hover .carouselDotMark {
+    background: var(--text-2);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -670,13 +1007,63 @@
   }
 }
 
+@media (max-width: 720px) {
+  .slide {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .slideGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .slideTitle {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .slideStatValue {
+    font-size: 36px;
+  }
+
+  .carouselLoading {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .slide {
+    padding: 14px;
+  }
+
+  .matchTeams,
+  .slideStat {
+    padding: 14px;
+  }
+
+  .carouselFooter {
+    gap: 8px;
+  }
+
+  .carouselDots {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-inline: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .featureCard,
   .featureArrow,
   .leaderLink,
   .leaderName,
   .leaderRank,
-  .resultCard {
+  .resultCard,
+  .slide,
+  .carouselBtn,
+  .carouselDotMark {
     transition: none;
   }
 
@@ -684,6 +1071,10 @@
   .featureCard:focus-visible,
   .resultCard:hover,
   .resultCard:focus-visible {
+    transform: none;
+  }
+
+  .slide {
     transform: none;
   }
 

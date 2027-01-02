@@ -3,6 +3,7 @@
 import { DataGate } from "../DataGate";
 import { Reveal } from "../Reveal";
 import { LiveScores } from "../live/LiveScores";
+import { LatestCarousel } from "./latest-carousel";
 import { Hero } from "./hero";
 import { PlayerSearch } from "./player-search";
 import { FeaturedTiles } from "./featured-tiles";
@@ -26,6 +27,11 @@ export function HomeView() {
           <section className={styles.liveSection} aria-label="Live scores">
             <LiveScores />
           </section>
+        </Reveal>
+        <Reveal delay={40}>
+          <div className={styles.latestSection}>
+            <LatestCarousel />
+          </div>
         </Reveal>
         <Reveal delay={60}>
           <section className={styles.bentoSection} aria-labelledby="bento-title">

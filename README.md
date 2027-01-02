@@ -47,7 +47,7 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 <p align="center">
   <a href="https://cricscope.vercel.app"><img src="docs/assets/home.png" alt="CricScope home page with the looping match-vignette hero and scoreboard" width="100%"></a>
   <br>
-  <sub><b>Home</b> — a looping match vignette with a live scoreboard, quick player search, featured profiles, run leaders and latest results.</sub>
+  <sub><b>Home</b> — a looping match vignette with a live scoreboard, a latest-now carousel, quick player search, featured profiles, run leaders and latest results.</sub>
 </p>
 
 <table>
@@ -69,7 +69,7 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 
 | Route | What you get |
 |---|---|
-| [`/`](https://cricscope.vercel.app/) | Hero with a looping canvas match vignette and live scoreboard, **live scores** strip (matches in progress, padded with recent results, auto-refresh), global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
+| [`/`](https://cricscope.vercel.app/) | Hero with a looping canvas match vignette and live scoreboard, **live scores** strip (matches in progress, padded with recent results, auto-refresh), **Latest now** carousel (newest result, top innings, best spell and busiest competition in the latest 30-day window), global player search (`Ctrl`/`Cmd` + `K`), bento of player search, featured profiles, run leaders and latest results |
 | [`/player?player=<id>`](https://cricscope.vercel.app/player?player=ba607b88) | Animated hero stage (licensed portrait on a role-specific batter, bowler or all-rounder motion layer, or a generated crest), format splits, Super Over toggle, signal cards (form meter, milestone watch, phase edge), season and phase charts, recent form — plus **Form / Venues / Matchups** tabs with rolling-rate curves, ground splits, head-to-head dominance and collapsible opponent splits |
 | [`/leaderboards?metric=<metric>`](https://cricscope.vercel.app/leaderboards) | Top-3 podium with a focal No. 1 card and a complete sortable top 10 table; switch between runs, average, strike rate and wickets |
 | `/compare?players=<id,id,id>` | Side-by-side identity cards, metric deltas table, indexed radar and head-to-head table |
@@ -84,6 +84,7 @@ The pipeline downloads Cricsheet ball-by-ball JSON, parses every delivery, valid
 - ⏱️ **Phase intelligence** — Powerplay (overs 1–6), Middle (7–15) and Death (16–20) splits for batters and bowlers.
 - ⚡ **Zero-server analytics** — DuckDB-WASM boots locally and queries Parquet snapshots in the browser.
 - 🟠 **Live scores** — matches in progress from CricketData.org, T20s listed first, refreshed through one cached route with quota-aware polling (60s → 30min) and a "show all live" toggle; kept separate from the Cricsheet career record until a match lands in the snapshot.
+- 🆕 **Latest now** — an accessible home carousel with the newest result, top innings, best spell and busiest competition in the 30 days leading up to the latest match; arrows, dots, swipe, arrow keys and pause/play, with auto-rotation stopped by hover, focus or `prefers-reduced-motion`.
 - 🔁 **Regulation by default** — career views exclude Super Overs; flip the toggle (or use the `*_with_super_over` views) to include them.
 - 🎯 **Context-aware profiles** — rolling form curves, venue splits and batter-vs-bowler matchups on every player.
 - 📊 **Power BI companion** - a versioned PBIP report and semantic model built from the same DuckDB marts.
